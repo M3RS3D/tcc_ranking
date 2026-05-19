@@ -6,4 +6,5 @@
 .nav_bar {
     display: flex;
     justify-items: center;
+    align-items: center;
 }
