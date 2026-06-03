@@ -10,7 +10,7 @@ botao.addEventListener('click', function() {
     // 2. Aguarda 500 milissegundos (o tempo da animação do CSS) antes de mudar de página
     setTimeout(function() {
         // Após a animação terminar, o navegador muda para a página 2
-        window.location.href = "tela após login long-task/index2.html";
+        window.location.href = "index2.html";
     }, 1000); // 500ms = 1.0 segundos
     
 });
