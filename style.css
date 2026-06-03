@@ -1,0 +1,164 @@
+/* Configuração geral */
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Verdana, sans-serif;
+}
+
+/* Fundo da página */
+body{
+    background: #eef2f7;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Área principal */
+.container{
+    width: 90%;
+    max-width: 1200px;
+    text-align: center;
+}
+
+/* Título */
+h1{
+    font-size: 80px;
+    margin-bottom: 15px;
+}
+
+/* Long */
+.long{
+    color: #2c3e50;
+}
+
+/* TASK */
+.task{
+    color: #f1c40f;
+}
+
+/* Descrição */
+header p{
+    color: #666;
+    font-size: 20px;
+    margin-bottom: 40px;
+}
+
+
+.login-box{
+    width: 400px;
+    margin: auto;
+    background: white;
+    padding: 35px;
+    border-radius: 15px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.login-box h2{
+    color: #2c3e50;
+    margin-bottom: 25px;
+}
+
+.input{
+    width: 100%;
+    padding: 15px;
+    margin-bottom: 15px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+.forgot{
+    display: block;
+    text-align: right;
+    text-decoration: none;
+    color: #4285F4;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+.login-btn{
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 8px;
+    background: #f1c40f;
+    color: black;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.login-btn:hover{
+    background: #d4ac0d;
+}
+
+/* Efeito ao passar o mouse */
+.card:hover{
+    transform: translateY(-8px);
+}
+
+/* Título do card */
+.card h2{
+    margin-bottom: 10px;
+    color: #2c3e50;
+}
+
+/* Texto do card */
+.card p{
+    color: #666;
+}
+
+/* Botão */
+.btn{
+    margin-top: 40px;
+    padding: 15px 40px;
+    border: none;
+    border-radius: 30px;
+    background: #f1c40f;
+    color: #000;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+/* Efeito do botão */
+.login-btn{
+    background: #e1f355;
+}
+
+/* --- CONFIGURAÇÃO DA TRANSIÇÃO DE PÁGINA --- */
+
+/* Diz para o body que a opacidade (visibilidade) dele vai mudar de forma suave em 0.5 segundos */
+body {
+    transition: opacity 0.5s ease-in-out;
+    opacity: 1; /* Começa 100% visível */
+}
+
+/* Quando a página acaba de carregar, criamos um efeito de "surgir" suave */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+body {
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+/* Esta é a classe que o JavaScript vai injetar quando o usuário clicar no botão */
+body.fade-out {
+    opacity: 0; /* Faz a página inteira ficar invisível de forma suave */
+}
+
+/* Faz a segunda página também surgir suavemente quando abrir */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+body {
+    animation: fadeIn 0.5s ease-in-out;
+    transition: opacity 0.5s ease-in-out;
+}

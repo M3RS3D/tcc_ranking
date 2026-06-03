@@ -1,0 +1,100 @@
+/* Configuração geral */
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Verdana, sans-serif;
+}
+
+/* Corpo da página */
+body{
+    background-color: #dee5f6;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+/* Área principal */
+.container{
+    width: 90%;
+    max-width: 1200px;
+    text-align: center;
+}
+
+/* Título */
+h1{
+    font-size: 70px;
+    margin-bottom: 15px;
+}
+
+/* Palavra Long */
+.long{
+    color: #060609;
+    font-size: 60px;
+}
+
+/* Palavra TASK */
+.task{
+    color: #f1c40f;
+    font-size: 60px;
+}
+
+/* Texto abaixo do título */
+header p{
+    font-size: 20px;
+    color: #555;
+    margin-bottom: 40px;
+}
+
+/* Área dos cards */
+.cards{
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    flex-wrap: wrap;
+}
+
+/* Card individual */
+.card{
+    background: white;
+    width: 280px;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    transition: 0.3s;
+}
+
+/* Efeito ao passar o mouse */
+.card:hover{
+    transform: translateY(-5px);
+}
+
+/* Título dos cards */
+.card h2{
+    color: #2c3e50;
+    margin-bottom: 10px;
+}
+
+/* Texto dos cards */
+.card p{
+    color: #666;
+}
+
+/* Botão */
+.btn{
+    margin-top: 40px;
+    padding: 15px 40px;
+    border: none;
+    border-radius: 30px;
+    background-color: #f1c40f;
+    color: black;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* Efeito do botão */
+.btn:hover{
+    background-color: #d4ac0d;
+}
