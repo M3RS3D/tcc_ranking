@@ -4,12 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <!-- Nome da página -->
     <title>LongTASK</title>
 
+    <!-- Arquivo CSS -->
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+
+    <!-- Área principal -->
     <div class="container">
+
+        <!-- Cabeçalho -->
         <header>
             <h1>
                 <span class="long">Long</span>
@@ -17,43 +23,36 @@
             </h1>
 
             <p>
-                Organize suas atividades e acompanhe seu desempenho.
+                Organize suas atividades e acompanhe seu desempenho
             </p>
         </header>
 
-        <section class="cards">
-            <form class="login-box" id="loginForm" action="php/login.php" method="POST">
-                <h2>Entrar</h2>
+        <!-- Cartões -->
+      <section class="cards">
 
-                <input
-                    type="email"
-                    placeholder="E-mail"
-                    class="input"
-                    id="email"
-                    name="email"
-                    autocomplete="email"
-                    required
-                >
+    <div class="login-box">
+        
+        <h2>Entrar</h2>
 
-                <input
-                    type="password"
-                    placeholder="Senha"
-                    class="input"
-                    id="senha"
-                    name="senha"
-                    autocomplete="current-password"
-                    required
-                >
+        <input type="email" placeholder="E-mail" class="input">
 
-                <a href="#" class="forgot">Esqueceu a senha?</a>
+        <input type="password" placeholder="Senha" class="input">
 
-                <button class="login-btn" id="Acessar" type="submit">
-                    Entrar
-                </button>
-            </form>
-        </section>
+        <a href="#" class="forgot">Esqueceu a senha?</a>
+
+        <button class="login-btn" id="Acessar">
+        Entrar
+        </button>
+
     </div>
 
+</section>
+
+        </section>
+
+        </button>
+
+    </div>
     <script src="javascript/script.js"></script>
 </body>
 </html>
