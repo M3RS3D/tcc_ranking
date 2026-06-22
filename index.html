@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <!-- Nome da página -->
+    <!-- Nome da pagina -->
     <title>LongTASK</title>
 
     <!-- Arquivo CSS -->
@@ -12,10 +12,10 @@
 </head>
 <body>
 
-    <!-- Área principal -->
+    <!-- Area principal -->
     <div class="container">
 
-        <!-- Cabeçalho -->
+        <!-- Cabecalho -->
         <header>
             <h1>
                 <span class="long">Long</span>
@@ -27,32 +27,25 @@
             </p>
         </header>
 
-        <!-- Cartões -->
-      <section class="cards">
+        <!-- Formulario de login -->
+        <section class="cards">
+            <form class="login-box" id="loginForm" action="php/login.php" method="POST">
+                <h2>Entrar</h2>
 
-    <div class="login-box">
-        
-        <h2>Entrar</h2>
+                <input type="email" name="email" placeholder="E-mail" class="input" required>
 
-        <input type="email" placeholder="E-mail" class="input">
+                <input type="password" name="senha" placeholder="Senha" class="input" required>
 
-        <input type="password" placeholder="Senha" class="input">
+                <a href="#" class="forgot">Esqueceu a senha?</a>
 
-        <a href="#" class="forgot">Esqueceu a senha?</a>
-
-        <button class="login-btn" id="Acessar">
-        Entrar
-        </button>
-
-    </div>
-
-</section>
-
+                <button type="submit" class="login-btn" id="Acessar">
+                    Entrar
+                </button>
+            </form>
         </section>
 
-        </button>
-
     </div>
+
     <script src="javascript/script.js"></script>
 </body>
 </html>

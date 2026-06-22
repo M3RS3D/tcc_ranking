@@ -1,14 +1,16 @@
 const formLogin = document.getElementById('loginForm');
 
-formLogin.addEventListener('submit', function(event) {
-    if (!formLogin.checkValidity()) {
-        return;
-    }
+if (formLogin) {
+    formLogin.addEventListener('submit', function(event) {
+        if (!formLogin.checkValidity()) {
+            return;
+        }
 
-    event.preventDefault();
-    document.body.classList.add('fade-out');
+        event.preventDefault();
+        document.body.classList.add('fade-out');
 
-    setTimeout(function() {
-        formLogin.submit();
-    }, 500);
-});
+        setTimeout(function() {
+            formLogin.submit();
+        }, 500);
+    });
+}

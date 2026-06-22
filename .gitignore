@@ -1,0 +1,32 @@
+# Pastas internas de ferramentas/agentes
+.agents/
+.codex/
+
+# Configuracoes locais de editor/IDE
+.vscode/
+.idea/
+
+# Arquivos temporarios do sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs e arquivos temporarios
+*.log
+*.tmp
+*.temp
+
+# Dependencias, caso o projeto use Node/PHP Composer no futuro
+node_modules/
+vendor/
+
+# Configuracoes locais/sensiveis
+.env
+.env.*
+!.env.example
+php/config.php
+
+# Backups locais de banco de dados
+*.sql.gz
+*.dump
+*.bak

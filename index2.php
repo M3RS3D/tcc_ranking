@@ -1,6 +1,10 @@
 <?php
+// A pagina index2.php e uma area protegida.
+// Por isso, ela precisa iniciar a sessao antes de verificar o login.
 session_start();
 
+// Se nao existir usuario_id na sessao, significa que o usuario nao fez login.
+// Nesse caso, ele e redirecionado para a tela inicial.
 if (!isset($_SESSION['usuario_id'])) {
     header('Location: index.html?erro=restrito');
     exit;
