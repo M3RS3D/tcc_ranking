@@ -1,100 +1,136 @@
-/* Configuração geral */
-*{
+/* Configuracao geral */
+* {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
     font-family: Verdana, sans-serif;
 }
 
-/* Corpo da página */
-body{
-    background-color: #dee5f6;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
+:root {
+    --cor-fundo: #dee5f6;
+    --cor-texto: #2c3e50;
+    --cor-titulo: #060609;
+    --cor-texto-suave: #555;
+    --cor-amarela: #f1c40f;
+    --cor-amarela-hover: #d4ac0d;
+    --cor-branca: #ffffff;
+    --sombra-card: 0 12px 26px rgba(0, 0, 0, 0.10);
 }
 
-/* Área principal */
-.container{
-    width: 90%;
-    max-width: 1200px;
+body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 16px;
+    background: var(--cor-fundo);
+    color: var(--cor-texto);
+}
+
+.container {
+    width: min(100%, 1200px);
     text-align: center;
 }
 
-/* Título */
-h1{
-    font-size: 70px;
-    margin-bottom: 15px;
-}
-
-/* Palavra Long */
-.long{
-    color: #060609;
-    font-size: 60px;
-}
-
-/* Palavra TASK */
-.task{
-    color: #f1c40f;
-    font-size: 60px;
-}
-
-/* Texto abaixo do título */
-header p{
-    font-size: 20px;
-    color: #555;
+header {
     margin-bottom: 40px;
 }
 
-/* Área dos cards */
-.cards{
+h1 {
+    margin-bottom: 15px;
+    font-size: clamp(48px, 7vw, 70px);
+    line-height: 1;
+}
+
+.long,
+.task {
+    font-size: clamp(46px, 6vw, 60px);
+}
+
+.long {
+    color: var(--cor-titulo);
+}
+
+.task {
+    color: var(--cor-amarela);
+}
+
+header p {
+    max-width: 680px;
+    margin: 0 auto;
+    color: var(--cor-texto-suave);
+    font-size: clamp(16px, 2.5vw, 20px);
+    line-height: 1.5;
+}
+
+.cards {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
     gap: 25px;
-    flex-wrap: wrap;
 }
 
-/* Card individual */
-.card{
-    background: white;
-    width: 280px;
+.card {
+    width: min(100%, 280px);
+    min-height: 150px;
     padding: 25px;
     border-radius: 15px;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-    transition: 0.3s;
+    background: var(--cor-branca);
+    box-shadow: var(--sombra-card);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-/* Efeito ao passar o mouse */
-.card:hover{
+.card:hover {
     transform: translateY(-5px);
+    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.12);
 }
 
-/* Título dos cards */
-.card h2{
-    color: #2c3e50;
+.card h2 {
     margin-bottom: 10px;
+    color: var(--cor-texto);
+    font-size: 24px;
 }
 
-/* Texto dos cards */
-.card p{
+.card p {
     color: #666;
+    line-height: 1.45;
 }
 
-/* Botão */
-.btn{
+.btn {
+    min-height: 54px;
     margin-top: 40px;
-    padding: 15px 40px;
+    padding: 0 40px;
     border: none;
     border-radius: 30px;
-    background-color: #f1c40f;
-    color: black;
+    background: var(--cor-amarela);
+    color: #000;
     font-size: 18px;
     font-weight: bold;
     cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
-/* Efeito do botão */
-.btn:hover{
-    background-color: #d4ac0d;
+.btn:hover {
+    background: var(--cor-amarela-hover);
+    transform: translateY(-1px);
+}
+
+.btn:focus {
+    outline: 3px solid rgba(241, 196, 15, 0.35);
+    outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+    body {
+        align-items: flex-start;
+        padding-top: 44px;
+    }
+
+    .cards {
+        gap: 18px;
+    }
+
+    .card {
+        min-height: auto;
+    }
 }

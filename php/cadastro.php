@@ -17,6 +17,10 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 // Se o email for invalido, $email recebe false.
 $email = filter_input(INPUT_POST, 'email', FILTER_VALIDATE_EMAIL);
 
+// RA do aluno. Por enquanto ele e opcional para nao quebrar formularios antigos.
+// Quando existir uma tela de cadastro completa, voce pode tornar esse campo obrigatorio.
+$ra = trim($_POST['ra'] ?? '');
+
 // Recebe a senha e a confirmacao de senha.
 // A confirmacao e opcional aqui: se o formulario nao tiver esse campo,
 // o cadastro ainda funciona usando apenas email e senha.
@@ -49,9 +53,9 @@ if ($senha !== $confirmarSenha) {
 // Importa a conexao com o banco de dados.
 require_once 'conexao.php';
 
-// Primeiro verificamos se ja existe um usuario cadastrado com esse email.
+// Primeiro verificamos se ja existe um usuario cadastrado com esse email ou RA.
 // O LIMIT 1 evita procurar mais registros depois que encontrar o primeiro.
-$sqlVerificar = 'SELECT id FROM usuarios WHERE email = ? LIMIT 1';
+$sqlVerificar = 'SELECT id FROM usuarios WHERE email = ? OR (ra IS NOT NULL AND ra = ?) LIMIT 1';
 $stmtVerificar = $conexao->prepare($sqlVerificar);
 
 // Se a consulta nao puder ser preparada, interrompe o cadastro.
@@ -59,8 +63,8 @@ if (!$stmtVerificar) {
     die('Erro ao preparar a verificacao de email.');
 }
 
-// O "s" informa que o parametro enviado para o ? e uma string.
-$stmtVerificar->bind_param('s', $email);
+// O "ss" informa que os dois parametros enviados sao strings.
+$stmtVerificar->bind_param('ss', $email, $ra);
 $stmtVerificar->execute();
 $resultado = $stmtVerificar->get_result();
 
@@ -75,16 +79,17 @@ if ($resultado->num_rows > 0) {
 $senhaHash = password_hash($senha, PASSWORD_DEFAULT);
 
 // Insere o novo usuario na tabela usuarios.
-// A tabela precisa ter pelo menos as colunas: id, email e senha.
-$sqlCadastrar = 'INSERT INTO usuarios (email, senha) VALUES (?, ?)';
+// A tabela precisa ter pelo menos as colunas: id, email, ra e senha.
+$sqlCadastrar = 'INSERT INTO usuarios (email, ra, senha) VALUES (?, ?, ?)';
 $stmtCadastrar = $conexao->prepare($sqlCadastrar);
 
 if (!$stmtCadastrar) {
     die('Erro ao preparar o cadastro.');
 }
 
-// Liga o email e o hash da senha aos dois ? do INSERT.
-$stmtCadastrar->bind_param('ss', $email, $senhaHash);
+// Liga email, RA e hash da senha aos tres ? do INSERT.
+$raParaSalvar = $ra === '' ? null : $ra;
+$stmtCadastrar->bind_param('sss', $email, $raParaSalvar, $senhaHash);
 
 // Se o cadastro der certo, podemos iniciar a sessao do usuario automaticamente.
 if ($stmtCadastrar->execute()) {

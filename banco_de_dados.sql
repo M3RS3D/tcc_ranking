@@ -12,6 +12,7 @@ USE tcc_ranking;
 CREATE TABLE IF NOT EXISTS usuarios (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nome VARCHAR(100) NULL,
+    ra VARCHAR(30) NULL UNIQUE,
     email VARCHAR(255) NOT NULL UNIQUE,
     senha VARCHAR(255) NOT NULL,
     tipo ENUM('aluno', 'professor', 'admin') NOT NULL DEFAULT 'aluno',

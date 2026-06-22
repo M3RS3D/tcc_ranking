@@ -32,9 +32,31 @@
             <form class="login-box" id="loginForm" action="php/login.php" method="POST">
                 <h2>Entrar</h2>
 
-                <input type="email" name="email" placeholder="E-mail" class="input" required>
+                <p class="feedback" id="feedbackMessage" aria-live="polite"></p>
 
-                <input type="password" name="senha" placeholder="Senha" class="input" required>
+                <label class="field">
+                    <span>RA</span>
+                    <input
+                        type="text"
+                        name="identificador"
+                        placeholder="Digite seu RA"
+                        class="input"
+                        autocomplete="username"
+                        required
+                    >
+                </label>
+
+                <label class="field">
+                    <span>Senha</span>
+                    <input
+                        type="password"
+                        name="senha"
+                        placeholder="Digite sua senha"
+                        class="input"
+                        autocomplete="current-password"
+                        required
+                    >
+                </label>
 
                 <a href="#" class="forgot">Esqueceu a senha?</a>
 
