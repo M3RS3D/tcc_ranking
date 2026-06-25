@@ -13,13 +13,15 @@ if ($identificador === '') {
     erro_redirect('../pages/recuperar-senha.html', 'campos');
 }
 
+$identificadorNormalizado = ra_valido($identificador) ? normalizar_ra($identificador) : $identificador;
+
 if (!email_valido($identificador) && !ra_valido($identificador)) {
     erro_redirect('../pages/recuperar-senha.html', 'identificador_invalido');
 }
 
 $sqlUsuario = 'SELECT id FROM usuarios WHERE email = ? OR ra = ? LIMIT 1';
 $stmtUsuario = $conexao->prepare($sqlUsuario);
-$stmtUsuario->bind_param('ss', $identificador, $identificador);
+$stmtUsuario->bind_param('ss', $identificadorNormalizado, $identificadorNormalizado);
 $stmtUsuario->execute();
 $usuario = $stmtUsuario->get_result()->fetch_assoc();
 

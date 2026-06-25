@@ -11,11 +11,11 @@ require_once 'validacao.php';
 
 $nome = trim($_POST['nome'] ?? '');
 $email = trim($_POST['email'] ?? '');
-$ra = strtolower(trim($_POST['ra'] ?? ''));
-$senha = trim($_POST['senha'] ?? '');
-$confirmarSenha = trim($_POST['confirmar_senha'] ?? '');
+$ra = normalizar_ra($_POST['ra'] ?? '');
+$senha = $_POST['senha'] ?? '';
+$confirmarSenha = $_POST['confirmar_senha'] ?? '';
 
-if ($email === '' || $ra === '' || $senha === '') {
+if ($email === '' || $ra === '' || $senha === '' || $confirmarSenha === '') {
     erro_redirect('../pages/registro.html', 'campos_cadastro');
 }
 

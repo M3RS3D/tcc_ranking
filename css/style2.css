@@ -39,10 +39,41 @@ textarea {
 body {
     min-height: 100vh;
     padding: 28px 16px 42px;
-    background: var(--cor-fundo);
+    background:
+        radial-gradient(circle at 18% 14%, rgba(241, 196, 15, 0.28), transparent 24%),
+        radial-gradient(circle at 82% 80%, rgba(66, 133, 244, 0.18), transparent 30%),
+        linear-gradient(135deg, #f7f9fd 0%, var(--cor-fundo) 52%, #fff7d1 100%);
     color: var(--cor-texto);
     animation: pageEnter 0.42s ease both;
     transition: opacity 0.28s ease, transform 0.28s ease;
+    overflow-x: hidden;
+    isolation: isolate;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: -24vmax;
+    z-index: -2;
+    background:
+        radial-gradient(ellipse at 16% 24%, rgba(241, 196, 15, 0.40) 0 10%, transparent 27%),
+        radial-gradient(ellipse at 62% 10%, rgba(255, 255, 255, 0.88) 0 9%, transparent 23%),
+        radial-gradient(ellipse at 84% 62%, rgba(66, 133, 244, 0.22) 0 12%, transparent 30%),
+        radial-gradient(ellipse at 32% 86%, rgba(212, 172, 13, 0.26) 0 10%, transparent 25%);
+    filter: blur(36px) saturate(1.1);
+    opacity: 0.9;
+    animation: lavaFlow 22s ease-in-out infinite alternate;
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+        linear-gradient(rgba(255, 255, 255, 0.30), rgba(255, 255, 255, 0.14)),
+        repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.14) 0 1px, transparent 1px 18px);
+    pointer-events: none;
 }
 
 body.fade-out {
@@ -51,6 +82,8 @@ body.fade-out {
 }
 
 .container {
+    position: relative;
+    z-index: 1;
     width: min(100%, 1200px);
     margin: 0 auto;
     text-align: center;
@@ -406,6 +439,23 @@ td {
     to {
         opacity: 1;
         transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes lavaFlow {
+    0% {
+        transform: translate3d(-3%, -2%, 0) rotate(0deg) scale(1);
+        background-position: 0% 0%, 60% 20%, 100% 70%, 30% 90%;
+    }
+
+    50% {
+        transform: translate3d(2%, 3%, 0) rotate(8deg) scale(1.05);
+        background-position: 16% 28%, 46% 8%, 82% 58%, 42% 72%;
+    }
+
+    100% {
+        transform: translate3d(4%, -1%, 0) rotate(-5deg) scale(1.08);
+        background-position: 26% 12%, 72% 34%, 66% 82%, 18% 64%;
     }
 }
 

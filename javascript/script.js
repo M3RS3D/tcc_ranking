@@ -11,7 +11,7 @@ const formsWithExit = [formLogin, formRegister, formRecover, formReset].filter(B
 
 const regras = {
     email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-    ra: /^0000[0-9]{9}[a-z][a-z]{2}$/i
+    ra: /^0000[0-9]{9}[a-z0-9]sp$/i
 };
 
 const mensagensErro = {
@@ -19,9 +19,9 @@ const mensagensErro = {
     login: 'RA/e-mail ou senha incorretos.',
     restrito: 'Faca login para acessar essa area.',
     campos_cadastro: 'Preencha os dados de cadastro corretamente.',
-    identificador_invalido: 'Use um e-mail valido ou RA no formato 0000123456789xsp.',
+    identificador_invalido: 'Use um e-mail valido ou RA no formato 0000123456789Xsp.',
     email_invalido: 'Digite um e-mail valido, como teste@gmail.com.',
-    ra_invalido: 'O RA deve seguir o formato 0000123456789xsp.',
+    ra_invalido: 'O RA deve seguir o formato 0000123456789Xsp.',
     senha_fraca: 'A senha precisa ter 12 caracteres, maiuscula, numero e simbolo.',
     senhas_diferentes: 'As senhas digitadas nao conferem.',
     email_existe: 'Este RA ou e-mail ja esta cadastrado.',
@@ -87,7 +87,7 @@ function validarIdentificador(input) {
     }
 
     if (!regras.email.test(valor) && !regras.ra.test(valor)) {
-        return 'Use e-mail valido ou RA no formato 0000123456789xsp.';
+        return 'Use e-mail valido ou RA no formato 0000123456789Xsp.';
     }
 
     return '';
@@ -110,7 +110,7 @@ function validarRa(input) {
         return 'Digite seu RA.';
     }
 
-    return regras.ra.test(valor) ? '' : 'O RA deve seguir 0000123456789xsp.';
+    return regras.ra.test(valor) ? '' : 'O RA deve seguir 0000123456789Xsp.';
 }
 
 function calcularForcaSenha(senha) {
@@ -321,16 +321,19 @@ async function carregarRanking(materia = '') {
         return;
     }
 
-    tbody.innerHTML = dados.ranking.map(function(item) {
-        return `
-            <tr>
-                <td>${item.posicao}</td>
-                <td>${item.aluno}</td>
-                <td>${item.materia}</td>
-                <td>${item.pontos}</td>
-            </tr>
-        `;
-    }).join('');
+    tbody.replaceChildren();
+
+    dados.ranking.forEach(function(item) {
+        const row = document.createElement('tr');
+
+        ['posicao', 'aluno', 'materia', 'pontos'].forEach(function(campo) {
+            const cell = document.createElement('td');
+            cell.textContent = item[campo];
+            row.appendChild(cell);
+        });
+
+        tbody.appendChild(row);
+    });
 }
 
 const rankingToggle = document.querySelector('[data-ranking-toggle]');
