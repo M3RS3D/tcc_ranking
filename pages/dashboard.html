@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel - LongTASK</title>
+    <link rel="stylesheet" href="../css/style2.css">
+</head>
+<body data-dashboard>
+    <div class="container">
+        <nav class="topbar" aria-label="Menu principal">
+            <a href="dashboard.html" class="brand page-link">
+                <span class="long">Long</span><span class="task">TASK</span>
+            </a>
+
+            <a href="../php/logout.php" class="logout-btn page-link">Sair</a>
+        </nav>
+
+        <header class="hero">
+            <div class="logo-slot logo-slot-dashboard" aria-label="Espaco reservado para logo">
+                <span>LT</span>
+            </div>
+
+            <p class="welcome" id="welcomeUser">Bem-vindo</p>
+            <h1>Painel de acompanhamento</h1>
+            <p>Sistema de gerenciamento e ranking de atividades escolares.</p>
+        </header>
+
+        <section class="summary-grid" aria-label="Resumo do desempenho">
+            <article class="summary-card">
+                <span class="metric" id="completedActivities">0</span>
+                <strong>Atividades concluidas</strong>
+                <p>Complete tarefas para atualizar seu progresso.</p>
+            </article>
+
+            <article class="summary-card">
+                <span class="metric" id="currentScore">0 pts</span>
+                <strong>Pontuacao atual</strong>
+                <p>Os pontos aparecem quando as atividades forem avaliadas.</p>
+            </article>
+
+            <article class="summary-card">
+                <span class="metric" id="rankingPosition">-</span>
+                <strong>Posicao no ranking</strong>
+                <p>Entre em uma turma para competir no ranking.</p>
+            </article>
+        </section>
+
+        <div class="cards action-grid">
+            <button class="card action-card" type="button" data-ranking-toggle>
+                <h2>Ranking</h2>
+                <p>Visualize a pontuacao dos alunos por materia.</p>
+            </button>
+
+            <button class="card action-card" type="button">
+                <h2>Atividades</h2>
+                <p>Consulte tarefas pendentes e concluidas.</p>
+            </button>
+
+            <button class="card action-card" type="button">
+                <h2>Desempenho</h2>
+                <p>Acompanhe seu progresso escolar.</p>
+            </button>
+        </div>
+
+        <section class="ranking-panel" id="rankingPanel" hidden>
+            <div class="ranking-header">
+                <div>
+                    <h2>Ranking</h2>
+                    <p>Filtre por materia para comparar pontuacoes.</p>
+                </div>
+
+                <label class="subject-filter">
+                    <span>Materia</span>
+                    <select id="subjectFilter">
+                        <option value="">Todas</option>
+                    </select>
+                </label>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Posicao</th>
+                            <th>Aluno</th>
+                            <th>Materia</th>
+                            <th>Pontos</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rankingRows">
+                        <tr>
+                            <td colspan="4">Carregando ranking...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script src="../javascript/script.js"></script>
+</body>
+</html>
