@@ -27,7 +27,7 @@ require_once 'conexao.php';
 
 // Busca o usuario pelo RA ou, como alternativa, pelo e-mail.
 // Os ? sao preenchidos depois com bind_param, evitando SQL Injection.
-$sql = 'SELECT id, email, ra, senha FROM usuarios WHERE email = ? OR ra = ? LIMIT 1';
+$sql = 'SELECT id, nome, email, ra, senha FROM usuarios WHERE email = ? OR ra = ? LIMIT 1';
 $stmt = $conexao->prepare($sql);
 
 // Se a preparacao da consulta falhar, interrompe o login.
@@ -54,6 +54,7 @@ if ($usuario && password_verify($senha, $usuario['senha'])) {
     // Guarda apenas dados necessarios na sessao.
     // Nunca salve a senha do usuario na sessao.
     $_SESSION['usuario_id'] = $usuario['id'];
+    $_SESSION['usuario_nome'] = $usuario['nome'];
     $_SESSION['usuario_email'] = $usuario['email'];
     $_SESSION['usuario_ra'] = $usuario['ra'];
 

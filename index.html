@@ -48,17 +48,25 @@
 
                 <label class="field">
                     <span>Senha</span>
-                    <input
-                        type="password"
-                        name="senha"
-                        placeholder="Digite sua senha"
-                        class="input"
-                        autocomplete="current-password"
-                        required
-                    >
+                    <span class="password-wrap">
+                        <input
+                            type="password"
+                            name="senha"
+                            placeholder="Digite sua senha"
+                            class="input"
+                            autocomplete="current-password"
+                            required
+                        >
+                        <button class="password-toggle" type="button" data-password-toggle aria-label="Mostrar senha">
+                            Ver
+                        </button>
+                    </span>
                 </label>
 
-                <a href="#" class="forgot">Esqueceu a senha?</a>
+                <div class="form-links">
+                    <a href="#" class="text-action text-action-primary">Esqueceu sua senha?</a>
+                    <a href="registro.html" class="text-action text-action-primary page-link">Criar uma conta</a>
+                </div>
 
                 <button type="submit" class="login-btn" id="Acessar">
                     Entrar
