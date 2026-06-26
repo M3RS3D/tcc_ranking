@@ -17,7 +17,12 @@
 
 O **LongTASK** e um sistema web desenvolvido para auxiliar no acompanhamento de atividades escolares, organizando usuarios, turmas, atividades, pontuacoes e ranking de desempenho.
 
-O projeto esta sendo construido como parte de um TCC, com foco em autenticacao, estrutura de banco de dados e futuras funcionalidades de gerenciamento academico.
+O projeto esta sendo construido como parte de um TCC, com foco em:
+- **Autenticacao segura** com proteção CSRF
+- **Diferenciacão de papéis** (aluno vs. professor)
+- **Importacao em lote** via CSV para professores
+- **Estrutura de banco de dados** relacional
+- **Ranking dinamico** de desempenho estudantil
 
 ---
 
@@ -47,13 +52,16 @@ O sistema possui uma base inicial de back-end em PHP, com conexao ao MySQL, sess
 
 | Modulo | Status | Descricao |
 |---|---:|---|
-| Login | Em andamento | Autenticacao de usuarios com sessao |
-| Cadastro | Em andamento | Cadastro com senha protegida por hash |
-| Usuarios | Estruturado | Base para alunos, professores e administradores |
-| Turmas | Planejado | Organizacao de grupos/salas |
-| Atividades | Planejado | Controle de tarefas escolares |
-| Pontuacoes | Planejado | Registro de pontos por atividade |
-| Ranking | Planejado | Classificacao por desempenho |
+| Login | ✅ Completo | Autenticacao com CSRF, sessao segura e bcrypt |
+| Cadastro | ✅ Completo | Registro de alunos com validacao de dados |
+| Recuperacao de Senha | ✅ Completo | Reset seguro com token e CSRF |
+| Usuarios (Aluno/Professor) | ✅ Completo | Diferenciacao de papéis e permissoes |
+| Dashboard | ✅ Completo | Painel dinamico por tipo de usuario |
+| Importacao CSV | ✅ Completo | Upload de planilhas para professores |
+| Turmas | ✅ Estruturado | Organizacao de grupos/salas |
+| Atividades | ✅ Estruturado | Controle de tarefas escolares |
+| Pontuacoes | ✅ Estruturado | Registro de pontos por atividade |
+| Ranking | ✅ Estruturado | Classificacao dinamica por desempenho |
 
 ---
 
@@ -62,11 +70,33 @@ O sistema possui uma base inicial de back-end em PHP, com conexao ao MySQL, sess
 ```text
 tcc_ranking/
 |-- css/
+|   |-- style.css          (estilos principais)
+|   `-- style2.css         (estilos adicionais)
 |-- javascript/
+|   `-- script.js          (validacoes, CSRF, funcionalidades)
 |-- php/
-|-- banco_de_dados.sql
+|   |-- conexao.php        (conexao com banco de dados)
+|   |-- login.php          (autenticacao)
+|   |-- cadastro.php       (registro de usuarios)
+|   |-- session_status.php (verificacao de sessao)
+|   |-- solicitar_reset.php          (reset de senha)
+|   |-- redefinir_senha.php          (nova senha)
+|   |-- gerar_csrf_token.php         (tokens autenticados)
+|   |-- gerar_csrf_token_publico.php (tokens publicos)
+|   |-- importar_planilha.php        (upload CSV)
+|   `-- validacao.php      (funcoes de validacao)
+|-- pages/
+|   |-- login.html                  (formulario de login)
+|   |-- registro.html               (formulario de cadastro)
+|   |-- dashboard.html              (painel principal)
+|   |-- recuperar-senha.html        (reset de senha)
+|   |-- nova-senha.html             (nova senha)
+|   `-- upload-planilha.html        (import CSV)
+|-- imagens/
+|   `-- logo.png
+|-- banco_de_dados.sql     (schema inicial)
+|-- EXPLICACAO_CSRF.txt    (documentacao de seguranca)
 |-- index.html
-|-- index2.php
 `-- README.md
 ```
 
@@ -90,13 +120,35 @@ Essa estrutura permite relacionar usuarios com turmas, associar atividades a gru
 
 ## Seguranca
 
-O projeto ja utiliza alguns cuidados importantes:
+O projeto implementa multiplas camadas de protecao:
 
-- consultas preparadas para reduzir risco de SQL Injection;
-- senhas armazenadas com hash;
-- verificacao de senha com `password_verify()`;
-- sessoes protegidas com regeneracao de ID;
-- credenciais locais separadas do codigo versionado.
+### Autenticacao & Sessoes
+- Senhas armazenadas com **bcrypt** (PASSWORD_DEFAULT)
+- Verificacao com `password_verify()` contra timing attacks
+- Sessoes regeneradas apos login para impedir fixacao
+- Cookies de sessao com configuracoes seguras
+
+### Protecao Contra Ataques
+- **CSRF (Cross-Site Request Forgery)**: Tokens unicos por sessao em todos os formularios
+- **SQL Injection**: Consultas preparadas com bind_param() em todos os queries
+- **XSS**: Sanitizacao de inputs e validacao rigorosa
+
+### Validacao de Dados
+- Email: RFC 5322 compliant
+- RA (Registro Academico): Formato esperado 0000123456789Xsp
+- Senha: Minimo 12 caracteres, maiuscula, numero, simbolo especial
+- Arquivo CSV: Validacao de headers e tipo MIME
+
+### Controle de Acesso
+- Verificacao de `usuario_tipo` para diferenciar aluno/professor
+- Bloqueio de acesso direto a paginas restringidas
+- Validacao de tokens em operacoes sensveis (reset, upload)
+
+### Credenciais
+- Config.php com dados sensveis fora do versionamento
+- .gitignore protege arquivos locais
+
+Para detalhes tecnicos, veja **EXPLICACAO_CSRF.txt**
 
 ---
 

@@ -4,8 +4,15 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
+session_start();
+
 require_once 'conexao.php';
 require_once 'validacao.php';
+
+$csrfToken = trim($_POST['csrf_token'] ?? '');
+if (empty($csrfToken) || empty($_SESSION['csrf_token']) || $csrfToken !== $_SESSION['csrf_token']) {
+    erro_redirect('../pages/recuperar-senha.html', 'csrf_invalido');
+}
 
 $identificador = trim($_POST['identificador'] ?? '');
 

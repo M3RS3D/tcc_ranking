@@ -9,13 +9,18 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 require_once 'conexao.php';
 require_once 'validacao.php';
 
+$csrfToken = trim($_POST['csrf_token'] ?? '');
+if (empty($csrfToken) || empty($_SESSION['csrf_token']) || $csrfToken !== $_SESSION['csrf_token']) {
+    erro_redirect('../pages/registro.html', 'csrf_invalido');
+}
+
 $nome = trim($_POST['nome'] ?? '');
 $email = trim($_POST['email'] ?? '');
 $ra = normalizar_ra($_POST['ra'] ?? '');
 $senha = $_POST['senha'] ?? '';
 $confirmarSenha = $_POST['confirmar_senha'] ?? '';
 
-if ($email === '' || $ra === '' || $senha === '' || $confirmarSenha === '') {
+if ($email === '' || $ra === '' || $senha === '' || $confirmarSenha === '' || trim($_POST['csrf_token'] ?? '') === '') {
     erro_redirect('../pages/registro.html', 'campos_cadastro');
 }
 
@@ -69,6 +74,7 @@ if ($stmtCadastrar->execute()) {
     $_SESSION['usuario_nome'] = $nomeParaSalvar;
     $_SESSION['usuario_email'] = $email;
     $_SESSION['usuario_ra'] = $ra;
+    $_SESSION['usuario_tipo'] = 'aluno';
 
     header('Location: ../pages/dashboard.html');
     exit;

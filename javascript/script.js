@@ -7,6 +7,7 @@ const params = new URLSearchParams(window.location.search);
 const erro = params.get('erro');
 const sucesso = params.get('sucesso');
 const token = params.get('token');
+const redirectMessage = params.get('mensagem');
 const formsWithExit = [formLogin, formRegister, formRecover, formReset].filter(Boolean);
 
 const regras = {
@@ -27,12 +28,18 @@ const mensagensErro = {
     email_existe: 'Este RA ou e-mail ja esta cadastrado.',
     usuario_nao_encontrado: 'Nao encontramos uma conta com esse RA ou e-mail.',
     token_invalido: 'O link de recuperacao expirou ou ja foi usado.',
-    cadastro: 'Nao foi possivel concluir o cadastro.'
+    cadastro: 'Nao foi possivel concluir o cadastro.',
+    upload: 'Falha ao enviar o arquivo. Tente novamente.',
+    formatonao: 'O arquivo deve ser um CSV válido.',
+    arquivo: 'Nao foi possivel ler o arquivo enviado.',
+    cabecalho: 'Cabeçalho invalido. Use ra, materia, titulo e pontos.',
+    csrf_invalido: 'Sessao expirada. Recarregue a pagina e tente novamente.'
 };
 
 const mensagensSucesso = {
     reset: 'Link de recuperacao gerado. Em producao, ele seria enviado por e-mail.',
-    senha_redefinida: 'Senha redefinida com sucesso. Faca login para continuar.'
+    senha_redefinida: 'Senha redefinida com sucesso. Faca login para continuar.',
+    upload: 'Planilha importada com sucesso. Ranking atualizado.'
 };
 
 function mostrarFeedback(texto, tipo = 'erro') {
@@ -51,6 +58,10 @@ if (erro && mensagensErro[erro]) {
 
 if (sucesso && mensagensSucesso[sucesso]) {
     mostrarFeedback(mensagensSucesso[sucesso], 'sucesso');
+}
+
+if (redirectMessage) {
+    mostrarFeedback(redirectMessage, 'erro');
 }
 
 const resetTokenInput = document.getElementById('resetToken');
@@ -255,6 +266,29 @@ formsWithExit.forEach(function(form) {
     });
 });
 
+async function carregarTokenCSRF() {
+    const endpointAutenticado = '../php/gerar_csrf_token.php';
+    const endpointPublico = '../php/gerar_csrf_token_publico.php';
+    const ehDashboard = document.body.matches('[data-dashboard]');
+    const endpoint = ehDashboard ? endpointAutenticado : endpointPublico;
+
+    try {
+        const resposta = await fetch(endpoint, { credentials: 'same-origin' });
+        if (resposta.ok) {
+            const dados = await resposta.json();
+            if (dados.token) {
+                document.querySelectorAll('input[name="csrf_token"]').forEach(input => {
+                    input.value = dados.token;
+                });
+            }
+        }
+    } catch (error) {
+        console.error('Erro ao carregar token CSRF:', error);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', carregarTokenCSRF);
+
 async function carregarDashboard() {
     if (!document.body.matches('[data-dashboard]')) {
         return;
@@ -270,9 +304,21 @@ async function carregarDashboard() {
 
         const dadosSessao = await sessao.json();
         const welcome = document.getElementById('welcomeUser');
+        const professorCards = document.querySelectorAll('.professor-only');
+        const uploadButton = document.getElementById('uploadPlanButton');
 
         if (welcome && dadosSessao.usuario.display) {
             welcome.textContent = `Bem-vindo, ${dadosSessao.usuario.display}`;
+        }
+
+        if (dadosSessao.usuario.tipo === 'professor') {
+            professorCards.forEach(card => card.style.display = 'inline-flex');
+
+            if (uploadButton) {
+                uploadButton.addEventListener('click', function() {
+                    window.location.href = 'upload-planilha.html';
+                });
+            }
         }
 
         await carregarRanking();

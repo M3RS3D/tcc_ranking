@@ -30,3 +30,7 @@ php/config.php
 *.sql.gz
 *.dump
 *.bak
+
+# Documentacao local e arquivos de explicacao
+*.txt
+!README.md
