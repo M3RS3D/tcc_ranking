@@ -12,6 +12,7 @@ if (!isset($_SESSION['usuario_id'])) {
 require_once 'conexao.php';
 
 $materia = trim($_GET['materia'] ?? '');
+$usuarioId = (int) $_SESSION['usuario_id'];
 
 $sqlMaterias = 'SELECT DISTINCT materia FROM atividades WHERE materia IS NOT NULL AND materia <> "" ORDER BY materia';
 $materiasResultado = $conexao->query($sqlMaterias);
@@ -25,10 +26,10 @@ if ($materiasResultado) {
 
 $params = [];
 $tipos = '';
-$where = '';
+$joinAtividades = 'LEFT JOIN atividades a ON a.id = p.atividade_id';
 
 if ($materia !== '') {
-    $where = 'WHERE a.materia = ?';
+    $joinAtividades = 'LEFT JOIN atividades a ON a.id = p.atividade_id AND a.materia = ?';
     $params[] = $materia;
     $tipos .= 's';
 }
@@ -37,15 +38,12 @@ $sqlRanking = "
     SELECT
         u.id,
         COALESCE(NULLIF(u.nome, ''), u.ra, u.email) AS aluno,
-        COALESCE(a.materia, 'Geral') AS materia,
         COALESCE(SUM(p.pontos), 0) AS pontos
     FROM usuarios u
     LEFT JOIN pontuacoes p ON p.usuario_id = u.id
-    LEFT JOIN atividades a ON a.id = p.atividade_id
-    $where
-    GROUP BY u.id, aluno, materia
+    $joinAtividades
+    GROUP BY u.id, aluno
     ORDER BY pontos DESC, aluno ASC
-    LIMIT 50
 ";
 
 $stmt = $conexao->prepare($sqlRanking);
@@ -62,19 +60,29 @@ if ($tipos !== '') {
 
 $stmt->execute();
 $resultado = $stmt->get_result();
-$ranking = [];
+$rankingCompleto = [];
 $posicao = 1;
 
 while ($linha = $resultado->fetch_assoc()) {
-    $ranking[] = [
+    $rankingCompleto[] = [
+        'id' => (int) $linha['id'],
         'posicao' => $posicao++,
         'aluno' => $linha['aluno'],
-        'materia' => $linha['materia'],
+        'materia' => $materia !== '' ? $materia : 'Geral',
         'pontos' => (int) $linha['pontos'],
     ];
 }
 
-$usuarioId = (int) $_SESSION['usuario_id'];
+$ranking = array_slice($rankingCompleto, 0, 50);
+$posicaoUsuario = null;
+
+foreach ($rankingCompleto as $item) {
+    if ((int) $item['id'] === $usuarioId) {
+        $posicaoUsuario = (int) $item['posicao'];
+        break;
+    }
+}
+
 $sqlResumo = '
     SELECT
         COUNT(DISTINCT p.atividade_id) AS atividades,
@@ -90,6 +98,7 @@ $resumo = $stmtResumo->get_result()->fetch_assoc();
 echo json_encode([
     'materias' => $materias,
     'ranking' => $ranking,
+    'posicao_usuario' => $posicaoUsuario,
     'resumo' => [
         'atividades' => (int) ($resumo['atividades'] ?? 0),
         'pontos' => (int) ($resumo['pontos'] ?? 0),

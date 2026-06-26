@@ -351,7 +351,7 @@ async function carregarRanking(materia = '') {
 
     if (completed) completed.textContent = dados.resumo.atividades;
     if (score) score.textContent = `${dados.resumo.pontos} pts`;
-    if (position) position.textContent = dados.ranking.length > 0 ? dados.ranking[0].posicao : '-';
+    if (position) position.textContent = dados.posicao_usuario !== null ? dados.posicao_usuario : '-';
 
     if (filtro.options.length <= 1) {
         dados.materias.forEach(function(nome) {
