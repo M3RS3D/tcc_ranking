@@ -42,23 +42,6 @@ Pronto! É exatamente isso que o LongTASK faz!
 
 ---
 
-## 🚀 Como Começar?
-
-### 1️⃣ Ter acesso ao sistema local
-Você precisa ter o XAMPP instalado (é um software que roda sites localmente)
-
-### 2️⃣ Executar o banco de dados
-Abra o arquivo `banco_de_dados.sql` no MySQL e execute. Pronto, tabelas criadas! 🎉
-
-### 3️⃣ Acessar o sistema
-Abra no navegador: `http://localhost/tcc_ranking/`
-
-### 4️⃣ Fazer login
-- **Email**: seu email ou seu RA
-- **Senha**: sua senha (mínimo 12 caracteres)
-
----
-
 ## 🔐 Segurança em Primeiro Lugar
 
 O LongTASK foi feito pensando na sua privacidade:
@@ -68,8 +51,6 @@ O LongTASK foi feito pensando na sua privacidade:
 ⚠️ **Recuperação de senha segura** - você recebe um link que expira em 30 minutos  
 👤 **Você só vê seus dados** - alunos não veem de outros alunos  
 🔑 **Papéis diferentes** - alunos e professores têm acesso diferente  
-
-Mais detalhes em: [EXPLICACAO_CSRF.txt](EXPLICACAO_CSRF.txt)
 
 ---
 
@@ -156,8 +137,6 @@ Resumindo: é um site normal, feito com tecnologias padrão, mas muito bem segur
 ## 📞 Dúvidas?
 
 **Este é um projeto de escola (TCC)**, então é normal ter dúvidas!
-
-Abra o arquivo [EXPLICACAO_CSRF.txt](EXPLICACAO_CSRF.txt) para entender mais sobre a segurança.
 
 ---
 
