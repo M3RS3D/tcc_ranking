@@ -50,6 +50,7 @@ CREATE TABLE IF NOT EXISTS usuarios_turmas (
 CREATE TABLE IF NOT EXISTS atividades (
     id INT AUTO_INCREMENT PRIMARY KEY,
     turma_id INT NULL,
+    materia VARCHAR(100) NULL,
     titulo VARCHAR(150) NOT NULL,
     descricao TEXT NULL,
     pontos_maximos INT NOT NULL DEFAULT 0,
@@ -59,6 +60,10 @@ CREATE TABLE IF NOT EXISTS atividades (
     FOREIGN KEY (turma_id) REFERENCES turmas(id)
         ON DELETE SET NULL
 );
+
+-- Caso o banco ja exista sem a coluna materia, esta linha atualiza a tabela.
+ALTER TABLE atividades
+    ADD COLUMN IF NOT EXISTS materia VARCHAR(100) NULL AFTER turma_id;
 
 -- Tabela de pontuacoes.
 -- Guarda quantos pontos cada usuario recebeu em cada atividade.
@@ -75,6 +80,22 @@ CREATE TABLE IF NOT EXISTS pontuacoes (
         ON DELETE CASCADE,
 
     FOREIGN KEY (atividade_id) REFERENCES atividades(id)
+        ON DELETE CASCADE
+);
+
+-- Tokens temporarios para recuperacao de senha.
+-- O token real nao e salvo; apenas o hash dele fica no banco.
+CREATE TABLE IF NOT EXISTS recuperacoes_senha (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    usuario_id INT NOT NULL,
+    token_hash VARCHAR(64) NOT NULL,
+    expira_em DATETIME NOT NULL,
+    usado_em DATETIME NULL,
+    criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    INDEX token_hash_idx (token_hash),
+
+    FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
         ON DELETE CASCADE
 );
 

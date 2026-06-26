@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro - LongTASK</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo-slot" aria-label="Espaco reservado para logo">
+                <span>LT</span>
+            </div>
+
+            <h1>
+                <span class="long">Long</span>
+                <span class="task">TASK</span>
+            </h1>
+
+            <p>Crie sua conta para acompanhar atividades e desempenho</p>
+        </header>
+
+        <section class="cards">
+            <form class="login-box" id="registerForm" action="../php/cadastro.php" method="POST" novalidate>
+                <h2>Cadastro</h2>
+
+                <p class="feedback" id="feedbackMessage" aria-live="polite"></p>
+
+                <label class="field">
+                    <span>Nome</span>
+                    <input type="text" name="nome" placeholder="Digite seu nome" class="input" autocomplete="name">
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="field">
+                    <span>RA</span>
+                    <input
+                        type="text"
+                        name="ra"
+                        placeholder="0000123456789Xsp"
+                        class="input"
+                        autocomplete="username"
+                        data-ra
+                        required
+                    >
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="field">
+                    <span>E-mail</span>
+                    <input
+                        type="email"
+                        name="email"
+                        placeholder="teste@gmail.com"
+                        class="input"
+                        autocomplete="email"
+                        data-email
+                        required
+                    >
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="field">
+                    <span>Senha</span>
+                    <span class="password-wrap">
+                        <input
+                            type="password"
+                            name="senha"
+                            placeholder="Minimo 12 caracteres"
+                            class="input"
+                            autocomplete="new-password"
+                            data-password-strength
+                            required
+                        >
+                        <button class="password-toggle" type="button" data-password-toggle aria-label="Mostrar senha">
+                            Ver
+                        </button>
+                    </span>
+                    <div class="strength-meter" aria-hidden="true">
+                        <span></span>
+                    </div>
+                    <p class="password-hint">Use 12 caracteres, letra maiuscula, numero e simbolo.</p>
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="field">
+                    <span>Confirmar senha</span>
+                    <span class="password-wrap">
+                        <input
+                            type="password"
+                            name="confirmar_senha"
+                            placeholder="Repita sua senha"
+                            class="input"
+                            autocomplete="new-password"
+                            data-password-confirm
+                            required
+                        >
+                        <button class="password-toggle" type="button" data-password-toggle aria-label="Mostrar senha">
+                            Ver
+                        </button>
+                    </span>
+                    <small class="field-error"></small>
+                </label>
+
+                <div class="form-links single-link">
+                    <a href="login.html" class="text-action text-action-primary page-link">Ja tenho uma conta</a>
+                </div>
+
+                <button type="submit" class="login-btn">Cadastrar</button>
+            </form>
+        </section>
+    </div>
+
+    <script src="../javascript/script.js"></script>
+</body>
+</html>

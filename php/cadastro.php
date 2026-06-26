@@ -1,108 +1,77 @@
 <?php
-// Este arquivo faz o cadastro de novos usuarios.
-// Ele deve ser chamado por um formulario HTML usando method="POST".
-
-// Cadastro nao precisa obrigatoriamente iniciar uma sessao,
-// mas iniciar aqui permite logar o usuario automaticamente apos cadastrar.
 session_start();
 
-// Bloqueia acesso direto pelo navegador.
-// O cadastro deve acontecer somente quando o formulario enviar dados via POST.
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: ../index.html');
+    header('Location: ../pages/registro.html');
     exit;
 }
 
-// Valida o email recebido.
-// Se o email for invalido, $email recebe false.
-$email = filter_input(INPUT_POST, 'email', FILTER_VALIDATE_EMAIL);
-
-// RA do aluno. Por enquanto ele e opcional para nao quebrar formularios antigos.
-// Quando existir uma tela de cadastro completa, voce pode tornar esse campo obrigatorio.
-$ra = trim($_POST['ra'] ?? '');
-
-// Recebe a senha e a confirmacao de senha.
-// A confirmacao e opcional aqui: se o formulario nao tiver esse campo,
-// o cadastro ainda funciona usando apenas email e senha.
-$senha = $_POST['senha'] ?? '';
-$confirmarSenha = $_POST['confirmar_senha'] ?? $senha;
-
-// Remove espacos desnecessarios no comeco/fim da senha para validar campo vazio.
-$senha = trim($senha);
-$confirmarSenha = trim($confirmarSenha);
-
-// Verifica se os campos principais foram preenchidos corretamente.
-if (!$email || $senha === '') {
-    header('Location: ../index.html?erro=campos_cadastro');
-    exit;
-}
-
-// Evita cadastrar senhas muito pequenas.
-// Isso melhora um pouco a seguranca dos usuarios.
-if (strlen($senha) < 6) {
-    header('Location: ../index.html?erro=senha_curta');
-    exit;
-}
-
-// Se existir campo de confirmacao, as duas senhas precisam ser iguais.
-if ($senha !== $confirmarSenha) {
-    header('Location: ../index.html?erro=senhas_diferentes');
-    exit;
-}
-
-// Importa a conexao com o banco de dados.
 require_once 'conexao.php';
+require_once 'validacao.php';
 
-// Primeiro verificamos se ja existe um usuario cadastrado com esse email ou RA.
-// O LIMIT 1 evita procurar mais registros depois que encontrar o primeiro.
-$sqlVerificar = 'SELECT id FROM usuarios WHERE email = ? OR (ra IS NOT NULL AND ra = ?) LIMIT 1';
+$nome = trim($_POST['nome'] ?? '');
+$email = trim($_POST['email'] ?? '');
+$ra = normalizar_ra($_POST['ra'] ?? '');
+$senha = $_POST['senha'] ?? '';
+$confirmarSenha = $_POST['confirmar_senha'] ?? '';
+
+if ($email === '' || $ra === '' || $senha === '' || $confirmarSenha === '') {
+    erro_redirect('../pages/registro.html', 'campos_cadastro');
+}
+
+if (!email_valido($email)) {
+    erro_redirect('../pages/registro.html', 'email_invalido');
+}
+
+if (!ra_valido($ra)) {
+    erro_redirect('../pages/registro.html', 'ra_invalido');
+}
+
+if (!senha_forte($senha)) {
+    erro_redirect('../pages/registro.html', 'senha_fraca');
+}
+
+if ($senha !== $confirmarSenha) {
+    erro_redirect('../pages/registro.html', 'senhas_diferentes');
+}
+
+$sqlVerificar = 'SELECT id FROM usuarios WHERE email = ? OR ra = ? LIMIT 1';
 $stmtVerificar = $conexao->prepare($sqlVerificar);
 
-// Se a consulta nao puder ser preparada, interrompe o cadastro.
 if (!$stmtVerificar) {
-    die('Erro ao preparar a verificacao de email.');
+    die('Erro ao preparar a verificacao de cadastro.');
 }
 
-// O "ss" informa que os dois parametros enviados sao strings.
 $stmtVerificar->bind_param('ss', $email, $ra);
 $stmtVerificar->execute();
 $resultado = $stmtVerificar->get_result();
 
-// Se encontrou algum usuario, esse email ja esta em uso.
 if ($resultado->num_rows > 0) {
-    header('Location: ../index.html?erro=email_existe');
-    exit;
+    erro_redirect('../pages/registro.html', 'email_existe');
 }
 
-// Gera um hash seguro da senha.
-// Nunca salve a senha original no banco.
 $senhaHash = password_hash($senha, PASSWORD_DEFAULT);
+$nomeParaSalvar = $nome === '' ? null : $nome;
 
-// Insere o novo usuario na tabela usuarios.
-// A tabela precisa ter pelo menos as colunas: id, email, ra e senha.
-$sqlCadastrar = 'INSERT INTO usuarios (email, ra, senha) VALUES (?, ?, ?)';
+$sqlCadastrar = 'INSERT INTO usuarios (nome, email, ra, senha) VALUES (?, ?, ?, ?)';
 $stmtCadastrar = $conexao->prepare($sqlCadastrar);
 
 if (!$stmtCadastrar) {
     die('Erro ao preparar o cadastro.');
 }
 
-// Liga email, RA e hash da senha aos tres ? do INSERT.
-$raParaSalvar = $ra === '' ? null : $ra;
-$stmtCadastrar->bind_param('sss', $email, $raParaSalvar, $senhaHash);
+$stmtCadastrar->bind_param('ssss', $nomeParaSalvar, $email, $ra, $senhaHash);
 
-// Se o cadastro der certo, podemos iniciar a sessao do usuario automaticamente.
 if ($stmtCadastrar->execute()) {
     session_regenerate_id(true);
 
     $_SESSION['usuario_id'] = $conexao->insert_id;
+    $_SESSION['usuario_nome'] = $nomeParaSalvar;
     $_SESSION['usuario_email'] = $email;
+    $_SESSION['usuario_ra'] = $ra;
 
-    header('Location: ../index2.php');
+    header('Location: ../pages/dashboard.html');
     exit;
 }
 
-// Se algo inesperado acontecer no INSERT, volta para a tela inicial com erro.
-header('Location: ../index.html?erro=cadastro');
-exit;
-?>
+erro_redirect('../pages/registro.html', 'cadastro');

@@ -4,6 +4,12 @@
     padding: 0;
     box-sizing: border-box;
     font-family: Verdana, sans-serif;
+    user-select: none;
+}
+
+input,
+textarea {
+    user-select: text;
 }
 
 :root {
@@ -18,26 +24,86 @@
     --sombra-card: 0 12px 30px rgba(0, 0, 0, 0.10);
 }
 
+@view-transition {
+    navigation: auto;
+}
+
+::view-transition-old(root) {
+    animation: pageExit 0.28s ease both;
+}
+
+::view-transition-new(root) {
+    animation: pageEnter 0.38s ease both;
+}
+
 body {
     min-height: 100vh;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 32px 16px;
-    background: var(--cor-fundo);
+    background:
+        radial-gradient(circle at 20% 18%, rgba(241, 196, 15, 0.32), transparent 24%),
+        radial-gradient(circle at 80% 82%, rgba(66, 133, 244, 0.20), transparent 28%),
+        linear-gradient(135deg, #f7f9fd 0%, var(--cor-fundo) 48%, #fff8d8 100%);
     color: var(--cor-texto);
-    animation: fadeIn 0.5s ease-in-out;
-    transition: opacity 0.5s ease-in-out;
+    animation: pageEnter 0.42s ease both;
+    transition: opacity 0.28s ease, transform 0.28s ease;
     overflow-x: hidden;
+    isolation: isolate;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: -22vmax;
+    z-index: -2;
+    background:
+        radial-gradient(ellipse at 18% 30%, rgba(241, 196, 15, 0.44) 0 11%, transparent 27%),
+        radial-gradient(ellipse at 58% 12%, rgba(255, 255, 255, 0.92) 0 9%, transparent 24%),
+        radial-gradient(ellipse at 78% 68%, rgba(66, 133, 244, 0.24) 0 12%, transparent 29%),
+        radial-gradient(ellipse at 35% 84%, rgba(212, 172, 13, 0.30) 0 10%, transparent 25%);
+    filter: blur(34px) saturate(1.12);
+    opacity: 0.92;
+    animation: lavaFlow 20s ease-in-out infinite alternate;
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+        linear-gradient(rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.18)),
+        repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.16) 0 1px, transparent 1px 18px);
+    pointer-events: none;
 }
 
 body.fade-out {
     opacity: 0;
+    transform: translateY(10px) scale(0.99);
 }
 
 .container {
+    position: relative;
+    z-index: 1;
     width: min(100%, 1200px);
     text-align: center;
+}
+
+.logo-slot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 58px;
+    height: 58px;
+    margin-bottom: 18px;
+    border: 2px dashed rgba(241, 196, 15, 0.65);
+    border-radius: 12px;
+    background: #fff9df;
+    color: #4d4300;
+    font-weight: bold;
+    box-shadow: 0 10px 22px rgba(212, 172, 13, 0.12);
 }
 
 header {
@@ -89,6 +155,11 @@ header p {
     box-shadow: 0 18px 42px rgba(0, 0, 0, 0.12);
 }
 
+.login-box:focus-within {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.12);
+}
+
 .login-box h2 {
     margin-bottom: 24px;
     color: var(--cor-texto);
@@ -97,10 +168,35 @@ header p {
 
 .field {
     display: block;
+    position: relative;
     text-align: left;
 }
 
-.field span {
+.field::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 16px;
+    left: 0;
+    height: 2px;
+    border-radius: 999px;
+    background: var(--cor-amarela);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.24s ease, background-color 0.24s ease;
+}
+
+.field:focus-within::after,
+.field.has-value::after {
+    transform: scaleX(1);
+}
+
+.field.invalid::after {
+    background: #d93025;
+    transform: scaleX(1);
+}
+
+.field > span:first-child {
     display: block;
     margin-bottom: 7px;
     color: var(--cor-texto);
@@ -118,8 +214,42 @@ header p {
     background: #fff;
     color: var(--cor-texto);
     font-size: 16px;
+    caret-color: var(--cor-amarela);
     outline: none;
     transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.password-wrap {
+    display: block;
+    position: relative;
+}
+
+.password-wrap .input {
+    padding-right: 82px;
+}
+
+.password-toggle {
+    position: absolute;
+    top: 10px;
+    right: 9px;
+    min-width: 62px;
+    min-height: 32px;
+    border: 1px solid rgba(241, 196, 15, 0.45);
+    border-radius: 8px;
+    background: #fff9df;
+    color: #4d4300;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.password-toggle:hover,
+.password-toggle:focus {
+    border-color: var(--cor-amarela);
+    background: #fff3b8;
+    outline: none;
+    transform: translateY(-1px);
 }
 
 .input:focus {
@@ -128,22 +258,108 @@ header p {
     transform: translateY(-1px);
 }
 
+.field.invalid .input {
+    border-color: #d93025;
+    box-shadow: 0 0 0 3px rgba(217, 48, 37, 0.13);
+}
+
 .input::placeholder {
     color: #8a939f;
 }
 
-.forgot {
+.field-error {
     display: block;
-    margin-bottom: 20px;
-    color: var(--cor-link);
-    font-size: 14px;
-    text-align: right;
-    text-decoration: none;
+    min-height: 17px;
+    margin: -10px 0 12px;
+    color: #b3261e;
+    font-size: 12px;
+    line-height: 1.35;
 }
 
-.forgot:hover,
-.forgot:focus {
-    text-decoration: underline;
+.password-hint {
+    margin: -7px 0 10px;
+    color: var(--cor-texto-suave);
+    font-size: 12px;
+    line-height: 1.35;
+    text-align: left;
+}
+
+.strength-meter {
+    width: 100%;
+    height: 8px;
+    margin: -6px 0 12px;
+    border-radius: 999px;
+    background: #edf0f5;
+    overflow: hidden;
+}
+
+.strength-meter span {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: #d93025;
+    transition: width 0.22s ease, background-color 0.22s ease;
+}
+
+.strength-meter span[data-level="2"] {
+    background: #f29900;
+}
+
+.strength-meter span[data-level="3"] {
+    background: var(--cor-amarela);
+}
+
+.strength-meter span[data-level="4"] {
+    background: #188038;
+}
+
+.form-links {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0 0 18px;
+}
+
+.single-link {
+    justify-content: center;
+}
+
+.text-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 0 12px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: var(--cor-link);
+    font-size: 14px;
+    font-weight: bold;
+    text-decoration: none;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.text-action-primary {
+    border-color: rgba(241, 196, 15, 0.5);
+    background: #fff9df;
+    color: #4d4300;
+}
+
+.text-action:hover,
+.text-action:focus {
+    border-color: rgba(66, 133, 244, 0.28);
+    background: rgba(66, 133, 244, 0.08);
+    outline: none;
+    transform: translateY(-1px);
+}
+
+.text-action-primary:hover,
+.text-action-primary:focus {
+    border-color: var(--cor-amarela);
+    background: #fff3b8;
+    color: #302900;
 }
 
 .login-btn {
@@ -204,13 +420,41 @@ header p {
     display: block;
 }
 
-@keyframes fadeIn {
+.feedback.success {
+    background: #e6f4ea;
+    color: #137333;
+}
+
+.reset-link-box {
+    display: none;
+    margin-bottom: 16px;
+}
+
+.reset-link-box.show {
+    display: block;
+}
+
+@keyframes pageEnter {
     from {
         opacity: 0;
+        transform: translateY(14px) scale(0.99);
     }
 
     to {
         opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes pageExit {
+    from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+
+    to {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.99);
     }
 }
 
@@ -238,6 +482,23 @@ header p {
     }
 }
 
+@keyframes lavaFlow {
+    0% {
+        transform: translate3d(-3%, -2%, 0) rotate(0deg) scale(1);
+        background-position: 0% 0%, 60% 20%, 100% 70%, 30% 90%;
+    }
+
+    50% {
+        transform: translate3d(2%, 3%, 0) rotate(8deg) scale(1.05);
+        background-position: 16% 28%, 46% 8%, 82% 58%, 42% 72%;
+    }
+
+    100% {
+        transform: translate3d(4%, -1%, 0) rotate(-5deg) scale(1.08);
+        background-position: 26% 12%, 72% 34%, 66% 82%, 18% 64%;
+    }
+}
+
 @media (max-width: 520px) {
     body {
         align-items: flex-start;
@@ -251,6 +512,11 @@ header p {
     .login-box {
         padding: 26px 20px;
         border-radius: 12px;
+    }
+
+    .form-links {
+        align-items: stretch;
+        flex-direction: column;
     }
 }
 

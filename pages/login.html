@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LongTASK</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo-slot" aria-label="Espaco reservado para logo">
+                <span>LT</span>
+            </div>
+
+            <h1>
+                <span class="long">Long</span>
+                <span class="task">TASK</span>
+            </h1>
+
+            <p>Organize suas atividades e acompanhe seu desempenho</p>
+        </header>
+
+        <section class="cards">
+            <form class="login-box" id="loginForm" action="../php/login.php" method="POST" novalidate>
+                <h2>Entrar</h2>
+
+                <p class="feedback" id="feedbackMessage" aria-live="polite"></p>
+
+                <label class="field">
+                    <span>RA ou e-mail</span>
+                    <input
+                        type="text"
+                        name="identificador"
+                        placeholder="0000123456789Xsp ou teste@gmail.com"
+                        class="input"
+                        autocomplete="username"
+                        data-auth-id
+                        required
+                    >
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="field">
+                    <span>Senha</span>
+                    <span class="password-wrap">
+                        <input
+                            type="password"
+                            name="senha"
+                            placeholder="Digite sua senha"
+                            class="input"
+                            autocomplete="current-password"
+                            required
+                        >
+                        <button class="password-toggle" type="button" data-password-toggle aria-label="Mostrar senha">
+                            Ver
+                        </button>
+                    </span>
+                    <small class="field-error"></small>
+                </label>
+
+                <div class="form-links">
+                    <a href="recuperar-senha.html" class="text-action text-action-primary page-link">Esqueceu sua senha?</a>
+                    <a href="registro.html" class="text-action text-action-primary page-link">Criar uma conta</a>
+                </div>
+
+                <button type="submit" class="login-btn">Entrar</button>
+            </form>
+        </section>
+    </div>
+
+    <script src="../javascript/script.js"></script>
+</body>
+</html>

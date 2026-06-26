@@ -106,7 +106,7 @@ O projeto ja utiliza alguns cuidados importantes:
 - [x] Conexao com banco de dados
 - [x] Script SQL inicial
 - [x] Login com sessao
-- [x] Cadastro no back-end
+- [ ] Cadastro no back-end
 - [ ] Tela visual de cadastro
 - [ ] Logout
 - [ ] Area de atividades

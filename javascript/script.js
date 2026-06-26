@@ -1,27 +1,228 @@
 const formLogin = document.getElementById('loginForm');
+const formRegister = document.getElementById('registerForm');
+const formRecover = document.getElementById('recoverForm');
+const formReset = document.getElementById('resetForm');
 const feedbackMessage = document.getElementById('feedbackMessage');
 const params = new URLSearchParams(window.location.search);
 const erro = params.get('erro');
+const sucesso = params.get('sucesso');
+const token = params.get('token');
+const formsWithExit = [formLogin, formRegister, formRecover, formReset].filter(Boolean);
+
+const regras = {
+    email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+    ra: /^0000[0-9]{9}[a-z0-9]sp$/i
+};
 
 const mensagensErro = {
-    campos: 'Preencha o RA e a senha para continuar.',
-    login: 'RA ou senha incorretos.',
+    campos: 'Preencha todos os campos obrigatorios.',
+    login: 'RA/e-mail ou senha incorretos.',
     restrito: 'Faca login para acessar essa area.',
     campos_cadastro: 'Preencha os dados de cadastro corretamente.',
-    senha_curta: 'A senha precisa ter pelo menos 6 caracteres.',
+    identificador_invalido: 'Use um e-mail valido ou RA no formato 0000123456789Xsp.',
+    email_invalido: 'Digite um e-mail valido, como teste@gmail.com.',
+    ra_invalido: 'O RA deve seguir o formato 0000123456789Xsp.',
+    senha_fraca: 'A senha precisa ter 12 caracteres, maiuscula, numero e simbolo.',
     senhas_diferentes: 'As senhas digitadas nao conferem.',
     email_existe: 'Este RA ou e-mail ja esta cadastrado.',
+    usuario_nao_encontrado: 'Nao encontramos uma conta com esse RA ou e-mail.',
+    token_invalido: 'O link de recuperacao expirou ou ja foi usado.',
     cadastro: 'Nao foi possivel concluir o cadastro.'
 };
 
-if (feedbackMessage && erro && mensagensErro[erro]) {
-    feedbackMessage.textContent = mensagensErro[erro];
+const mensagensSucesso = {
+    reset: 'Link de recuperacao gerado. Em producao, ele seria enviado por e-mail.',
+    senha_redefinida: 'Senha redefinida com sucesso. Faca login para continuar.'
+};
+
+function mostrarFeedback(texto, tipo = 'erro') {
+    if (!feedbackMessage || !texto) {
+        return;
+    }
+
+    feedbackMessage.textContent = texto;
     feedbackMessage.classList.add('show');
+    feedbackMessage.classList.toggle('success', tipo === 'sucesso');
 }
 
-if (formLogin) {
-    formLogin.addEventListener('submit', function(event) {
-        if (!formLogin.checkValidity()) {
+if (erro && mensagensErro[erro]) {
+    mostrarFeedback(mensagensErro[erro]);
+}
+
+if (sucesso && mensagensSucesso[sucesso]) {
+    mostrarFeedback(mensagensSucesso[sucesso], 'sucesso');
+}
+
+const resetTokenInput = document.getElementById('resetToken');
+
+if (resetTokenInput && token) {
+    resetTokenInput.value = token;
+}
+
+const resetLinkBox = document.getElementById('resetLinkBox');
+
+if (resetLinkBox && token) {
+    const link = `nova-senha.html?token=${encodeURIComponent(token)}`;
+    resetLinkBox.innerHTML = `<a class="text-action text-action-primary page-link" href="${link}">Abrir redefinicao de senha</a>`;
+    resetLinkBox.classList.add('show');
+}
+
+function setFieldError(input, mensagem) {
+    const field = input.closest('.field');
+    const error = field ? field.querySelector('.field-error') : null;
+
+    if (!field || !error) {
+        return;
+    }
+
+    field.classList.toggle('invalid', Boolean(mensagem));
+    error.textContent = mensagem || '';
+}
+
+function validarIdentificador(input) {
+    const valor = input.value.trim();
+
+    if (valor === '') {
+        return 'Preencha este campo.';
+    }
+
+    if (!regras.email.test(valor) && !regras.ra.test(valor)) {
+        return 'Use e-mail valido ou RA no formato 0000123456789Xsp.';
+    }
+
+    return '';
+}
+
+function validarEmail(input) {
+    const valor = input.value.trim();
+
+    if (valor === '') {
+        return 'Digite seu e-mail.';
+    }
+
+    return regras.email.test(valor) ? '' : 'Use um e-mail como teste@gmail.com.';
+}
+
+function validarRa(input) {
+    const valor = input.value.trim();
+
+    if (valor === '') {
+        return 'Digite seu RA.';
+    }
+
+    return regras.ra.test(valor) ? '' : 'O RA deve seguir 0000123456789Xsp.';
+}
+
+function calcularForcaSenha(senha) {
+    let pontos = 0;
+
+    if (senha.length >= 12) pontos += 1;
+    if (/[A-Z]/.test(senha)) pontos += 1;
+    if (/[0-9]/.test(senha)) pontos += 1;
+    if (/[^A-Za-z0-9]/.test(senha)) pontos += 1;
+
+    return pontos;
+}
+
+function senhaEhForte(senha) {
+    return calcularForcaSenha(senha) === 4;
+}
+
+function atualizarMedidor(input) {
+    const field = input.closest('.field');
+    const meter = field ? field.querySelector('.strength-meter span') : null;
+
+    if (!meter) {
+        return;
+    }
+
+    const forca = calcularForcaSenha(input.value);
+    meter.style.width = `${forca * 25}%`;
+    meter.dataset.level = String(forca);
+}
+
+function validarSenha(input) {
+    atualizarMedidor(input);
+
+    if (input.value.trim() === '') {
+        return 'Digite uma senha.';
+    }
+
+    return senhaEhForte(input.value) ? '' : 'Use 12 caracteres, maiuscula, numero e simbolo.';
+}
+
+function validarConfirmacao(input) {
+    const form = input.form;
+    const senha = form ? form.querySelector('[name="senha"]') : null;
+
+    if (input.value.trim() === '') {
+        return 'Confirme a senha.';
+    }
+
+    return senha && input.value === senha.value ? '' : 'As senhas nao conferem.';
+}
+
+function validarCampo(input) {
+    let mensagem = '';
+
+    if (input.hasAttribute('data-auth-id')) {
+        mensagem = validarIdentificador(input);
+    } else if (input.hasAttribute('data-email')) {
+        mensagem = validarEmail(input);
+    } else if (input.hasAttribute('data-ra')) {
+        mensagem = validarRa(input);
+    } else if (input.hasAttribute('data-password-strength')) {
+        mensagem = validarSenha(input);
+    } else if (input.hasAttribute('data-password-confirm')) {
+        mensagem = validarConfirmacao(input);
+    } else if (input.required && input.value.trim() === '') {
+        mensagem = 'Preencha este campo.';
+    }
+
+    setFieldError(input, mensagem);
+    return mensagem === '';
+}
+
+document.querySelectorAll('.input').forEach(function(input) {
+    const field = input.closest('.field');
+
+    function syncValueState() {
+        field.classList.toggle('has-value', input.value.trim() !== '');
+    }
+
+    syncValueState();
+    input.addEventListener('input', function() {
+        syncValueState();
+        validarCampo(input);
+    });
+    input.addEventListener('blur', function() {
+        validarCampo(input);
+    });
+});
+
+document.querySelectorAll('[data-password-toggle]').forEach(function(button) {
+    const wrapper = button.closest('.password-wrap');
+    const input = wrapper ? wrapper.querySelector('input') : null;
+
+    if (!input) {
+        return;
+    }
+
+    button.addEventListener('click', function() {
+        const shouldShow = input.type === 'password';
+
+        input.type = shouldShow ? 'text' : 'password';
+        button.textContent = shouldShow ? 'Ocultar' : 'Ver';
+        button.setAttribute('aria-label', shouldShow ? 'Ocultar senha' : 'Mostrar senha');
+        input.focus();
+    });
+});
+
+document.querySelectorAll('.page-link').forEach(function(link) {
+    link.addEventListener('click', function(event) {
+        const href = link.getAttribute('href');
+
+        if (!href || href.startsWith('#')) {
             return;
         }
 
@@ -29,7 +230,130 @@ if (formLogin) {
         document.body.classList.add('fade-out');
 
         setTimeout(function() {
-            formLogin.submit();
-        }, 500);
+            window.location.href = href;
+        }, 260);
+    });
+});
+
+formsWithExit.forEach(function(form) {
+    form.addEventListener('submit', function(event) {
+        const campos = Array.from(form.querySelectorAll('.input'));
+        const valido = campos.every(validarCampo);
+
+        if (!valido) {
+            event.preventDefault();
+            mostrarFeedback('Corrija os campos destacados para continuar.');
+            return;
+        }
+
+        event.preventDefault();
+        document.body.classList.add('fade-out');
+
+        setTimeout(function() {
+            form.submit();
+        }, 320);
+    });
+});
+
+async function carregarDashboard() {
+    if (!document.body.matches('[data-dashboard]')) {
+        return;
+    }
+
+    try {
+        const sessao = await fetch('../php/session_status.php', { credentials: 'same-origin' });
+
+        if (!sessao.ok) {
+            window.location.href = 'login.html?erro=restrito';
+            return;
+        }
+
+        const dadosSessao = await sessao.json();
+        const welcome = document.getElementById('welcomeUser');
+
+        if (welcome && dadosSessao.usuario.display) {
+            welcome.textContent = `Bem-vindo, ${dadosSessao.usuario.display}`;
+        }
+
+        await carregarRanking();
+    } catch (error) {
+        window.location.href = 'login.html?erro=restrito';
+    }
+}
+
+async function carregarRanking(materia = '') {
+    const tbody = document.getElementById('rankingRows');
+    const filtro = document.getElementById('subjectFilter');
+
+    if (!tbody || !filtro) {
+        return;
+    }
+
+    const resposta = await fetch(`../php/ranking.php?materia=${encodeURIComponent(materia)}`, {
+        credentials: 'same-origin'
+    });
+
+    if (!resposta.ok) {
+        tbody.innerHTML = '<tr><td colspan="4">Nao foi possivel carregar o ranking.</td></tr>';
+        return;
+    }
+
+    const dados = await resposta.json();
+    const completed = document.getElementById('completedActivities');
+    const score = document.getElementById('currentScore');
+    const position = document.getElementById('rankingPosition');
+
+    if (completed) completed.textContent = dados.resumo.atividades;
+    if (score) score.textContent = `${dados.resumo.pontos} pts`;
+    if (position) position.textContent = dados.ranking.length > 0 ? dados.ranking[0].posicao : '-';
+
+    if (filtro.options.length <= 1) {
+        dados.materias.forEach(function(nome) {
+            const option = document.createElement('option');
+            option.value = nome;
+            option.textContent = nome;
+            filtro.appendChild(option);
+        });
+    }
+
+    if (!dados.ranking.length) {
+        tbody.innerHTML = '<tr><td colspan="4">Ainda nao ha pontuacoes cadastradas.</td></tr>';
+        return;
+    }
+
+    tbody.replaceChildren();
+
+    dados.ranking.forEach(function(item) {
+        const row = document.createElement('tr');
+
+        ['posicao', 'aluno', 'materia', 'pontos'].forEach(function(campo) {
+            const cell = document.createElement('td');
+            cell.textContent = item[campo];
+            row.appendChild(cell);
+        });
+
+        tbody.appendChild(row);
     });
 }
+
+const rankingToggle = document.querySelector('[data-ranking-toggle]');
+const rankingPanel = document.getElementById('rankingPanel');
+const subjectFilter = document.getElementById('subjectFilter');
+
+if (rankingToggle && rankingPanel) {
+    rankingToggle.addEventListener('click', function() {
+        rankingPanel.hidden = !rankingPanel.hidden;
+
+        if (!rankingPanel.hidden) {
+            rankingPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    });
+}
+
+if (subjectFilter) {
+    subjectFilter.addEventListener('change', function() {
+        carregarRanking(subjectFilter.value);
+    });
+}
+
+carregarDashboard();

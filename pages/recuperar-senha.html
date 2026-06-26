@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recuperar senha - LongTASK</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo-slot" aria-label="Espaco reservado para logo">
+                <span>LT</span>
+            </div>
+
+            <h1>
+                <span class="long">Long</span>
+                <span class="task">TASK</span>
+            </h1>
+
+            <p>Informe seu e-mail ou RA para iniciar a recuperacao</p>
+        </header>
+
+        <section class="cards">
+            <form class="login-box" id="recoverForm" action="../php/solicitar_reset.php" method="POST" novalidate>
+                <h2>Recuperar senha</h2>
+
+                <p class="feedback" id="feedbackMessage" aria-live="polite"></p>
+                <p class="reset-link-box" id="resetLinkBox"></p>
+
+                <label class="field">
+                    <span>RA ou e-mail</span>
+                    <input
+                        type="text"
+                        name="identificador"
+                        placeholder="0000123456789Xsp ou teste@gmail.com"
+                        class="input"
+                        data-auth-id
+                        required
+                    >
+                    <small class="field-error"></small>
+                </label>
+
+                <div class="form-links single-link">
+                    <a href="login.html" class="text-action text-action-primary page-link">Voltar para login</a>
+                </div>
+
+                <button type="submit" class="login-btn">Gerar recuperacao</button>
+            </form>
+        </section>
+    </div>
+
+    <script src="../javascript/script.js"></script>
+</body>
+</html>
