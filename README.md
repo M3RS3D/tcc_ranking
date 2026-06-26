@@ -120,35 +120,13 @@ Essa estrutura permite relacionar usuarios com turmas, associar atividades a gru
 
 ## Seguranca
 
-O projeto implementa multiplas camadas de protecao:
+O projeto ja utiliza alguns cuidados importantes:
 
-### Autenticacao & Sessoes
-- Senhas armazenadas com **bcrypt** (PASSWORD_DEFAULT)
-- Verificacao com `password_verify()` contra timing attacks
-- Sessoes regeneradas apos login para impedir fixacao
-- Cookies de sessao com configuracoes seguras
-
-### Protecao Contra Ataques
-- **CSRF (Cross-Site Request Forgery)**: Tokens unicos por sessao em todos os formularios
-- **SQL Injection**: Consultas preparadas com bind_param() em todos os queries
-- **XSS**: Sanitizacao de inputs e validacao rigorosa
-
-### Validacao de Dados
-- Email: RFC 5322 compliant
-- RA (Registro Academico): Formato esperado 0000123456789Xsp
-- Senha: Minimo 12 caracteres, maiuscula, numero, simbolo especial
-- Arquivo CSV: Validacao de headers e tipo MIME
-
-### Controle de Acesso
-- Verificacao de `usuario_tipo` para diferenciar aluno/professor
-- Bloqueio de acesso direto a paginas restringidas
-- Validacao de tokens em operacoes sensveis (reset, upload)
-
-### Credenciais
-- Config.php com dados sensveis fora do versionamento
-- .gitignore protege arquivos locais
-
-Para detalhes tecnicos, veja **EXPLICACAO_CSRF.txt**
+- consultas preparadas para reduzir risco de SQL Injection;
+- senhas armazenadas com hash;
+- verificacao de senha com `password_verify()`;
+- sessoes protegidas com regeneracao de ID;
+- credenciais locais separadas do codigo versionado.
 
 ---
 
