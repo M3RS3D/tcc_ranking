@@ -287,7 +287,39 @@ async function carregarTokenCSRF() {
     }
 }
 
-document.addEventListener('DOMContentLoaded', carregarTokenCSRF);
+async function carregarTurmas() {
+    const selectTurma = document.querySelector('select[name="turma_id"]');
+    if (!selectTurma) {
+        return;
+    }
+
+    try {
+        const resposta = await fetch('../php/obter_turmas.php');
+        if (!resposta.ok) {
+            return;
+        }
+
+        const turmas = await resposta.json();
+        if (!Array.isArray(turmas)) {
+            return;
+        }
+
+        selectTurma.innerHTML = '<option value="">Selecione sua turma</option>';
+        turmas.forEach(function(turma) {
+            const option = document.createElement('option');
+            option.value = String(turma.id);
+            option.textContent = turma.descricao ? turma.nome + ' - ' + turma.descricao : turma.nome;
+            selectTurma.appendChild(option);
+        });
+    } catch (error) {
+        console.error('Erro ao carregar turmas:', error);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    carregarTokenCSRF();
+    carregarTurmas();
+});
 
 async function carregarDashboard() {
     if (!document.body.matches('[data-dashboard]')) {
@@ -306,6 +338,7 @@ async function carregarDashboard() {
         const welcome = document.getElementById('welcomeUser');
         const professorCards = document.querySelectorAll('.professor-only');
         const uploadButton = document.getElementById('uploadPlanButton');
+        const desempenhoButton = document.getElementById('desempenhoButton');
 
         if (welcome && dadosSessao.usuario.display) {
             welcome.textContent = `Bem-vindo, ${dadosSessao.usuario.display}`;
@@ -319,6 +352,18 @@ async function carregarDashboard() {
                     window.location.href = 'upload-planilha.html';
                 });
             }
+        }
+
+            if (desempenhoButton) {
+            desempenhoButton.addEventListener('click', async function() {
+                const dados = await carregarDesempenho();
+                if (dados) {
+                    aplicarDadosDesempenho(dados);
+                    abrirModalDesempenho();
+                } else {
+                    mostrarFeedback('Nao foi possivel carregar os dados de desempenho. Tente novamente.', 'erro');
+                }
+            });
         }
 
         await carregarRanking();
@@ -382,6 +427,52 @@ async function carregarRanking(materia = '') {
     });
 }
 
+async function carregarDesempenho() {
+    const resposta = await fetch('../php/desempenho.php', { credentials: 'same-origin' });
+
+    if (!resposta.ok) {
+        return null;
+    }
+
+    return await resposta.json();
+}
+
+function aplicarDadosDesempenho(dados) {
+    const modalOverlay = document.getElementById('desempenhoModal');
+    const chartMeuTitulo = document.getElementById('chartMeuTitulo');
+    const chartMeuPercent = document.getElementById('chartMeuPercent');
+    const chartMeuResumo = document.getElementById('chartMeuResumo');
+    const chartSalaTitulo = document.getElementById('chartSalaTitulo');
+    const chartSalaPercent = document.getElementById('chartSalaPercent');
+    const chartSalaResumo = document.getElementById('chartSalaResumo');
+    const chartEscolaTitulo = document.getElementById('chartEscolaTitulo');
+    const chartEscolaPercent = document.getElementById('chartEscolaPercent');
+    const chartEscolaResumo = document.getElementById('chartEscolaResumo');
+
+    if (!modalOverlay || !chartMeuTitulo || !chartMeuPercent || !chartMeuResumo || !chartSalaTitulo || !chartSalaPercent || !chartSalaResumo || !chartEscolaTitulo || !chartEscolaPercent || !chartEscolaResumo) {
+        return;
+    }
+
+    chartMeuTitulo.textContent = dados.meu.titulo;
+    chartMeuPercent.textContent = `${dados.meu.percentual}%`;
+    chartMeuResumo.textContent = `${dados.meu.pontos} de ${dados.meu.maximo} pontos`;
+
+    chartSalaTitulo.textContent = dados.sala.titulo;
+    chartSalaPercent.textContent = `${dados.sala.percentual}%`;
+    chartSalaResumo.textContent = `${dados.sala.pontos} de ${dados.sala.maximo} pontos`;
+
+    chartEscolaTitulo.textContent = dados.escola.titulo;
+    chartEscolaPercent.textContent = `${dados.escola.percentual}%`;
+    chartEscolaResumo.textContent = `${dados.escola.pontos} de ${dados.escola.maximo} pontos`;
+
+    const chartCircles = modalOverlay.querySelectorAll('.chart-circle');
+    if (chartCircles.length === 3) {
+        chartCircles[0].style.background = `conic-gradient(var(--cor-amarela) 0deg ${dados.meu.percentual}%, rgba(241, 196, 15, 0.14) ${dados.meu.percentual}% 360deg)`;
+        chartCircles[1].style.background = `conic-gradient(#5dade2 0deg ${dados.sala.percentual}%, rgba(93, 173, 226, 0.18) ${dados.sala.percentual}% 360deg)`;
+        chartCircles[2].style.background = `conic-gradient(#7d3c98 0deg ${dados.escola.percentual}%, rgba(125, 60, 152, 0.16) ${dados.escola.percentual}% 360deg)`;
+    }
+}
+
 const rankingToggle = document.querySelector('[data-ranking-toggle]');
 const rankingPanel = document.getElementById('rankingPanel');
 const subjectFilter = document.getElementById('subjectFilter');
@@ -399,6 +490,68 @@ if (rankingToggle && rankingPanel) {
 if (subjectFilter) {
     subjectFilter.addEventListener('change', function() {
         carregarRanking(subjectFilter.value);
+    });
+}
+
+function abrirModalDesempenho() {
+    const modalOverlay = document.getElementById('desempenhoModal');
+    const modalCloseButton = document.getElementById('modalCloseButton');
+
+    if (!modalOverlay || !modalCloseButton) {
+        return;
+    }
+
+    modalOverlay.hidden = false;
+    modalOverlay.querySelector('.modal-card').focus();
+
+    modalCloseButton.addEventListener('click', fecharModalDesempenho);
+    modalOverlay.addEventListener('click', function(event) {
+        if (event.target === modalOverlay) {
+            fecharModalDesempenho();
+        }
+    });
+
+    document.addEventListener('keydown', function handleEscape(event) {
+        if (event.key === 'Escape') {
+            fecharModalDesempenho();
+            document.removeEventListener('keydown', handleEscape);
+        }
+    });
+}
+
+function fecharModalDesempenho() {
+    const modalOverlay = document.getElementById('desempenhoModal');
+    if (!modalOverlay) {
+        return;
+    }
+    modalOverlay.hidden = true;
+    modalOverlay.style.display = 'none';
+}
+
+function abrirModalDesempenho() {
+    const modalOverlay = document.getElementById('desempenhoModal');
+    const modalCloseButton = document.getElementById('modalCloseButton');
+
+    if (!modalOverlay || !modalCloseButton) {
+        return;
+    }
+
+    modalOverlay.hidden = false;
+    modalOverlay.style.display = 'grid';
+    modalOverlay.querySelector('.modal-card').focus();
+
+    modalCloseButton.addEventListener('click', fecharModalDesempenho);
+    modalOverlay.addEventListener('click', function(event) {
+        if (event.target === modalOverlay) {
+            fecharModalDesempenho();
+        }
+    });
+
+    document.addEventListener('keydown', function handleEscape(event) {
+        if (event.key === 'Escape') {
+            fecharModalDesempenho();
+            document.removeEventListener('keydown', handleEscape);
+        }
     });
 }
 

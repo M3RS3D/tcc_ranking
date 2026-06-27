@@ -26,10 +26,9 @@
         <section class="cards">
             <form class="login-box" id="registerForm" action="../php/cadastro.php" method="POST" novalidate>
                 <h2>Cadastro</h2>
-                <input type="hidden" name="csrf_token" value="">
+                <input type="hidden" name="csrf_token" id="csrfTokenRegister" value="">
 
                 <p class="feedback" id="feedbackMessage" aria-live="polite"></p>
-                <input type="hidden" name="csrf_token" id="csrfTokenRegister" value="">
 
                 <label class="field">
                     <span>Nome</span>
@@ -62,6 +61,14 @@
                         data-email
                         required
                     >
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="field">
+                    <span>Turma</span>
+                    <select name="turma_id" class="input" required>
+                        <option value="">Selecione sua turma</option>
+                    </select>
                     <small class="field-error"></small>
                 </label>
 

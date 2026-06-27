@@ -19,8 +19,9 @@ $email = trim($_POST['email'] ?? '');
 $ra = normalizar_ra($_POST['ra'] ?? '');
 $senha = $_POST['senha'] ?? '';
 $confirmarSenha = $_POST['confirmar_senha'] ?? '';
+$turmaId = (int) ($_POST['turma_id'] ?? 0);
 
-if ($email === '' || $ra === '' || $senha === '' || $confirmarSenha === '' || trim($_POST['csrf_token'] ?? '') === '') {
+if ($email === '' || $ra === '' || $senha === '' || $confirmarSenha === '' || $turmaId <= 0 || trim($_POST['csrf_token'] ?? '') === '') {
     erro_redirect('../pages/registro.html', 'campos_cadastro');
 }
 
@@ -38,6 +39,21 @@ if (!senha_forte($senha)) {
 
 if ($senha !== $confirmarSenha) {
     erro_redirect('../pages/registro.html', 'senhas_diferentes');
+}
+
+$sqlTurmaExiste = 'SELECT id FROM turmas WHERE id = ? LIMIT 1';
+$stmtTurmaExiste = $conexao->prepare($sqlTurmaExiste);
+
+if (!$stmtTurmaExiste) {
+    die('Erro ao preparar a verificacao da turma.');
+}
+
+$stmtTurmaExiste->bind_param('i', $turmaId);
+$stmtTurmaExiste->execute();
+$resTurma = $stmtTurmaExiste->get_result();
+
+if ($resTurma->num_rows === 0) {
+    erro_redirect('../pages/registro.html', 'campos_cadastro');
 }
 
 $sqlVerificar = 'SELECT id FROM usuarios WHERE email = ? OR ra = ? LIMIT 1';
@@ -68,9 +84,21 @@ if (!$stmtCadastrar) {
 $stmtCadastrar->bind_param('ssss', $nomeParaSalvar, $email, $ra, $senhaHash);
 
 if ($stmtCadastrar->execute()) {
+    $usuarioId = $conexao->insert_id;
+
+    $sqlUsuariosTurmas = 'INSERT INTO usuarios_turmas (usuario_id, turma_id) VALUES (?, ?)';
+    $stmtUsuariosTurmas = $conexao->prepare($sqlUsuariosTurmas);
+
+    if (!$stmtUsuariosTurmas) {
+        die('Erro ao preparar a criacao da turma do usuario.');
+    }
+
+    $stmtUsuariosTurmas->bind_param('ii', $usuarioId, $turmaId);
+    $stmtUsuariosTurmas->execute();
+
     session_regenerate_id(true);
 
-    $_SESSION['usuario_id'] = $conexao->insert_id;
+    $_SESSION['usuario_id'] = $usuarioId;
     $_SESSION['usuario_nome'] = $nomeParaSalvar;
     $_SESSION['usuario_email'] = $email;
     $_SESSION['usuario_ra'] = $ra;

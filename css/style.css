@@ -43,8 +43,8 @@ body {
     justify-content: center;
     padding: 32px 16px;
     background:
-        radial-gradient(circle at 20% 18%, rgba(241, 196, 15, 0.32), transparent 24%),
-        radial-gradient(circle at 80% 82%, rgba(66, 133, 244, 0.20), transparent 28%),
+        radial-gradient(circle at 20% 18%, rgba(241, 196, 15, 0.28), transparent 22%),
+        radial-gradient(circle at 80% 82%, rgba(66, 133, 244, 0.18), transparent 26%),
         linear-gradient(135deg, #f7f9fd 0%, var(--cor-fundo) 48%, #fff8d8 100%);
     color: var(--cor-texto);
     animation: pageEnter 0.42s ease both;
@@ -56,19 +56,17 @@ body {
 body::before {
     content: "";
     position: fixed;
-    inset: -22vmax;
+    inset: -18vmax;
     z-index: -2;
     background:
-        radial-gradient(ellipse at 18% 30%, rgba(241, 196, 15, 0.44) 0 11%, transparent 27%),
-        radial-gradient(ellipse at 58% 12%, rgba(255, 255, 255, 0.92) 0 9%, transparent 24%),
-        radial-gradient(ellipse at 78% 68%, rgba(66, 133, 244, 0.24) 0 12%, transparent 29%),
-        radial-gradient(ellipse at 35% 84%, rgba(212, 172, 13, 0.30) 0 10%, transparent 25%);
-    /* Reduced blur and hint for compositing to lower CPU/GPU usage */
-    filter: blur(18px) saturate(1.08);
+        radial-gradient(circle at 24% 34%, rgba(241, 196, 15, 0.30) 0 18%, transparent 28%),
+        radial-gradient(circle at 64% 20%, rgba(255, 255, 255, 0.84) 0 9%, transparent 22%),
+        radial-gradient(circle at 80% 68%, rgba(66, 133, 244, 0.20) 0 14%, transparent 24%);
+    filter: blur(14px) saturate(1.05);
     opacity: 0.92;
-    will-change: transform, background-position;
+    will-change: transform;
     transform: translateZ(0);
-    animation: lavaFlow 20s ease-in-out infinite alternate;
+    animation: lavaLamp 17s ease-in-out infinite alternate;
 }
 
 body::after {
@@ -77,9 +75,16 @@ body::after {
     inset: 0;
     z-index: -1;
     background:
-        linear-gradient(rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.18)),
-        repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.16) 0 1px, transparent 1px 18px);
+        linear-gradient(rgba(255, 255, 255, 0.30), rgba(255, 255, 255, 0.12)),
+        repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.14) 0 1px, transparent 1px 16px);
     pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce), (max-width: 760px) {
+    body::before {
+        animation: none;
+        filter: blur(12px) saturate(1.02);
+    }
 }
 
 body.fade-out {
@@ -527,20 +532,25 @@ header p {
     }
 }
 
-@keyframes lavaFlow {
+@keyframes lavaLamp {
     0% {
-        transform: translate3d(-3%, -2%, 0) rotate(0deg) scale(1);
-        background-position: 0% 0%, 60% 20%, 100% 70%, 30% 90%;
+        transform: translate3d(-1%, -1%, 0) scale(1);
+        background-position: 0% 0%, 55% 22%, 95% 72%;
     }
 
-    50% {
-        transform: translate3d(2%, 3%, 0) rotate(8deg) scale(1.05);
-        background-position: 16% 28%, 46% 8%, 82% 58%, 42% 72%;
+    33% {
+        transform: translate3d(1%, 1.5%, 0) scale(1.03);
+        background-position: 18% 26%, 42% 12%, 75% 66%;
+    }
+
+    66% {
+        transform: translate3d(-1.5%, 0.5%, 0) scale(1.02);
+        background-position: 12% 10%, 62% 38%, 88% 58%;
     }
 
     100% {
-        transform: translate3d(4%, -1%, 0) rotate(-5deg) scale(1.08);
-        background-position: 26% 12%, 72% 34%, 66% 82%, 18% 64%;
+        transform: translate3d(0.5%, -1.2%, 0) scale(1.01);
+        background-position: 6% 18%, 58% 16%, 92% 68%;
     }
 }
 

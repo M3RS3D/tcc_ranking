@@ -53,9 +53,9 @@
                 <p>Visualize a pontuacao dos alunos por materia.</p>
             </button>
 
-            <button class="card action-card" type="button">
+            <button class="card action-card" type="button" id="desempenhoButton">
                 <h2>Desempenho</h2>
-                <p>Acompanhe seu progresso escolar.</p>
+                <p>Acompanhe seu progresso escolar em gráficos visuais.</p>
             </button>
 
             <button class="card action-card professor-only" type="button" id="uploadPlanButton">
@@ -97,6 +97,38 @@
                 </table>
             </div>
         </section>
+
+        <div class="modal-overlay" id="desempenhoModal" hidden style="display:none;">
+            <div class="modal-card" tabindex="-1">
+                <button class="modal-close" id="modalCloseButton" aria-label="Fechar">×</button>
+                <h2>Desempenho</h2>
+                <p>Veja como você, sua sala e a escola estão evoluindo.</p>
+
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3 id="chartMeuTitulo">Meu desempenho</h3>
+                        <div class="chart-circle">
+                            <span id="chartMeuPercent">0%</span>
+                        </div>
+                        <p id="chartMeuResumo">0 de 0 pontos</p>
+                    </div>
+                    <div class="chart-card">
+                        <h3 id="chartSalaTitulo">Desempenho da sala</h3>
+                        <div class="chart-circle">
+                            <span id="chartSalaPercent">0%</span>
+                        </div>
+                        <p id="chartSalaResumo">0 de 0 pontos</p>
+                    </div>
+                    <div class="chart-card">
+                        <h3 id="chartEscolaTitulo">Desempenho da escola</h3>
+                        <div class="chart-circle">
+                            <span id="chartEscolaPercent">0%</span>
+                        </div>
+                        <p id="chartEscolaResumo">0 de 0 pontos</p>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <script src="../javascript/script.js"></script>
