@@ -1,5 +1,12 @@
 -- Banco de dados do projeto LongTASK.
 -- Execute este arquivo no MySQL Workbench para criar a estrutura inicial.
+-- Atualizado em junho de 2026 com suporte a papéis de usuário e recuperação de senha.
+-- 
+-- Recursos de segurança implementados:
+-- - Senhas com hash bcrypt (PASSWORD_DEFAULT do PHP)
+-- - Proteção CSRF com tokens de sessão (gerados em gerar_csrf_token.php)
+-- - Diferenciação de papéis: aluno, professor, admin
+-- - Recuperação segura de senha com tokens com expiração
 
 CREATE DATABASE IF NOT EXISTS tcc_ranking
 CHARACTER SET utf8mb4
@@ -9,6 +16,14 @@ USE tcc_ranking;
 
 -- Tabela de usuarios do sistema.
 -- Ela e usada pelo cadastro.php e pelo login.php.
+-- 
+-- Colunas importantes:
+--   - ra: Registro Academico (formato: 0000123456789Xsp)
+--   - tipo: Diferencia o tipo de usuario:
+--     * 'aluno': Estudante normal (acesso dashboard leitura)
+--     * 'professor': Pode importar planilhas CSV com notas
+--     * 'admin': Administrador (futuro)
+--   - senha: Hash bcrypt (min 12 chars, maiuscula, numero, simbolo)
 CREATE TABLE IF NOT EXISTS usuarios (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nome VARCHAR(100) NULL,
@@ -97,7 +112,21 @@ CREATE TABLE IF NOT EXISTS pontuacoes (
 );
 
 -- Tokens temporarios para recuperacao de senha.
--- O token real nao e salvo; apenas o hash dele fica no banco.
+-- Implementa reset seguro de senha com expiração.
+-- 
+-- Fluxo de funcionamento:
+--   1. Usuario clica em "Recuperar senha" (recuperar-senha.html)
+--   2. solicitar_reset.php gera um token aleatorio (32 bytes)
+--   3. Salva o HASH do token aqui (não o token real)
+--   4. Envia link para email com token real (só existe localmente)
+--   5. Usuario acessa nova-senha.html?token=ABC123
+--   6. redefinir_senha.php valida token e muda senha
+--   7. Marca como usado_em = NOW() para invalidar
+--   
+-- Segurança:
+--   - Tokens expiram em 30 minutos
+--   - Apenas hash é armazenado (não o token real)
+--   - Tokens só podem ser usados uma vez
 CREATE TABLE IF NOT EXISTS recuperacoes_senha (
     id INT AUTO_INCREMENT PRIMARY KEY,
     usuario_id INT NOT NULL,
@@ -112,15 +141,51 @@ CREATE TABLE IF NOT EXISTS recuperacoes_senha (
         ON DELETE CASCADE
 );
 
--- Exemplo de consulta para montar um ranking geral.
+-- =============================================================================
+-- QUERIES UTEIS PARA TESTES
+-- =============================================================================
+--
+-- Exemplo 1: Ranking geral de alunos por pontuação total
 -- Use apenas para testar depois que existirem usuarios e pontuacoes cadastrados.
 --
 -- SELECT
 --     u.id,
 --     u.nome,
 --     u.email,
+--     u.tipo,
+--     COUNT(p.id) AS total_atividades,
 --     SUM(p.pontos) AS total_pontos
 -- FROM usuarios u
 -- LEFT JOIN pontuacoes p ON p.usuario_id = u.id
--- GROUP BY u.id, u.nome, u.email
+-- WHERE u.tipo = 'aluno'
+-- GROUP BY u.id, u.nome, u.email, u.tipo
 -- ORDER BY total_pontos DESC;
+--
+-- Exemplo 2: Atividades por turma
+--
+-- SELECT
+--     t.id,
+--     t.nome,
+--     COUNT(a.id) AS total_atividades
+-- FROM turmas t
+-- LEFT JOIN atividades a ON a.turma_id = t.id
+-- GROUP BY t.id, t.nome;
+--
+-- Exemplo 3: Professores cadastrados
+--
+-- SELECT id, nome, email, ra, criado_em
+-- FROM usuarios
+-- WHERE tipo = 'professor'
+-- ORDER BY criado_em DESC;
+--
+-- Exemplo 4: Tokens de reset pendentes (não usados e não expirados)
+--
+-- SELECT
+--     rs.id,
+--     u.nome,
+--     u.email,
+--     rs.expira_em,
+--     TIMEDIFF(rs.expira_em, NOW()) AS tempo_restante
+-- FROM recuperacoes_senha rs
+-- JOIN usuarios u ON u.id = rs.usuario_id
+-- WHERE rs.usado_em IS NULL AND rs.expira_em >= NOW();

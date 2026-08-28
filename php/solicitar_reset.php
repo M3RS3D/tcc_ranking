@@ -4,8 +4,15 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
+session_start();
+
 require_once 'conexao.php';
 require_once 'validacao.php';
+
+$csrfToken = trim($_POST['csrf_token'] ?? '');
+if (empty($csrfToken) || empty($_SESSION['csrf_token']) || $csrfToken !== $_SESSION['csrf_token']) {
+    erro_redirect('../pages/recuperar-senha.html', 'csrf_invalido');
+}
 
 $identificador = trim($_POST['identificador'] ?? '');
 
@@ -13,13 +20,15 @@ if ($identificador === '') {
     erro_redirect('../pages/recuperar-senha.html', 'campos');
 }
 
+$identificadorNormalizado = ra_valido($identificador) ? normalizar_ra($identificador) : $identificador;
+
 if (!email_valido($identificador) && !ra_valido($identificador)) {
     erro_redirect('../pages/recuperar-senha.html', 'identificador_invalido');
 }
 
 $sqlUsuario = 'SELECT id FROM usuarios WHERE email = ? OR ra = ? LIMIT 1';
 $stmtUsuario = $conexao->prepare($sqlUsuario);
-$stmtUsuario->bind_param('ss', $identificador, $identificador);
+$stmtUsuario->bind_param('ss', $identificadorNormalizado, $identificadorNormalizado);
 $stmtUsuario->execute();
 $usuario = $stmtUsuario->get_result()->fetch_assoc();
 

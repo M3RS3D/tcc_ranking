@@ -13,6 +13,7 @@ if (!isset($_SESSION['usuario_id'])) {
 $nome = trim($_SESSION['usuario_nome'] ?? '');
 $email = trim($_SESSION['usuario_email'] ?? '');
 $ra = trim($_SESSION['usuario_ra'] ?? '');
+$tipo = trim($_SESSION['usuario_tipo'] ?? 'aluno');
 
 echo json_encode([
     'autenticado' => true,
@@ -21,7 +22,7 @@ echo json_encode([
         'nome' => $nome,
         'email' => $email,
         'ra' => $ra,
-        'tipo' => $_SESSION['usuario_tipo'] ?? 'aluno',
+        'tipo' => $tipo,
         'display' => $nome !== '' ? $nome : ($ra !== '' ? 'RA ' . $ra : $email),
     ],
 ]);

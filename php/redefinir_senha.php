@@ -4,12 +4,20 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
+session_start();
+
 require_once 'conexao.php';
 require_once 'validacao.php';
 
 $token = trim($_POST['token'] ?? '');
 $senha = $_POST['senha'] ?? '';
 $confirmarSenha = $_POST['confirmar_senha'] ?? '';
+$csrfToken = trim($_POST['csrf_token'] ?? '');
+
+if (empty($csrfToken) || empty($_SESSION['csrf_token']) || $csrfToken !== $_SESSION['csrf_token']) {
+    header('Location: ../pages/nova-senha.html?erro=csrf_invalido&token=' . urlencode($token));
+    exit;
+}
 
 if ($token === '' || $senha === '' || $confirmarSenha === '') {
     erro_redirect('../pages/nova-senha.html', 'campos');

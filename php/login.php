@@ -10,18 +10,24 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 require_once 'conexao.php';
 require_once 'validacao.php';
 
+$csrfToken = trim($_POST['csrf_token'] ?? '');
+if (empty($csrfToken) || empty($_SESSION['csrf_token']) || $csrfToken !== $_SESSION['csrf_token']) {
+    erro_redirect('../pages/login.html', 'csrf_invalido');
+}
+
 $identificador = trim($_POST['identificador'] ?? '');
 $senha = $_POST['senha'] ?? '';
 
-if ($identificador === '' || trim($senha) === '') {
+if ($identificador === '' || trim($senha) === '' || trim($_POST['csrf_token'] ?? '') === '') {
     erro_redirect('../pages/login.html', 'campos');
 }
+
+$identificadorNormalizado = ra_valido($identificador) ? normalizar_ra($identificador) : $identificador;
 
 if (!email_valido($identificador) && !ra_valido($identificador)) {
     erro_redirect('../pages/login.html', 'identificador_invalido');
 }
 
-$identificador = strtolower($identificador);
 $sql = 'SELECT id, nome, email, ra, senha, tipo FROM usuarios WHERE email = ? OR ra = ? LIMIT 1';
 $stmt = $conexao->prepare($sql);
 
@@ -29,7 +35,7 @@ if (!$stmt) {
     die('Erro ao preparar o login.');
 }
 
-$stmt->bind_param('ss', $identificador, $identificador);
+$stmt->bind_param('ss', $identificadorNormalizado, $identificadorNormalizado);
 $stmt->execute();
 $resultado = $stmt->get_result();
 $usuario = $resultado->fetch_assoc();

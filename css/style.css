@@ -42,11 +42,49 @@ body {
     align-items: center;
     justify-content: center;
     padding: 32px 16px;
-    background: var(--cor-fundo);
+    background:
+        radial-gradient(circle at 20% 18%, rgba(241, 196, 15, 0.28), transparent 22%),
+        radial-gradient(circle at 80% 82%, rgba(66, 133, 244, 0.18), transparent 26%),
+        linear-gradient(135deg, #f7f9fd 0%, var(--cor-fundo) 48%, #fff8d8 100%);
     color: var(--cor-texto);
     animation: pageEnter 0.42s ease both;
     transition: opacity 0.28s ease, transform 0.28s ease;
     overflow-x: hidden;
+    isolation: isolate;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: -18vmax;
+    z-index: -2;
+    background:
+        radial-gradient(circle at 24% 34%, rgba(241, 196, 15, 0.30) 0 18%, transparent 28%),
+        radial-gradient(circle at 64% 20%, rgba(255, 255, 255, 0.84) 0 9%, transparent 22%),
+        radial-gradient(circle at 80% 68%, rgba(66, 133, 244, 0.20) 0 14%, transparent 24%);
+    filter: blur(14px) saturate(1.05);
+    opacity: 0.92;
+    will-change: transform;
+    transform: translateZ(0);
+    animation: lavaLamp 17s ease-in-out infinite alternate;
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+        linear-gradient(rgba(255, 255, 255, 0.30), rgba(255, 255, 255, 0.12)),
+        repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.14) 0 1px, transparent 1px 16px);
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce), (max-width: 760px) {
+    body::before {
+        animation: none;
+        filter: blur(12px) saturate(1.02);
+    }
 }
 
 body.fade-out {
@@ -55,6 +93,8 @@ body.fade-out {
 }
 
 .container {
+    position: relative;
+    z-index: 1;
     width: min(100%, 1200px);
     text-align: center;
 }
@@ -63,8 +103,8 @@ body.fade-out {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 58px;
-    height: 58px;
+    width: 98px;
+    height: 98px;
     margin-bottom: 18px;
     border: 2px dashed rgba(241, 196, 15, 0.65);
     border-radius: 12px;
@@ -72,6 +112,48 @@ body.fade-out {
     color: #4d4300;
     font-weight: bold;
     box-shadow: 0 10px 22px rgba(212, 172, 13, 0.12);
+}
+
+.branding {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.branding .logo-slot {
+    margin-bottom: 0;
+}
+
+.logo-slot img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+/* When logo is an image, show it larger and remove decorative frame */
+.logo-slot.logo-image {
+    width: 160px;
+    height: 160px;
+    min-width: 160px;
+    min-height: 160px;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    padding: 0;
+}
+
+.logo-slot.logo-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 0;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.12));
 }
 
 header {
@@ -447,6 +529,28 @@ header p {
     to {
         opacity: 1;
         transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes lavaLamp {
+    0% {
+        transform: translate3d(-1%, -1%, 0) scale(1);
+        background-position: 0% 0%, 55% 22%, 95% 72%;
+    }
+
+    33% {
+        transform: translate3d(1%, 1.5%, 0) scale(1.03);
+        background-position: 18% 26%, 42% 12%, 75% 66%;
+    }
+
+    66% {
+        transform: translate3d(-1.5%, 0.5%, 0) scale(1.02);
+        background-position: 12% 10%, 62% 38%, 88% 58%;
+    }
+
+    100% {
+        transform: translate3d(0.5%, -1.2%, 0) scale(1.01);
+        background-position: 6% 18%, 58% 16%, 92% 68%;
     }
 }
 

@@ -4,10 +4,15 @@ function email_valido($email)
     return filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
 }
 
+function normalizar_ra($ra)
+{
+    return strtolower(trim($ra));
+}
+
 function ra_valido($ra)
 {
     // O dígito verificador aceita 0-9 ou X; o sufixo é sempre SP.
-    return preg_match('/^0000[0-9]{9}[0-9x]sp$/i', $ra) === 1;
+    return preg_match('/^0000[0-9]{9}[0-9x]sp$/i', normalizar_ra($ra)) === 1;
 }
 
 function senha_forte($senha)

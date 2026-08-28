@@ -13,12 +13,16 @@ $usuario = $config['usuario'];
 $senha = $config['senha'];
 $banco = $config['banco'];
 
+mysqli_report(MYSQLI_REPORT_OFF);
+
 // Cria a conexao usando a extensao mysqli.
-$conexao = new mysqli($host, $usuario, $senha, $banco);
+$conexao = @new mysqli($host, $usuario, $senha, $banco);
 
 // Se a conexao falhar, o sistema para aqui.
 // Isso evita que o restante do codigo tente consultar um banco indisponivel.
 if ($conexao->connect_error) {
+    http_response_code(500);
+    error_log('Falha na conexao com MySQL: ' . $conexao->connect_error);
     die('Erro ao conectar com o banco de dados.');
 }
 

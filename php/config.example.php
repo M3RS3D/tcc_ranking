@@ -5,7 +5,7 @@
 // O arquivo config.php esta no .gitignore para nao expor senhas no GitHub.
 
 return [
-    'host' => 'localhost',
+    'host' => '127.0.0.1',
     'usuario' => 'root',
     'senha' => 'coloque_sua_senha_aqui',
     'banco' => 'tcc_ranking',

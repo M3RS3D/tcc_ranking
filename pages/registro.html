@@ -9,14 +9,16 @@
 <body>
     <div class="container">
         <header>
-            <div class="logo-slot" aria-label="Espaco reservado para logo">
-                <span>LT</span>
-            </div>
+            <div class="branding">
+                <div class="logo-slot logo-image" aria-label="Espaco reservado para logo">
+                    <img src="../imagens/logo.png" alt="Logotipo LongTASK">
+                </div>
 
-            <h1>
-                <span class="long">Long</span>
-                <span class="task">TASK</span>
-            </h1>
+                <h1>
+                    <span class="long">Long</span>
+                    <span class="task">TASK</span>
+                </h1>
+            </div>
 
             <p>Crie sua conta para acompanhar atividades e desempenho</p>
         </header>
@@ -24,6 +26,7 @@
         <section class="cards">
             <form class="login-box" id="registerForm" action="../php/cadastro.php" method="POST" novalidate>
                 <h2>Cadastro</h2>
+                <input type="hidden" name="csrf_token" id="csrfTokenRegister" value="">
 
                 <p class="feedback" id="feedbackMessage" aria-live="polite"></p>
 
@@ -58,6 +61,14 @@
                         data-email
                         required
                     >
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="field">
+                    <span>Turma</span>
+                    <select name="turma_id" class="input" required>
+                        <option value="">Selecione sua turma</option>
+                    </select>
                     <small class="field-error"></small>
                 </label>
 

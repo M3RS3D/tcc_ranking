@@ -9,14 +9,16 @@
 <body>
     <div class="container">
         <header>
-            <div class="logo-slot" aria-label="Espaco reservado para logo">
-                <span>LT</span>
-            </div>
+            <div class="branding">
+                <div class="logo-slot logo-image" aria-label="Espaco reservado para logo">
+                    <img src="../imagens/logo.png" alt="Logotipo LongTASK">
+                </div>
 
-            <h1>
-                <span class="long">Long</span>
-                <span class="task">TASK</span>
-            </h1>
+                <h1>
+                    <span class="long">Long</span>
+                    <span class="task">TASK</span>
+                </h1>
+            </div>
 
             <p>Defina uma nova senha forte para sua conta</p>
         </header>
@@ -24,9 +26,11 @@
         <section class="cards">
             <form class="login-box" id="resetForm" action="../php/redefinir_senha.php" method="POST" novalidate>
                 <h2>Nova senha</h2>
+                <input type="hidden" name="csrf_token" value="">
 
                 <p class="feedback" id="feedbackMessage" aria-live="polite"></p>
                 <input type="hidden" name="token" id="resetToken">
+                <input type="hidden" name="csrf_token" id="csrfTokenReset" value="">
 
                 <label class="field">
                     <span>Nova senha</span>

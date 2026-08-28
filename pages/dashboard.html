@@ -10,17 +10,18 @@
     <div class="container">
         <nav class="topbar" aria-label="Menu principal">
             <a href="dashboard.html" class="brand page-link">
-                <span class="long">Long</span><span class="task">TASK</span>
+                <span class="branding">
+                    <div class="logo-slot logo-image" aria-hidden="true">
+                        <img src="../imagens/logo.png" alt="Logotipo LongTASK">
+                    </div>
+                    <span><span class="long">Long</span><span class="task">TASK</span></span>
+                </span>
             </a>
 
             <a href="../php/logout.php" class="logout-btn page-link">Sair</a>
         </nav>
 
         <header class="hero">
-            <div class="logo-slot logo-slot-dashboard" aria-label="Espaco reservado para logo">
-                <span>LT</span>
-            </div>
-
             <p class="welcome" id="welcomeUser">Bem-vindo</p>
             <h1>Painel de acompanhamento</h1>
             <p>Sistema de gerenciamento e ranking de atividades escolares.</p>
@@ -56,14 +57,14 @@
                 <p>Visualize a pontuacao dos alunos por materia.</p>
             </button>
 
-            <button class="card action-card" type="button">
-                <h2>Atividades</h2>
-                <p>Consulte tarefas pendentes e concluidas.</p>
+            <button class="card action-card" type="button" id="desempenhoButton">
+                <h2>Desempenho</h2>
+                <p>Acompanhe seu progresso escolar em gráficos visuais.</p>
             </button>
 
-            <button class="card action-card" type="button">
-                <h2>Desempenho</h2>
-                <p>Acompanhe seu progresso escolar.</p>
+            <button class="card action-card professor-only" type="button" id="uploadPlanButton">
+                <h2>Importar planilha</h2>
+                <p>Envie um arquivo CSV com notas e atualize o ranking.</p>
             </button>
         </div>
 
@@ -100,6 +101,38 @@
                 </table>
             </div>
         </section>
+
+        <div class="modal-overlay" id="desempenhoModal" hidden style="display:none;">
+            <div class="modal-card" tabindex="-1">
+                <button class="modal-close" id="modalCloseButton" aria-label="Fechar">×</button>
+                <h2>Desempenho</h2>
+                <p>Veja como você, sua sala e a escola estão evoluindo.</p>
+
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3 id="chartMeuTitulo">Meu desempenho</h3>
+                        <div class="chart-circle">
+                            <span id="chartMeuPercent">0%</span>
+                        </div>
+                        <p id="chartMeuResumo">0 de 0 pontos</p>
+                    </div>
+                    <div class="chart-card">
+                        <h3 id="chartSalaTitulo">Desempenho da sala</h3>
+                        <div class="chart-circle">
+                            <span id="chartSalaPercent">0%</span>
+                        </div>
+                        <p id="chartSalaResumo">0 de 0 pontos</p>
+                    </div>
+                    <div class="chart-card">
+                        <h3 id="chartEscolaTitulo">Desempenho da escola</h3>
+                        <div class="chart-circle">
+                            <span id="chartEscolaPercent">0%</span>
+                        </div>
+                        <p id="chartEscolaResumo">0 de 0 pontos</p>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <script src="../javascript/script.js"></script>

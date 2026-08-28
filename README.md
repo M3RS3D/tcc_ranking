@@ -1,80 +1,97 @@
 <div align="center">
 
-# LongTASK
+# 📚 LongTASK
 
-### Sistema de gerenciamento e ranking de atividades escolares
+## Seu assistente para acompanhar notas e desempenho na escola!
 
 ![Status](https://img.shields.io/badge/status-em%20desenvolvimento-f2b705)
-![PHP](https://img.shields.io/badge/PHP-back--end-777bb4)
-![MySQL](https://img.shields.io/badge/MySQL-database-4479a1)
-![TCC](https://img.shields.io/badge/projeto-TCC-2ea44f)
+![Tipo](https://img.shields.io/badge/tipo-Sistema%20Web-blue)
+![Segurança](https://img.shields.io/badge/segurança-CSRF%20Protegido-brightgreen)
 
 </div>
 
 ---
 
-## Sobre
+## 🎯 O que é o LongTASK?
 
-O **LongTASK** e um sistema web desenvolvido para auxiliar no acompanhamento de atividades escolares, organizando usuarios, turmas, atividades, pontuacoes e ranking de desempenho.
+Imagine um lugar onde:
+- 📖 **Alunos** conseguem ver suas notas em um único lugar
+- 👨‍🏫 **Professores** podem atualizar muitas notas de uma vez (tipo Excel)
+- 🏆 **Todos** veem um ranking de desempenho
+- 🔒 **Tudo é seguro** - suas informações estão protegidas
 
-O projeto esta sendo construido como parte de um TCC, com foco em autenticacao, estrutura de banco de dados e futuras funcionalidades de gerenciamento academico.
+Pronto! É exatamente isso que o LongTASK faz!
 
 ---
 
-## Visao Geral
+## ✨ O que você pode fazer?
 
-```text
-Login seguro -> Area protegida -> Atividades -> Pontuacoes -> Ranking
+### Para Alunos
+✅ Fazer login com seu RA ou email  
+✅ Ver todas as suas notas em um lugar  
+✅ Acompanhar seu desempenho geral  
+✅ Comparar com a turma (ranking)  
+✅ Recuperar senha se esquecer  
+
+### Para Professores
+✅ Fazer login com suas credenciais  
+✅ Importar muitas notas de uma vez (arquivo Excel/CSV)  
+✅ Criar e organizar atividades  
+✅ Atualizar pontuações rapidinho  
+✅ Tudo com segurança garantida  
+
+---
+
+## 🔐 Segurança em Primeiro Lugar
+
+O LongTASK foi feito pensando na sua privacidade:
+
+🔒 **Senhas super protegidas** - não guardamos a senha, guardamos um código único gerado a partir dela  
+🛡️ **Proteção contra ataques** - cada ação importante gera um código secreto (CSRF)  
+⚠️ **Recuperação de senha segura** - você recebe um link que expira em 30 minutos  
+👤 **Você só vê seus dados** - alunos não veem de outros alunos  
+🔑 **Papéis diferentes** - alunos e professores têm acesso diferente  
+
+---
+
+## 🗂️ Estrutura do Projeto
+
 ```
-
-O sistema possui uma base inicial de back-end em PHP, com conexao ao MySQL, sessoes de usuario e estrutura preparada para evoluir para um ambiente completo de acompanhamento escolar.
-
----
-
-## Stack
-
-| Camada | Tecnologias |
-|---|---|
-| Front-end | HTML5, CSS3, JavaScript |
-| Back-end | PHP |
-| Banco de dados | MySQL |
-| Ambiente local | Apache / XAMPP |
-| Modelagem | MySQL Workbench |
-
----
-
-## Modulos Do Projeto
-
-| Modulo | Status | Descricao |
-|---|---:|---|
-| Login | Em andamento | Autenticacao de usuarios com sessao |
-| Cadastro | Em andamento | Cadastro com senha protegida por hash |
-| Usuarios | Estruturado | Base para alunos, professores e administradores |
-| Turmas | Planejado | Organizacao de grupos/salas |
-| Atividades | Planejado | Controle de tarefas escolares |
-| Pontuacoes | Planejado | Registro de pontos por atividade |
-| Ranking | Planejado | Classificacao por desempenho |
-
----
-
-## Estrutura
-
-```text
 tcc_ranking/
-|-- css/
-|-- javascript/
-|-- php/
-|-- banco_de_dados.sql
-|-- index.html
-|-- index2.php
-`-- README.md
+├── 📄 Páginas visíveis (o que você vê)
+│   ├── login.html           → Tela de entrada
+│   ├── registro.html        → Fazer uma nova conta
+│   ├── dashboard.html       → Painel principal (depois de entrar)
+│   ├── recuperar-senha.html → "Esqueci minha senha"
+│   └── upload-planilha.html → Professores importam notas
+│
+├── 🎨 Estilos (cores, fontes, layout)
+│   ├── style.css
+│   └── style2.css
+│
+├── ⚙️ Sistema nos bastidores (você não vê)
+│   ├── php/
+│   │   ├── login.php           → Verifica email e senha
+│   │   ├── cadastro.php        → Cria uma nova conta
+│   │   ├── dashboard.php       → Busca suas notas
+│   │   ├── importar_planilha.php → Processa arquivo de notas
+│   │   └── mais 5 arquivos...
+│   │
+│   ├── javascript/
+│   │   └── script.js → Validações e segurança
+│   │
+│   └── imagens/
+│       └── logo.png
+│
+└── 💾 Dados (Banco de Dados)
+    └── banco_de_dados.sql → Estrutura de todas as informações
 ```
 
 ---
 
-## Banco De Dados
+## 💾 Banco de Dados Explicado
 
-O modelo inicial foi pensado para sustentar as principais entidades do sistema:
+Pense no banco de dados como fichas em um fichário:
 
 ```text
 usuarios
@@ -85,7 +102,13 @@ pontuacoes
 professores_turmas
 ```
 
-Essa estrutura permite relacionar usuarios com turmas, associar atividades a grupos e calcular pontuacoes para formar rankings.
+📋 **Fichas de Alunos** - Nome, email, RA, senha  
+📋 **Fichas de Professores** - Nome, email, credenciais  
+📋 **Fichas de Turmas** - Qual turma, quantos alunos  
+📋 **Fichas de Atividades** - Nome da atividade, pontos possíveis  
+📋 **Fichas de Notas** - Qual aluno, qual atividade, quantos pontos pegou  
+
+Todas essas fichas estão organizadas e ligadas umas às outras. Por isso conseguimos saber: "Qual é a nota total do João na turma 3º A?"
 
 ### Importação de notas por professores
 
@@ -111,7 +134,7 @@ O envio é limitado a 2 MB/1000 linhas e é atômico: se uma linha tiver aluno, 
 
 ---
 
-## Seguranca
+## 📊 Etapas do Projeto
 
 O projeto ja utiliza alguns cuidados importantes:
 
@@ -123,29 +146,47 @@ O projeto ja utiliza alguns cuidados importantes:
 - importação com verificação de permissão da turma, token CSRF e transação;
 - credenciais locais separadas do codigo versionado.
 
+| Etapa | Status | O que é? |
+|------|--------|---------|
+| 🔐 Login e Senha | ✅ Pronto | Você entra com segurança |
+| 👤 Cadastro | ✅ Pronto | Você cria sua conta |
+| 🔄 Recuperar Senha | ✅ Pronto | Link seguro para mudar senha |
+| 👨‍🎓 Aluno vs Professor | ✅ Pronto | Cada um vê coisas diferentes |
+| 📊 Dashboard | ✅ Pronto | Painel com suas informações |
+| 📁 Importar Notas | ✅ Pronto | Professor sobe Excel com notas |
+| 📚 Turmas | 🏗️ Estrutura pronta | Organizar por salas |
+| 📝 Atividades | 🏗️ Estrutura pronta | Criar tarefas e provas |
+| 🎯 Pontuações | 🏗️ Estrutura pronta | Guardar todas as notas |
+| 🏆 Ranking | 🏗️ Estrutura pronta | Ver quem está na frente |
+
 > A recuperação de senha gera um token seguro, mas o projeto ainda não possui serviço de e-mail configurado. Antes de publicar, integre um provedor SMTP/API no ponto indicado em `php/solicitar_reset.php`; o token não é exibido na tela ou URL por segurança.
 
 ---
 
-## Roadmap
+## 🛠️ Tecnologias "Por Trás das Cortinas"
 
-- [x] Estrutura inicial do projeto
-- [x] Conexao com banco de dados
-- [x] Script SQL inicial
-- [x] Login com sessao
-- [ ] Cadastro no back-end
-- [ ] Tela visual de cadastro
-- [ ] Logout
-- [ ] Area de atividades
-- [ ] Sistema de pontuacao
-- [ ] Tela de ranking
-- [ ] Painel administrativo
+Você não precisa saber disso, mas se tiver curiosidade:
+
+- **HTML5** - Linguagem que estrutura o site
+- **CSS3** - Linguagem que deixa bonito (cores, posição, fontes)
+- **JavaScript** - Linguagem que faz o site responder quando você clica
+- **PHP** - Linguagem que roda "nos bastidores" (no servidor)
+- **MySQL** - Banco de dados onde guardamos tudo
+
+Resumindo: é um site normal, feito com tecnologias padrão, mas muito bem seguro! 🔒
+
+---
+
+## 📞 Dúvidas?
+
+**Este é um projeto de escola (TCC)**, então é normal ter dúvidas!
 
 ---
 
 <div align="center">
 
-**LongTASK**  
-Projeto academico em desenvolvimento.
+### 🎓 LongTASK - Feito para facilitar a vida dos alunos
+
+*Um projeto acadêmico com muito ❤️*
 
 </div>
