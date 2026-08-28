@@ -20,9 +20,9 @@ const mensagensErro = {
     login: 'RA/e-mail ou senha incorretos.',
     restrito: 'Faca login para acessar essa area.',
     campos_cadastro: 'Preencha os dados de cadastro corretamente.',
-    identificador_invalido: 'Use um e-mail valido ou RA no formato 0000123456789XSP.',
+    identificador_invalido: 'Use e-mail válido ou RA como 0000123456789XSP / 00001234567891SP.',
     email_invalido: 'Digite um e-mail valido, como teste@gmail.com.',
-    ra_invalido: 'O RA deve seguir o formato 0000123456789XSP.',
+    ra_invalido: 'No RA, o dígito antes de SP deve ser um número (0–9) ou X.',
     senha_fraca: 'A senha precisa ter 12 caracteres, maiuscula, numero e simbolo.',
     senhas_diferentes: 'As senhas digitadas nao conferem.',
     email_existe: 'Este RA ou e-mail ja esta cadastrado.',
@@ -98,7 +98,7 @@ function validarIdentificador(input) {
     }
 
     if (!regras.email.test(valor) && !regras.ra.test(valor)) {
-        return 'Use e-mail valido ou RA no formato 0000123456789XSP.';
+        return 'Use e-mail válido ou RA como 0000123456789XSP / 00001234567891SP.';
     }
 
     return '';
@@ -121,7 +121,7 @@ function validarRa(input) {
         return 'Digite seu RA.';
     }
 
-    return regras.ra.test(valor) ? '' : 'O RA deve seguir 0000123456789XSP.';
+    return regras.ra.test(valor) ? '' : 'Use número (0–9) ou X no dígito antes de SP.';
 }
 
 function calcularForcaSenha(senha) {

@@ -2,16 +2,16 @@ USE tcc_ranking;
 
 -- Usuários de simulação
 INSERT INTO usuarios (nome, ra, email, senha, tipo) VALUES
-('Ana Souza', '0000123456789asp', 'ana.souza@escola.local', '$2y$10$f1ULGY8aBZH.o.5XpFEaRe4d3sIrMkqhg3k112DszfS45GggS3Pk2', 'aluno'),
-('Bruno Lima', '0000987654321bsp', 'bruno.lima@escola.local', '$2y$10$f1ULGY8aBZH.o.5XpFEaRe4d3sIrMkqhg3k112DszfS45GggS3Pk2', 'aluno'),
-('Carla Ramos', '0000234567890csp', 'carla.ramos@escola.local', '$2y$10$f1ULGY8aBZH.o.5XpFEaRe4d3sIrMkqhg3k112DszfS45GggS3Pk2', 'aluno'),
-('Daniel Costa', '0000345678901dsp', 'daniel.costa@escola.local', '$2y$10$f1ULGY8aBZH.o.5XpFEaRe4d3sIrMkqhg3k112DszfS45GggS3Pk2', 'aluno'),
-('Eduarda Silva', '0000456789012esp', 'eduarda.silva@escola.local', '$2y$10$f1ULGY8aBZH.o.5XpFEaRe4d3sIrMkqhg3k112DszfS45GggS3Pk2', 'aluno'),
-('Felipe Nunes', '0000567890123fsp', 'felipe.nunes@escola.local', '$2y$10$f1ULGY8aBZH.o.5XpFEaRe4d3sIrMkqhg3k112DszfS45GggS3Pk2', 'aluno'),
-('Gabriela Melo', '0000678901234gsp', 'gabriela.melo@escola.local', '$2y$10$f1ULGY8aBZH.o.5XpFEaRe4d3sIrMkqhg3k112DszfS45GggS3Pk2', 'aluno'),
-('Helena Alves', '0000789012345hsp', 'helena.alves@escola.local', '$2y$10$f1ULGY8aBZH.o.5XpFEaRe4d3sIrMkqhg3k112DszfS45GggS3Pk2', 'aluno'),
-('Isabela Ferreira', '0000890123456isp', 'isabela.ferreira@escola.local', '$2y$10$f1ULGY8aBZH.o.5XpFEaRe4d3sIrMkqhg3k112DszfS45GggS3Pk2', 'aluno'),
-('Joaquim Pereira', '0000901234567jsp', 'joaquim.pereira@escola.local', '$2y$10$f1ULGY8aBZH.o.5XpFEaRe4d3sIrMkqhg3k112DszfS45GggS3Pk2', 'aluno');
+('Ana Souza', '00001234567891sp', 'ana.souza@escola.local', '$2y$10$f1ULGY8aBZH.o.5XpFEaRe4d3sIrMkqhg3k112DszfS45GggS3Pk2', 'aluno'),
+('Bruno Lima', '00009876543212sp', 'bruno.lima@escola.local', '$2y$10$f1ULGY8aBZH.o.5XpFEaRe4d3sIrMkqhg3k112DszfS45GggS3Pk2', 'aluno'),
+('Carla Ramos', '00002345678903sp', 'carla.ramos@escola.local', '$2y$10$f1ULGY8aBZH.o.5XpFEaRe4d3sIrMkqhg3k112DszfS45GggS3Pk2', 'aluno'),
+('Daniel Costa', '00003456789014sp', 'daniel.costa@escola.local', '$2y$10$f1ULGY8aBZH.o.5XpFEaRe4d3sIrMkqhg3k112DszfS45GggS3Pk2', 'aluno'),
+('Eduarda Silva', '00004567890125sp', 'eduarda.silva@escola.local', '$2y$10$f1ULGY8aBZH.o.5XpFEaRe4d3sIrMkqhg3k112DszfS45GggS3Pk2', 'aluno'),
+('Felipe Nunes', '00005678901236sp', 'felipe.nunes@escola.local', '$2y$10$f1ULGY8aBZH.o.5XpFEaRe4d3sIrMkqhg3k112DszfS45GggS3Pk2', 'aluno'),
+('Gabriela Melo', '00006789012347sp', 'gabriela.melo@escola.local', '$2y$10$f1ULGY8aBZH.o.5XpFEaRe4d3sIrMkqhg3k112DszfS45GggS3Pk2', 'aluno'),
+('Helena Alves', '00007890123458sp', 'helena.alves@escola.local', '$2y$10$f1ULGY8aBZH.o.5XpFEaRe4d3sIrMkqhg3k112DszfS45GggS3Pk2', 'aluno'),
+('Isabela Ferreira', '00008901234569sp', 'isabela.ferreira@escola.local', '$2y$10$f1ULGY8aBZH.o.5XpFEaRe4d3sIrMkqhg3k112DszfS45GggS3Pk2', 'aluno'),
+('Joaquim Pereira', '00009012345670sp', 'joaquim.pereira@escola.local', '$2y$10$f1ULGY8aBZH.o.5XpFEaRe4d3sIrMkqhg3k112DszfS45GggS3Pk2', 'aluno');
 
 -- Turmas e matérias
 INSERT INTO turmas (nome, descricao) VALUES

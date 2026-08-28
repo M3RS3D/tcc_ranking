@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cadastro - LongTASK</title>
-    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/style.css?v=20260828-ra2">
 </head>
 <body>
     <div class="container">
@@ -41,12 +41,14 @@
                     <input
                         type="text"
                         name="ra"
-                        placeholder="0000123456789XSP"
+                        placeholder="Ex.: 0000123456789XSP ou 00001234567891SP"
                         class="input"
                         autocomplete="username"
                         data-ra
+                        maxlength="16"
                         required
                     >
+                    <small class="field-help">O dígito antes de SP pode ser um número de 0 a 9 ou a letra X.</small>
                     <small class="field-error"></small>
                 </label>
 
@@ -123,6 +125,6 @@
         </section>
     </div>
 
-    <script src="../javascript/script.js"></script>
+    <script src="../javascript/script.js?v=20260828-ra2"></script>
 </body>
 </html>
