@@ -1,5 +1,6 @@
 <?php
-session_start();
+require_once 'autorizacao.php';
+iniciar_sessao_segura();
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -20,6 +21,7 @@ echo json_encode([
         'nome' => $nome,
         'email' => $email,
         'ra' => $ra,
+        'tipo' => $_SESSION['usuario_tipo'] ?? 'aluno',
         'display' => $nome !== '' ? $nome : ($ra !== '' ? 'RA ' . $ra : $email),
     ],
 ]);

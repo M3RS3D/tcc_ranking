@@ -292,6 +292,12 @@ h1 .task {
     animation: cardEnter 0.35s ease both;
 }
 
+.import-panel { max-width: 760px; margin-left: auto; margin-right: auto; }
+.import-panel > p { margin: 10px 0; line-height: 1.5; color: var(--cor-texto-suave); }
+.import-form { display: flex; align-items: end; gap: 16px; margin-top: 22px; }
+.import-feedback { padding: 12px; border-radius: 8px; background: #fff9df; color: #4d4300 !important; }
+@media (max-width: 760px) { .import-form { align-items: stretch; flex-direction: column; } }
+
 .ranking-header {
     display: flex;
     align-items: flex-end;

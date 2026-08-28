@@ -45,6 +45,19 @@ CREATE TABLE IF NOT EXISTS usuarios_turmas (
         ON DELETE CASCADE
 );
 
+-- Define quais turmas cada professor pode administrar. Somente um administrador
+-- deve preencher esta tabela; ela impede que um professor envie notas de outra turma.
+CREATE TABLE IF NOT EXISTS professores_turmas (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    professor_id INT NOT NULL,
+    turma_id INT NOT NULL,
+    criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    UNIQUE KEY professor_turma_unico (professor_id, turma_id),
+    FOREIGN KEY (professor_id) REFERENCES usuarios(id) ON DELETE CASCADE,
+    FOREIGN KEY (turma_id) REFERENCES turmas(id) ON DELETE CASCADE
+);
+
 -- Tabela de atividades escolares.
 -- Cada atividade pode pertencer a uma turma e pode valer uma quantidade de pontos.
 CREATE TABLE IF NOT EXISTS atividades (

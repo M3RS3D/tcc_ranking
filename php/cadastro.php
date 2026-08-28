@@ -1,5 +1,6 @@
 <?php
-session_start();
+require_once 'autorizacao.php';
+iniciar_sessao_segura();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ../pages/registro.html');
@@ -12,8 +13,8 @@ require_once 'validacao.php';
 $nome = trim($_POST['nome'] ?? '');
 $email = trim($_POST['email'] ?? '');
 $ra = strtolower(trim($_POST['ra'] ?? ''));
-$senha = trim($_POST['senha'] ?? '');
-$confirmarSenha = trim($_POST['confirmar_senha'] ?? '');
+$senha = $_POST['senha'] ?? '';
+$confirmarSenha = $_POST['confirmar_senha'] ?? '';
 
 if ($email === '' || $ra === '' || $senha === '') {
     erro_redirect('../pages/registro.html', 'campos_cadastro');
@@ -69,6 +70,7 @@ if ($stmtCadastrar->execute()) {
     $_SESSION['usuario_nome'] = $nomeParaSalvar;
     $_SESSION['usuario_email'] = $email;
     $_SESSION['usuario_ra'] = $ra;
+    $_SESSION['usuario_tipo'] = 'aluno';
 
     header('Location: ../pages/dashboard.html');
     exit;

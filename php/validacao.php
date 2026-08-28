@@ -6,7 +6,8 @@ function email_valido($email)
 
 function ra_valido($ra)
 {
-    return preg_match('/^0000[0-9]{9}[a-z][a-z]{2}$/i', $ra) === 1;
+    // O dígito verificador aceita 0-9 ou X; o sufixo é sempre SP.
+    return preg_match('/^0000[0-9]{9}[0-9x]sp$/i', $ra) === 1;
 }
 
 function senha_forte($senha)

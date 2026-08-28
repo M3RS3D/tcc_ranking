@@ -1,5 +1,6 @@
 <?php
-session_start();
+require_once 'autorizacao.php';
+iniciar_sessao_segura();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ../pages/login.html');
@@ -20,7 +21,8 @@ if (!email_valido($identificador) && !ra_valido($identificador)) {
     erro_redirect('../pages/login.html', 'identificador_invalido');
 }
 
-$sql = 'SELECT id, nome, email, ra, senha FROM usuarios WHERE email = ? OR ra = ? LIMIT 1';
+$identificador = strtolower($identificador);
+$sql = 'SELECT id, nome, email, ra, senha, tipo FROM usuarios WHERE email = ? OR ra = ? LIMIT 1';
 $stmt = $conexao->prepare($sql);
 
 if (!$stmt) {
@@ -39,6 +41,7 @@ if ($usuario && password_verify($senha, $usuario['senha'])) {
     $_SESSION['usuario_nome'] = $usuario['nome'];
     $_SESSION['usuario_email'] = $usuario['email'];
     $_SESSION['usuario_ra'] = $usuario['ra'];
+    $_SESSION['usuario_tipo'] = $usuario['tipo'];
 
     header('Location: ../pages/dashboard.html');
     exit;

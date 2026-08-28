@@ -8,8 +8,8 @@ require_once 'conexao.php';
 require_once 'validacao.php';
 
 $token = trim($_POST['token'] ?? '');
-$senha = trim($_POST['senha'] ?? '');
-$confirmarSenha = trim($_POST['confirmar_senha'] ?? '');
+$senha = $_POST['senha'] ?? '';
+$confirmarSenha = $_POST['confirmar_senha'] ?? '';
 
 if ($token === '' || $senha === '' || $confirmarSenha === '') {
     erro_redirect('../pages/nova-senha.html', 'campos');

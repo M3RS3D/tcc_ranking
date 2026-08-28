@@ -82,9 +82,32 @@ turmas
 usuarios_turmas
 atividades
 pontuacoes
+professores_turmas
 ```
 
 Essa estrutura permite relacionar usuarios com turmas, associar atividades a grupos e calcular pontuacoes para formar rankings.
+
+### Importação de notas por professores
+
+Após executar novamente `banco_de_dados.sql`, cadastre o professor e vincule-o às turmas que ele pode administrar. Essa configuração deve ser feita por um administrador do banco:
+
+```sql
+UPDATE usuarios SET tipo = 'professor' WHERE email = 'professor@escola.edu.br';
+
+INSERT INTO professores_turmas (professor_id, turma_id)
+SELECT u.id, t.id
+FROM usuarios u, turmas t
+WHERE u.email = 'professor@escola.edu.br' AND t.nome = '1A';
+```
+
+Os alunos também precisam estar vinculados à mesma turma em `usuarios_turmas`. Depois de entrar novamente, o professor verá a área de importação no painel. O arquivo deve ser CSV UTF-8, separado por vírgula ou ponto e vírgula, com este cabeçalho exato:
+
+```text
+ra,materia,atividade,pontos,pontos_maximos,turma,data_entrega
+0000123456789XSP,Matemática,Prova 1,8,10,1A,2026-08-28
+```
+
+O envio é limitado a 2 MB/1000 linhas e é atômico: se uma linha tiver aluno, turma ou dados inválidos, nenhuma nota do arquivo é gravada.
 
 ---
 
@@ -96,7 +119,11 @@ O projeto ja utiliza alguns cuidados importantes:
 - senhas armazenadas com hash;
 - verificacao de senha com `password_verify()`;
 - sessoes protegidas com regeneracao de ID;
+- cookies de sessão com `HttpOnly` e `SameSite=Lax`;
+- importação com verificação de permissão da turma, token CSRF e transação;
 - credenciais locais separadas do codigo versionado.
+
+> A recuperação de senha gera um token seguro, mas o projeto ainda não possui serviço de e-mail configurado. Antes de publicar, integre um provedor SMTP/API no ponto indicado em `php/solicitar_reset.php`; o token não é exibido na tela ou URL por segurança.
 
 ---
 

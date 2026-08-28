@@ -11,7 +11,7 @@ const formsWithExit = [formLogin, formRegister, formRecover, formReset].filter(B
 
 const regras = {
     email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-    ra: /^0000[0-9]{9}[a-z][a-z]{2}$/i
+    ra: /^0000[0-9]{9}[0-9x]sp$/i
 };
 
 const mensagensErro = {
@@ -19,9 +19,9 @@ const mensagensErro = {
     login: 'RA/e-mail ou senha incorretos.',
     restrito: 'Faca login para acessar essa area.',
     campos_cadastro: 'Preencha os dados de cadastro corretamente.',
-    identificador_invalido: 'Use um e-mail valido ou RA no formato 0000123456789xsp.',
+    identificador_invalido: 'Use um e-mail valido ou RA no formato 0000123456789XSP.',
     email_invalido: 'Digite um e-mail valido, como teste@gmail.com.',
-    ra_invalido: 'O RA deve seguir o formato 0000123456789xsp.',
+    ra_invalido: 'O RA deve seguir o formato 0000123456789XSP.',
     senha_fraca: 'A senha precisa ter 12 caracteres, maiuscula, numero e simbolo.',
     senhas_diferentes: 'As senhas digitadas nao conferem.',
     email_existe: 'Este RA ou e-mail ja esta cadastrado.',
@@ -31,7 +31,7 @@ const mensagensErro = {
 };
 
 const mensagensSucesso = {
-    reset: 'Link de recuperacao gerado. Em producao, ele seria enviado por e-mail.',
+    reset: 'Se existir uma conta com esses dados, enviaremos as instrucoes de recuperacao por e-mail.',
     senha_redefinida: 'Senha redefinida com sucesso. Faca login para continuar.'
 };
 
@@ -87,7 +87,7 @@ function validarIdentificador(input) {
     }
 
     if (!regras.email.test(valor) && !regras.ra.test(valor)) {
-        return 'Use e-mail valido ou RA no formato 0000123456789xsp.';
+        return 'Use e-mail valido ou RA no formato 0000123456789XSP.';
     }
 
     return '';
@@ -110,7 +110,7 @@ function validarRa(input) {
         return 'Digite seu RA.';
     }
 
-    return regras.ra.test(valor) ? '' : 'O RA deve seguir 0000123456789xsp.';
+    return regras.ra.test(valor) ? '' : 'O RA deve seguir 0000123456789XSP.';
 }
 
 function calcularForcaSenha(senha) {
@@ -275,6 +275,11 @@ async function carregarDashboard() {
             welcome.textContent = `Bem-vindo, ${dadosSessao.usuario.display}`;
         }
 
+        const teacherArea = document.getElementById('teacherArea');
+        if (teacherArea && ['professor', 'admin'].includes(dadosSessao.usuario.tipo)) {
+            teacherArea.hidden = false;
+        }
+
         await carregarRanking();
     } catch (error) {
         window.location.href = 'login.html?erro=restrito';
@@ -305,7 +310,7 @@ async function carregarRanking(materia = '') {
 
     if (completed) completed.textContent = dados.resumo.atividades;
     if (score) score.textContent = `${dados.resumo.pontos} pts`;
-    if (position) position.textContent = dados.ranking.length > 0 ? dados.ranking[0].posicao : '-';
+    if (position) position.textContent = dados.posicao_usuario || '-';
 
     if (filtro.options.length <= 1) {
         dados.materias.forEach(function(nome) {
@@ -321,16 +326,16 @@ async function carregarRanking(materia = '') {
         return;
     }
 
-    tbody.innerHTML = dados.ranking.map(function(item) {
-        return `
-            <tr>
-                <td>${item.posicao}</td>
-                <td>${item.aluno}</td>
-                <td>${item.materia}</td>
-                <td>${item.pontos}</td>
-            </tr>
-        `;
-    }).join('');
+    tbody.replaceChildren();
+    dados.ranking.forEach(function(item) {
+        const linha = document.createElement('tr');
+        [item.posicao, item.aluno, item.materia, item.pontos].forEach(function(valor) {
+            const celula = document.createElement('td');
+            celula.textContent = String(valor);
+            linha.appendChild(celula);
+        });
+        tbody.appendChild(linha);
+    });
 }
 
 const rankingToggle = document.querySelector('[data-ranking-toggle]');

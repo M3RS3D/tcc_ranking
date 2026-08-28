@@ -1,6 +1,7 @@
 <?php
 // Encerra a sessao do usuario e volta para a tela de login.
-session_start();
+require_once 'autorizacao.php';
+iniciar_sessao_segura();
 
 $_SESSION = [];
 
