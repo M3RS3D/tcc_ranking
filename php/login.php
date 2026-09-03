@@ -11,7 +11,7 @@ require_once 'conexao.php';
 require_once 'validacao.php';
 
 $csrfToken = trim($_POST['csrf_token'] ?? '');
-if (empty($csrfToken) || empty($_SESSION['csrf_token']) || $csrfToken !== $_SESSION['csrf_token']) {
+if (!validar_csrf($csrfToken)) {
     erro_redirect('../pages/login.html', 'csrf_invalido');
 }
 

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Importar planilha - LongTASK</title>
-    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/style.css?v=20260903-opt">
 </head>
 <body>
     <div class="container">
@@ -21,7 +21,6 @@
         <section class="cards">
             <form class="login-box" action="../php/importar_planilha.php" method="POST" enctype="multipart/form-data">
                 <h2>Importar planilha</h2>
-                <input type="hidden" name="csrf_token" value="">
                 <p class="feedback" id="feedbackMessage" aria-live="polite"></p>
                 <input type="hidden" name="csrf_token" id="csrfTokenUpload" value="">
                 <label class="field">
@@ -36,6 +35,6 @@
             </form>
         </section>
     </div>
-    <script src="../javascript/script.js?v=20260828-ra2"></script>
+    <script src="../javascript/script.js?v=20260903-opt" defer></script>
 </body>
 </html>

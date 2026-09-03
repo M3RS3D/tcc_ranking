@@ -11,7 +11,7 @@ require_once 'conexao.php';
 require_once 'validacao.php';
 
 $csrfToken = trim($_POST['csrf_token'] ?? '');
-if (empty($csrfToken) || empty($_SESSION['csrf_token']) || $csrfToken !== $_SESSION['csrf_token']) {
+if (!validar_csrf($csrfToken)) {
     erro_redirect('../pages/registro.html', 'csrf_invalido');
 }
 
@@ -84,18 +84,21 @@ if (!$stmtCadastrar) {
 
 $stmtCadastrar->bind_param('ssss', $nomeParaSalvar, $email, $ra, $senhaHash);
 
-if ($stmtCadastrar->execute()) {
-    $usuarioId = $conexao->insert_id;
-
-    $sqlUsuariosTurmas = 'INSERT INTO usuarios_turmas (usuario_id, turma_id) VALUES (?, ?)';
-    $stmtUsuariosTurmas = $conexao->prepare($sqlUsuariosTurmas);
-
-    if (!$stmtUsuariosTurmas) {
-        die('Erro ao preparar a criacao da turma do usuario.');
+try {
+    $conexao->begin_transaction();
+    if (!$stmtCadastrar->execute()) {
+        throw new RuntimeException('Falha ao criar usuario.');
     }
-
+    $usuarioId = $conexao->insert_id;
+    $stmtUsuariosTurmas = $conexao->prepare('INSERT INTO usuarios_turmas (usuario_id, turma_id) VALUES (?, ?)');
+    if (!$stmtUsuariosTurmas) {
+        throw new RuntimeException('Falha ao vincular turma.');
+    }
     $stmtUsuariosTurmas->bind_param('ii', $usuarioId, $turmaId);
-    $stmtUsuariosTurmas->execute();
+    if (!$stmtUsuariosTurmas->execute()) {
+        throw new RuntimeException('Falha ao vincular turma.');
+    }
+    $conexao->commit();
 
     session_regenerate_id(true);
 
@@ -107,6 +110,9 @@ if ($stmtCadastrar->execute()) {
 
     header('Location: ../pages/dashboard.html');
     exit;
+
+} catch (Throwable $e) {
+    $conexao->rollback();
 }
 
 erro_redirect('../pages/registro.html', 'cadastro');

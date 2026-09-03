@@ -60,12 +60,9 @@ body::before {
         radial-gradient(ellipse at 62% 10%, rgba(255, 255, 255, 0.88) 0 9%, transparent 23%),
         radial-gradient(ellipse at 84% 62%, rgba(66, 133, 244, 0.22) 0 12%, transparent 30%),
         radial-gradient(ellipse at 32% 86%, rgba(212, 172, 13, 0.26) 0 10%, transparent 25%);
-    /* Reduced blur and hint for compositing to lower CPU/GPU usage */
-    filter: blur(18px) saturate(1.06);
+    /* Fundo estatico: evita composicao continua em aparelhos modestos. */
+    filter: none;
     opacity: 0.9;
-    will-change: transform, background-position;
-    transform: translateZ(0);
-    animation: lavaFlow 22s ease-in-out infinite alternate;
 }
 
 body::after {
@@ -346,6 +343,10 @@ h1 .task {
     display: none;
 }
 
+.professor-only:not([hidden]) {
+    display: inline-flex;
+}
+
 .action-card:focus {
     border-color: var(--cor-amarela);
     outline: 3px solid rgba(241, 196, 15, 0.35);
@@ -611,7 +612,8 @@ td {
     height: 170px;
     margin: 0 auto 16px;
     border-radius: 50%;
-    background: conic-gradient(var(--cor-amarela) 0deg, var(--cor-amarela) 0deg, rgba(241, 196, 15, 0.14) 0deg, rgba(241, 196, 15, 0.14) 360deg);
+    --percentual: 0%;
+    background: conic-gradient(var(--cor-amarela) 0 var(--percentual), rgba(241, 196, 15, 0.14) var(--percentual) 100%);
     display: grid;
     place-items: center;
 }

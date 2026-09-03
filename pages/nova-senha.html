@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Nova senha - LongTASK</title>
-    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/style.css?v=20260903-opt">
 </head>
 <body>
     <div class="container">
@@ -26,8 +26,6 @@
         <section class="cards">
             <form class="login-box" id="resetForm" action="../php/redefinir_senha.php" method="POST" novalidate>
                 <h2>Nova senha</h2>
-                <input type="hidden" name="csrf_token" value="">
-
                 <p class="feedback" id="feedbackMessage" aria-live="polite"></p>
                 <input type="hidden" name="token" id="resetToken">
                 <input type="hidden" name="csrf_token" id="csrfTokenReset" value="">
@@ -83,6 +81,6 @@
         </section>
     </div>
 
-    <script src="../javascript/script.js?v=20260828-ra2"></script>
+    <script src="../javascript/script.js?v=20260903-opt" defer></script>
 </body>
 </html>

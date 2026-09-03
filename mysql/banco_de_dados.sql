@@ -111,6 +111,11 @@ CREATE TABLE IF NOT EXISTS pontuacoes (
         ON DELETE CASCADE
 );
 
+-- Indices das consultas exibidas no painel e na importacao de notas.
+CREATE INDEX atividades_turma_materia_titulo_idx ON atividades (turma_id, materia, titulo);
+CREATE INDEX usuarios_turmas_turma_usuario_idx ON usuarios_turmas (turma_id, usuario_id);
+CREATE INDEX professores_turmas_turma_professor_idx ON professores_turmas (turma_id, professor_id);
+
 -- Tokens temporarios para recuperacao de senha.
 -- Implementa reset seguro de senha com expiração.
 -- 
