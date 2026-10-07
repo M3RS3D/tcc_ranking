@@ -14,6 +14,12 @@ $nome = trim($_SESSION['usuario_nome'] ?? '');
 $email = trim($_SESSION['usuario_email'] ?? '');
 $ra = trim($_SESSION['usuario_ra'] ?? '');
 $tipo = trim($_SESSION['usuario_tipo'] ?? 'aluno');
+require_once 'conexao.php';
+$stmtAvatar = $conexao->prepare('SELECT avatar FROM usuarios WHERE id = ?');
+$usuarioId = (int) $_SESSION['usuario_id'];
+$stmtAvatar->bind_param('i', $usuarioId);
+$stmtAvatar->execute();
+$avatarJson = $stmtAvatar->get_result()->fetch_assoc()['avatar'] ?? null;
 
 echo json_encode([
     'autenticado' => true,
@@ -24,5 +30,6 @@ echo json_encode([
         'ra' => $ra,
         'tipo' => $tipo,
         'display' => $nome !== '' ? $nome : ($ra !== '' ? 'RA ' . $ra : $email),
+        'avatar' => $avatarJson ? json_decode($avatarJson, true) : [],
     ],
 ]);

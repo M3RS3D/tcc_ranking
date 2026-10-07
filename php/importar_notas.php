@@ -73,6 +73,7 @@ try {
     $alunoStmt = $conexao->prepare("SELECT u.id FROM usuarios u INNER JOIN usuarios_turmas ut ON ut.usuario_id = u.id WHERE u.ra = ? AND u.tipo = 'aluno' AND ut.turma_id = ? LIMIT 1");
     $atividadeBusca = $conexao->prepare('SELECT id FROM atividades WHERE turma_id = ? AND materia = ? AND titulo = ? LIMIT 1');
     $atividadeInsere = $conexao->prepare('INSERT INTO atividades (turma_id, materia, titulo, pontos_maximos, data_entrega) VALUES (?, ?, ?, ?, ?)');
+    $atividadeAtualiza = $conexao->prepare('UPDATE atividades SET pontos_maximos = ?, data_entrega = ? WHERE id = ?');
     $pontuacao = $conexao->prepare('INSERT INTO pontuacoes (usuario_id, atividade_id, pontos) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE pontos = VALUES(pontos)');
     foreach ($linhas as [$ra, $materia, $atividade, $pontos, $maximos, $turma, $data]) {
         $turmaStmt->bind_param('si', $turma, $professorId); $turmaStmt->execute(); $turmaInfo = $turmaStmt->get_result()->fetch_assoc();
@@ -82,9 +83,12 @@ try {
         if (!$aluno) throw new RuntimeException("aluno não encontrado: $ra");
         $alunoId = (int) $aluno['id'];
         $atividadeBusca->bind_param('iss', $turmaId, $materia, $atividade); $atividadeBusca->execute(); $existente = $atividadeBusca->get_result()->fetch_assoc();
-        if ($existente) $atividadeId = (int) $existente['id']; else { $atividadeInsere->bind_param('issis', $turmaId, $materia, $atividade, $maximos, $data); $atividadeInsere->execute(); $atividadeId = $conexao->insert_id; }
+        if ($existente) { $atividadeId = (int) $existente['id']; $atividadeAtualiza->bind_param('isi', $maximos, $data, $atividadeId); $atividadeAtualiza->execute(); } else { $atividadeInsere->bind_param('issis', $turmaId, $materia, $atividade, $maximos, $data); $atividadeInsere->execute(); $atividadeId = $conexao->insert_id; }
         $pontuacao->bind_param('iii', $alunoId, $atividadeId, $pontos); $pontuacao->execute();
     }
+    $registroArquivo = $conexao->prepare('INSERT INTO arquivos_planilhas (professor_id, nome_arquivo, tamanho_bytes, linhas_importadas) VALUES (?, ?, ?, ?)');
+    $nomeArquivo = basename($arquivo['name']); $tamanhoArquivo = (int) $arquivo['size']; $totalLinhas = count($linhas);
+    $registroArquivo->bind_param('isii', $professorId, $nomeArquivo, $tamanhoArquivo, $totalLinhas); $registroArquivo->execute();
     $conexao->commit();
     voltar_importacao(count($linhas) . ' nota(s) importada(s) com sucesso.');
 } catch (Throwable $e) {

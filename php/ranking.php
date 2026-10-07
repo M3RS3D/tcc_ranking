@@ -26,17 +26,20 @@ $where = "WHERE u.tipo = 'aluno' AND (u.id = ? OR EXISTS (SELECT 1 FROM usuarios
 if ($materia !== '') { $where .= ' AND a.materia = ?'; $params[] = $materia; $tipos .= 's'; }
 
 $materiaSelecionada = $materia === '' ? "'Geral'" : 'a.materia';
-$sqlRanking = "SELECT u.id, COALESCE(NULLIF(u.nome, ''), u.ra, u.email) AS aluno, $materiaSelecionada AS materia, COALESCE(SUM(p.pontos), 0) AS pontos FROM usuarios u LEFT JOIN pontuacoes p ON p.usuario_id = u.id LEFT JOIN atividades a ON a.id = p.atividade_id $where GROUP BY u.id, aluno, materia ORDER BY pontos DESC, aluno ASC";
+$sqlRanking = "SELECT u.id, u.avatar, COALESCE(NULLIF(u.nome, ''), u.ra, u.email) AS aluno, $materiaSelecionada AS materia, COALESCE(SUM(p.pontos), 0) AS pontos FROM usuarios u LEFT JOIN pontuacoes p ON p.usuario_id = u.id LEFT JOIN atividades a ON a.id = p.atividade_id $where GROUP BY u.id, aluno, materia ORDER BY pontos DESC, aluno ASC";
 $stmt = $conexao->prepare($sqlRanking);
 if (!$stmt) { http_response_code(500); echo json_encode(['erro' => 'ranking_indisponivel']); exit; }
-$stmt->bind_param($tipos, ...$params);
+$bindParams = [$tipos];
+foreach ($params as $indice => &$parametro) $bindParams[] = &$parametro;
+call_user_func_array([$stmt, 'bind_param'], $bindParams);
+unset($parametro);
 $stmt->execute();
 $resultado = $stmt->get_result();
 $rankingCompleto = [];
 $posicao = 1;
 $posicaoUsuario = null;
 while ($linha = $resultado->fetch_assoc()) {
-    $item = ['posicao' => $posicao++, 'aluno' => $linha['aluno'], 'materia' => $linha['materia'], 'pontos' => (int) $linha['pontos']];
+    $item = ['posicao' => $posicao++, 'aluno' => $linha['aluno'], 'materia' => $linha['materia'], 'pontos' => (int) $linha['pontos'], 'avatar' => json_decode($linha['avatar'] ?? '', true) ?: []];
     if ((int) $linha['id'] === $usuarioId) $posicaoUsuario = $item['posicao'];
     $rankingCompleto[] = $item;
 }

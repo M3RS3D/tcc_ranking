@@ -1,5 +1,6 @@
 -- Banco de dados do projeto LongTASK.
--- Execute este arquivo no MySQL Workbench para criar a estrutura inicial.
+-- REINICIALIZAÇÃO TOTAL: execute este arquivo para apagar o banco existente
+-- e criar uma estrutura vazia. Exporte/backup os dados antes de executar.
 -- Atualizado em junho de 2026 com suporte a papéis de usuário e recuperação de senha.
 -- 
 -- Recursos de segurança implementados:
@@ -8,7 +9,8 @@
 -- - Diferenciação de papéis: aluno, professor, admin
 -- - Recuperação segura de senha com tokens com expiração
 
-CREATE DATABASE IF NOT EXISTS tcc_ranking
+DROP DATABASE IF EXISTS tcc_ranking;
+CREATE DATABASE tcc_ranking
 CHARACTER SET utf8mb4
 COLLATE utf8mb4_unicode_ci;
 
@@ -31,6 +33,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
     email VARCHAR(255) NOT NULL UNIQUE,
     senha VARCHAR(255) NOT NULL,
     tipo ENUM('aluno', 'professor', 'admin') NOT NULL DEFAULT 'aluno',
+    avatar JSON NULL,
     criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -144,6 +147,19 @@ CREATE TABLE IF NOT EXISTS recuperacoes_senha (
 
     FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
         ON DELETE CASCADE
+);
+
+-- Histórico de arquivos enviados pelos professores. Não armazena o conteúdo
+-- original; registra metadados e resumo da importação para auditoria.
+CREATE TABLE IF NOT EXISTS arquivos_planilhas (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    professor_id INT NOT NULL,
+    nome_arquivo VARCHAR(255) NOT NULL,
+    tamanho_bytes INT UNSIGNED NOT NULL,
+    linhas_importadas INT UNSIGNED NOT NULL DEFAULT 0,
+    enviado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (professor_id) REFERENCES usuarios(id) ON DELETE CASCADE,
+    INDEX arquivos_professor_data_idx (professor_id, enviado_em)
 );
 
 -- =============================================================================

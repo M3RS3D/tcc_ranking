@@ -41,7 +41,7 @@ forms.forEach((form) => form.addEventListener('submit', (event) => { if (!Array.
 
 async function loadCsrf() {
     const inputs = document.querySelectorAll('input[name="csrf_token"]'); if (!inputs.length) return;
-    try { const response = await fetch('../php/gerar_csrf_token_publico.php', { credentials: 'same-origin', cache: 'no-store' }); const data = response.ok ? await response.json() : null; if (data?.token) inputs.forEach((input) => { input.value = data.token; }); } catch (_) { showFeedback('Nao foi possivel preparar o formulario. Recarregue a pagina.'); }
+    try { const response = await fetch('../php/gerar_csrf_token_publico.php', { credentials: 'same-origin', cache: 'no-store' }); const data = response.ok ? await response.json() : null; const token = data?.csrf_token || data?.token; if (token) inputs.forEach((input) => { input.value = token; }); } catch (_) { showFeedback('Nao foi possivel preparar o formulario. Recarregue a pagina.'); }
 }
 async function loadClasses() {
     const select = document.querySelector('select[name="turma_id"]'); if (!select) return;
@@ -57,7 +57,7 @@ async function loadRanking(subject = '') {
         document.getElementById('completedActivities').textContent = data.resumo.atividades; document.getElementById('currentScore').textContent = `${data.resumo.pontos} pts`; document.getElementById('rankingPosition').textContent = data.posicao_usuario ?? '-';
         if (!rankingLoaded) data.materias.forEach((name) => filter.add(new Option(name, name))); rankingLoaded = true; body.replaceChildren();
         if (!data.ranking.length) { body.innerHTML = '<tr><td colspan="4">Ainda nao ha pontuacoes cadastradas.</td></tr>'; return; }
-        data.ranking.forEach((item) => { const row = document.createElement('tr'); ['posicao', 'aluno', 'materia', 'pontos'].forEach((key) => { const cell = document.createElement('td'); cell.textContent = item[key]; row.appendChild(cell); }); body.appendChild(row); });
+        data.ranking.forEach((item) => { const row = document.createElement('tr'); ['posicao', 'aluno', 'materia', 'pontos'].forEach((key) => { const cell = document.createElement('td'); if (key === 'aluno') { const avatar = document.createElement('span'); avatar.className = 'avatar-mini'; avatar.textContent = item.avatar?.personagem || '🙂'; avatar.style.backgroundColor = safeColor(item.avatar?.fundo, '#fff2bd'); avatar.style.color = safeColor(item.avatar?.cor_personagem, '#333333'); avatar.style.setProperty('--hair', safeColor(item.avatar?.cor_cabelo, '#6b4423')); avatar.style.setProperty('--accessory', safeColor(item.avatar?.cor_acessorios, '#4285f4')); avatar.style.setProperty('--clothes', safeColor(item.avatar?.cor_roupa, '#f1c40f')); avatar.dataset.acessorio = ({'óculos':'🕶️','boné':'🧢','coroa':'👑'}[item.avatar?.acessorio] || ''); avatar.dataset.roupa = ({'camiseta':'👕','uniforme':'🎽','moletom':'🧥','fantasia':'🦸'}[item.avatar?.roupa] || ''); cell.append(avatar, document.createTextNode(item[key])); } else cell.textContent = item[key]; row.appendChild(cell); }); body.appendChild(row); });
     } catch (_) { body.innerHTML = '<tr><td colspan="4">Nao foi possivel carregar o ranking.</td></tr>'; }
 }
 function closePerformance() { document.getElementById('desempenhoModal').hidden = true; }
@@ -74,8 +74,10 @@ async function loadDashboard() {
     try {
         const response = await fetch('../php/session_status.php', { credentials: 'same-origin', cache: 'no-store' }); const session = response.ok ? await response.json() : null; if (!session?.autenticado) throw new Error('session');
         document.getElementById('welcomeUser').textContent = `Bem-vindo, ${session.usuario.display}`;
-        if (['professor', 'admin'].includes(session.usuario.tipo)) document.getElementById('teacherArea').hidden = false;
+        if (['professor', 'admin'].includes(session.usuario.tipo)) { document.getElementById('teacherArea').hidden = false; document.getElementById('avatarPanel').hidden = true; document.querySelector('[data-ranking-toggle]')?.click(); }
         if (session.usuario.tipo === 'professor') { document.querySelectorAll('.professor-only').forEach((card) => { card.hidden = false; }); document.getElementById('uploadPlanButton').addEventListener('click', () => { window.location.href = '../php/professores.php'; }); }
+        const avatarForm = document.getElementById('avatarForm');
+        if (avatarForm && session.usuario.tipo === 'aluno') { const values = session.usuario.avatar || {}; Object.entries(values).forEach(([key, value]) => { const field = avatarForm.elements.namedItem(key); if (field && value) field.value = value; }); updateAvatarPreview(); avatarForm.addEventListener('change', updateAvatarPreview); avatarForm.addEventListener('submit', async (event) => { event.preventDefault(); const response = await fetch('../php/avatar.php', { method: 'POST', credentials: 'same-origin', headers: {'Content-Type':'application/json'}, body: JSON.stringify(Object.fromEntries(new FormData(avatarForm))) }); const status = document.getElementById('avatarFeedback'); status.textContent = response.ok ? 'Avatar salvo.' : 'Não foi possível salvar o avatar.'; }); }
     } catch (_) { window.location.replace('login.html?erro=restrito'); }
 }
 
@@ -86,4 +88,7 @@ document.getElementById('modalCloseButton')?.addEventListener('click', closePerf
 document.getElementById('desempenhoModal')?.addEventListener('click', (event) => { if (event.target.id === 'desempenhoModal') closePerformance(); });
 document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closePerformance(); });
 const query = new URLSearchParams(window.location.search); if (errors[query.get('erro')]) showFeedback(errors[query.get('erro')]); if (successes[query.get('sucesso')]) showFeedback(successes[query.get('sucesso')], 'success'); if (query.get('token') && document.getElementById('resetToken')) document.getElementById('resetToken').value = query.get('token');
+if (document.getElementById('loginTipo')) document.getElementById('loginTipo').value = query.get('tipo') === 'professor' ? 'professor' : 'aluno';
+function safeColor(value, fallback) { return /^#[0-9a-f]{6}$/i.test(value || '') ? value : fallback; }
+function updateAvatarPreview() { const form = document.getElementById('avatarForm'); const preview = document.getElementById('avatarPreview'); if (!form || !preview) return; preview.textContent = form.elements.personagem.value; preview.style.backgroundColor = safeColor(form.elements.fundo.value, '#fff2bd'); preview.style.color = safeColor(form.elements.cor_personagem.value, '#333333'); preview.style.setProperty('--hair', safeColor(form.elements.cor_cabelo.value, '#6b4423')); preview.style.setProperty('--accessory', safeColor(form.elements.cor_acessorios.value, '#4285f4')); preview.style.setProperty('--clothes', safeColor(form.elements.cor_roupa.value, '#f1c40f')); preview.dataset.acessorio = ({'óculos':'🕶️','boné':'🧢','coroa':'👑'}[form.elements.acessorio.value] || ''); preview.dataset.roupa = ({'camiseta':'👕','uniforme':'🎽','moletom':'🧥','fantasia':'🦸'}[form.elements.roupa.value] || ''); preview.dataset.cabelo = form.elements.cabelo.value; }
 loadCsrf(); loadClasses(); loadDashboard();

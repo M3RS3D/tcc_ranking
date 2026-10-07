@@ -68,6 +68,25 @@
             </button>
         </div>
 
+        <section class="ranking-panel avatar-panel" id="avatarPanel">
+            <h2>Meu avatar</h2><p>Personalize seu personagem para aparecer no ranking.</p>
+            <p id="avatarFeedback" role="status" aria-live="polite"></p>
+            <form id="avatarForm" class="avatar-editor">
+                <input type="hidden" name="csrf_token" value="">
+                <output class="avatar-preview" id="avatarPreview" aria-label="Prévia do avatar">🙂</output>
+                <label>Personagem<select name="personagem"><option>🙂</option><option>🧑</option><option>👩</option><option>👨</option><option>🧙</option><option>🦸</option><option>🐱</option><option>🐼</option></select></label>
+                <label>Cabelo<select name="cabelo"><option>curto</option><option>longo</option><option>cacheado</option><option>liso</option></select></label>
+                <label>Acessório<select name="acessorio"><option>nenhum</option><option>óculos</option><option>boné</option><option>coroa</option></select></label>
+                <label>Roupa<select name="roupa"><option>camiseta</option><option>uniforme</option><option>moletom</option><option>fantasia</option></select></label>
+                <label>Fundo<input name="fundo" type="color" value="#fff2bd"></label>
+                <label>Personagem<input name="cor_personagem" type="color" value="#333333"></label>
+                <label>Acessórios<input name="cor_acessorios" type="color" value="#4285f4"></label>
+                <label>Roupa<input name="cor_roupa" type="color" value="#f1c40f"></label>
+                <label>Cabelo<input name="cor_cabelo" type="color" value="#6b4423"></label>
+                <button class="logout-btn" type="submit">Salvar avatar</button>
+            </form>
+        </section>
+
         <section class="ranking-panel" id="rankingPanel" hidden>
             <div class="ranking-header">
                 <div>

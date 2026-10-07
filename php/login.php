@@ -1,6 +1,12 @@
 <?php
 require_once 'autorizacao.php';
 iniciar_sessao_segura();
+$tipoSolicitado = $_POST['tipo'] ?? 'aluno';
+$tipoSolicitado = in_array($tipoSolicitado, ['aluno', 'professor'], true) ? $tipoSolicitado : 'aluno';
+function erro_login($erro, $tipo) {
+    header('Location: ../pages/login.html?erro=' . urlencode($erro) . '&tipo=' . urlencode($tipo));
+    exit;
+}
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ../pages/login.html');
@@ -12,20 +18,19 @@ require_once 'validacao.php';
 
 $csrfToken = trim($_POST['csrf_token'] ?? '');
 if (!validar_csrf($csrfToken)) {
-    erro_redirect('../pages/login.html', 'csrf_invalido');
+    erro_login('csrf_invalido', $tipoSolicitado);
 }
 
 $identificador = trim($_POST['identificador'] ?? '');
 $senha = $_POST['senha'] ?? '';
-
 if ($identificador === '' || trim($senha) === '' || trim($_POST['csrf_token'] ?? '') === '') {
-    erro_redirect('../pages/login.html', 'campos');
+    erro_login('campos', $tipoSolicitado);
 }
 
 $identificadorNormalizado = ra_valido($identificador) ? normalizar_ra($identificador) : $identificador;
 
 if (!email_valido($identificador) && !ra_valido($identificador)) {
-    erro_redirect('../pages/login.html', 'identificador_invalido');
+    erro_login('identificador_invalido', $tipoSolicitado);
 }
 
 $sql = 'SELECT id, nome, email, ra, senha, tipo FROM usuarios WHERE email = ? OR ra = ? LIMIT 1';
@@ -40,7 +45,7 @@ $stmt->execute();
 $resultado = $stmt->get_result();
 $usuario = $resultado->fetch_assoc();
 
-if ($usuario && password_verify($senha, $usuario['senha'])) {
+if ($usuario && ($usuario['tipo'] === $tipoSolicitado || ($tipoSolicitado === 'professor' && $usuario['tipo'] === 'admin')) && password_verify($senha, $usuario['senha'])) {
     session_regenerate_id(true);
 
     $_SESSION['usuario_id'] = $usuario['id'];
@@ -53,4 +58,4 @@ if ($usuario && password_verify($senha, $usuario['senha'])) {
     exit;
 }
 
-erro_redirect('../pages/login.html', 'login');
+erro_login('login', $tipoSolicitado);

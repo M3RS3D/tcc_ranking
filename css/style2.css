@@ -650,45 +650,27 @@ td {
         transition-duration: 0.01ms !important;
     }
 }
-        grid-template-columns: 1fr;
-    }
 
-    .cards {
-        gap: 18px;
-    }
-
-    .ranking-header {
-        align-items: stretch;
-        flex-direction: column;
-    }
-
-    .subject-filter {
-        min-width: 100%;
-    }
-
-    .card {
-        min-height: auto;
-    }
-}
-
-@media (max-width: 460px) {
-    .topbar {
-        align-items: stretch;
-        flex-direction: column;
-    }
-
-    .logout-btn {
-        width: 100%;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        scroll-behavior: auto !important;
-        transition-duration: 0.01ms !important;
-    }
+.access-container { max-width: 760px; padding-top: 8vh; }
+.access-cards { align-items: stretch; }
+.access-cards .card { width: min(100%, 340px); text-decoration: none; }
+.avatar-panel { margin-top: 32px; }
+.avatar-panel > p { margin: 8px 0 18px; color: var(--cor-texto-suave); }
+.avatar-editor { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 14px; align-items: end; text-align: left; }
+.avatar-editor label { display: grid; gap: 6px; font-size: 13px; font-weight: bold; }
+.avatar-editor select, .avatar-editor input { width: 100%; min-height: 42px; padding: 6px 9px; border: 1px solid var(--cor-borda); border-radius: 8px; background: white; color: var(--cor-texto); }
+.avatar-editor input[type=color] { padding: 4px; }
+.avatar-preview { position: relative; grid-row: span 2; width: 94px; height: 94px; display: grid; place-items: center; border: 5px solid var(--hair, #6b4423); border-radius: 50%; box-shadow: 0 0 0 3px var(--accessory, #4285f4); outline: 3px solid var(--clothes, #f1c40f); outline-offset: 4px; font-size: 48px; }
+.avatar-mini { position: relative; width: 34px; height: 34px; margin-right: 9px; display: inline-grid; place-items: center; border: 2px solid var(--hair, #6b4423); border-radius: 50%; box-shadow: 0 0 0 2px var(--accessory, #4285f4); outline: 2px solid var(--clothes, #f1c40f); outline-offset: 2px; vertical-align: middle; font-size: 20px; }
+.avatar-preview::before, .avatar-mini::before { content: attr(data-acessorio); position: absolute; top: -7px; right: -7px; font-size: 14px; line-height: 1; }
+.avatar-preview::after, .avatar-mini::after { content: attr(data-roupa); position: absolute; bottom: -7px; right: -8px; font-size: 13px; line-height: 1; }
+td .avatar-mini { flex: 0 0 auto; }
+@media (max-width: 520px) {
+    body { padding: 20px 12px 32px; }
+    .container { width: 100%; }
+    .ranking-panel { padding: 17px 14px; }
+    th, td { padding: 10px 8px; font-size: 12px; }
+    .avatar-editor { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .avatar-preview { grid-column: 1 / -1; grid-row: auto; margin: 0 auto; }
+    .access-container { padding-top: 4vh; }
 }
