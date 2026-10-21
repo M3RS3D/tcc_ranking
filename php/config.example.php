@@ -6,7 +6,14 @@
 
 return [
     'host' => '127.0.0.1',
+    'porta' => 3306,            // opcional (padrao 3306)
     'usuario' => 'root',
-    'senha' => 'coloque_sua_senha_aqui',
+    'senha' => '',              // XAMPP usa senha vazia por padrao
     'banco' => 'tcc_ranking',
+
+    // Recuperacao de senha. true = nao envia e-mail: grava o link em
+    // php/emails_dev.log (so para desenvolvimento). Em producao use false
+    // e configure o envio de e-mail do servidor (funcao mail() do PHP).
+    'email_dev' => true,
+    'email_remetente' => 'nao-responder@escola.local',
 ];

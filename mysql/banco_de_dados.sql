@@ -23,7 +23,7 @@ USE tcc_ranking;
 --   - ra: Registro Academico (formato: 0000123456789Xsp)
 --   - tipo: Diferencia o tipo de usuario:
 --     * 'aluno': Estudante normal (acesso dashboard leitura)
---     * 'professor': Pode importar planilhas CSV com notas
+--     * 'professor': Acompanha ranking e desempenho das turmas
 --     * 'admin': Administrador (futuro)
 --   - senha: Hash bcrypt (min 12 chars, maiuscula, numero, simbolo)
 CREATE TABLE IF NOT EXISTS usuarios (
@@ -92,10 +92,6 @@ CREATE TABLE IF NOT EXISTS atividades (
         ON DELETE SET NULL
 );
 
--- Caso o banco ja exista sem a coluna materia, esta linha atualiza a tabela.
-ALTER TABLE atividades
-    ADD COLUMN IF NOT EXISTS materia VARCHAR(100) NULL AFTER turma_id;
-
 -- Tabela de pontuacoes.
 -- Guarda quantos pontos cada usuario recebeu em cada atividade.
 CREATE TABLE IF NOT EXISTS pontuacoes (
@@ -147,19 +143,6 @@ CREATE TABLE IF NOT EXISTS recuperacoes_senha (
 
     FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
         ON DELETE CASCADE
-);
-
--- Histórico de arquivos enviados pelos professores. Não armazena o conteúdo
--- original; registra metadados e resumo da importação para auditoria.
-CREATE TABLE IF NOT EXISTS arquivos_planilhas (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    professor_id INT NOT NULL,
-    nome_arquivo VARCHAR(255) NOT NULL,
-    tamanho_bytes INT UNSIGNED NOT NULL,
-    linhas_importadas INT UNSIGNED NOT NULL DEFAULT 0,
-    enviado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (professor_id) REFERENCES usuarios(id) ON DELETE CASCADE,
-    INDEX arquivos_professor_data_idx (professor_id, enviado_em)
 );
 
 -- =============================================================================

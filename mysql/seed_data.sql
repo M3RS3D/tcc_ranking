@@ -1,17 +1,19 @@
+-- Dados de TESTE. Logins: alunos -> senha Aluno#12345678 ; professor -> senha Professor#12345
+-- (ex.: ana.souza@escola.local / laura.martins@escola.local). Nao use em producao.
 USE tcc_ranking;
 
 -- Usuários de simulação
 INSERT INTO usuarios (nome, ra, email, senha, tipo) VALUES
-('Ana Souza', '00001234567891sp', 'ana.souza@escola.local', '$2y$10$f1ULGY8aBZH.o.5XpFEaRe4d3sIrMkqhg3k112DszfS45GggS3Pk2', 'aluno'),
-('Bruno Lima', '00009876543212sp', 'bruno.lima@escola.local', '$2y$10$f1ULGY8aBZH.o.5XpFEaRe4d3sIrMkqhg3k112DszfS45GggS3Pk2', 'aluno'),
-('Carla Ramos', '00002345678903sp', 'carla.ramos@escola.local', '$2y$10$f1ULGY8aBZH.o.5XpFEaRe4d3sIrMkqhg3k112DszfS45GggS3Pk2', 'aluno'),
-('Daniel Costa', '00003456789014sp', 'daniel.costa@escola.local', '$2y$10$f1ULGY8aBZH.o.5XpFEaRe4d3sIrMkqhg3k112DszfS45GggS3Pk2', 'aluno'),
-('Eduarda Silva', '00004567890125sp', 'eduarda.silva@escola.local', '$2y$10$f1ULGY8aBZH.o.5XpFEaRe4d3sIrMkqhg3k112DszfS45GggS3Pk2', 'aluno'),
-('Felipe Nunes', '00005678901236sp', 'felipe.nunes@escola.local', '$2y$10$f1ULGY8aBZH.o.5XpFEaRe4d3sIrMkqhg3k112DszfS45GggS3Pk2', 'aluno'),
-('Gabriela Melo', '00006789012347sp', 'gabriela.melo@escola.local', '$2y$10$f1ULGY8aBZH.o.5XpFEaRe4d3sIrMkqhg3k112DszfS45GggS3Pk2', 'aluno'),
-('Helena Alves', '00007890123458sp', 'helena.alves@escola.local', '$2y$10$f1ULGY8aBZH.o.5XpFEaRe4d3sIrMkqhg3k112DszfS45GggS3Pk2', 'aluno'),
-('Isabela Ferreira', '00008901234569sp', 'isabela.ferreira@escola.local', '$2y$10$f1ULGY8aBZH.o.5XpFEaRe4d3sIrMkqhg3k112DszfS45GggS3Pk2', 'aluno'),
-('Joaquim Pereira', '00009012345670sp', 'joaquim.pereira@escola.local', '$2y$10$f1ULGY8aBZH.o.5XpFEaRe4d3sIrMkqhg3k112DszfS45GggS3Pk2', 'aluno');
+('Ana Souza', '00001234567891sp', 'ana.souza@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
+('Bruno Lima', '00009876543212sp', 'bruno.lima@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
+('Carla Ramos', '00002345678903sp', 'carla.ramos@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
+('Daniel Costa', '00003456789014sp', 'daniel.costa@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
+('Eduarda Silva', '00004567890125sp', 'eduarda.silva@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
+('Felipe Nunes', '00005678901236sp', 'felipe.nunes@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
+('Gabriela Melo', '00006789012347sp', 'gabriela.melo@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
+('Helena Alves', '00007890123458sp', 'helena.alves@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
+('Isabela Ferreira', '00008901234569sp', 'isabela.ferreira@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
+('Joaquim Pereira', '00009012345670sp', 'joaquim.pereira@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno');
 
 -- Turmas e matérias
 INSERT INTO turmas (nome, descricao) VALUES
@@ -74,4 +76,8 @@ INSERT INTO pontuacoes (usuario_id, atividade_id, pontos) VALUES
 
 -- Professores de exemplo
 INSERT INTO usuarios (nome, ra, email, senha, tipo) VALUES
-('Prof. Laura Martins', NULL, 'laura.martins@escola.local', '$2y$10$f1ULGY8aBZH.o.5XpFEaRe4d3sIrMkqhg3k112DszfS45GggS3Pk2', 'professor');
+('Prof. Laura Martins', NULL, 'laura.martins@escola.local', '$2y$10$QC3l8SdcWZ4bArJDH8LPqeHkrwTaanhzkGwN5aKybtLlbAkoYuxem', 'professor');
+
+-- A professora administra as duas turmas.
+INSERT INTO professores_turmas (professor_id, turma_id)
+SELECT u.id, t.id FROM usuarios u CROSS JOIN turmas t WHERE u.email = 'laura.martins@escola.local';

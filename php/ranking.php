@@ -26,7 +26,9 @@ $where = "WHERE u.tipo = 'aluno' AND (u.id = ? OR EXISTS (SELECT 1 FROM usuarios
 if ($materia !== '') { $where .= ' AND a.materia = ?'; $params[] = $materia; $tipos .= 's'; }
 
 $materiaSelecionada = $materia === '' ? "'Geral'" : 'a.materia';
-$sqlRanking = "SELECT u.id, u.avatar, COALESCE(NULLIF(u.nome, ''), u.ra, u.email) AS aluno, $materiaSelecionada AS materia, COALESCE(SUM(p.pontos), 0) AS pontos FROM usuarios u LEFT JOIN pontuacoes p ON p.usuario_id = u.id LEFT JOIN atividades a ON a.id = p.atividade_id $where GROUP BY u.id, aluno, materia ORDER BY pontos DESC, aluno ASC";
+// Sem filtro, nao agrupar por materia (o alias 'materia' colidiria com a coluna a.materia e duplicaria alunos).
+$agrupamento = $materia === '' ? 'u.id, aluno' : 'u.id, aluno, a.materia';
+$sqlRanking = "SELECT u.id, u.avatar, COALESCE(NULLIF(u.nome, ''), u.ra, u.email) AS aluno, $materiaSelecionada AS materia, COALESCE(SUM(p.pontos), 0) AS pontos FROM usuarios u LEFT JOIN pontuacoes p ON p.usuario_id = u.id LEFT JOIN atividades a ON a.id = p.atividade_id $where GROUP BY $agrupamento ORDER BY pontos DESC, aluno ASC";
 $stmt = $conexao->prepare($sqlRanking);
 if (!$stmt) { http_response_code(500); echo json_encode(['erro' => 'ranking_indisponivel']); exit; }
 $bindParams = [$tipos];

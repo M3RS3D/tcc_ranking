@@ -26,7 +26,7 @@ if (!email_valido($identificador) && !ra_valido($identificador)) {
     erro_redirect('../pages/recuperar-senha.html', 'identificador_invalido');
 }
 
-$sqlUsuario = 'SELECT id FROM usuarios WHERE email = ? OR ra = ? LIMIT 1';
+$sqlUsuario = 'SELECT id, email FROM usuarios WHERE email = ? OR ra = ? LIMIT 1';
 $stmtUsuario = $conexao->prepare($sqlUsuario);
 $stmtUsuario->bind_param('ss', $identificadorNormalizado, $identificadorNormalizado);
 $stmtUsuario->execute();
@@ -47,8 +47,19 @@ if ($usuario) {
     $stmtInserir->bind_param('is', $usuarioId, $tokenHash);
     $stmtInserir->execute();
 
-    // Nunca exponha $token na URL, tela, logs ou mensagens. Integre aqui um
-    // serviço de e-mail e envie o link de redefinição apenas ao dono da conta.
+    // Monta o link de redefinicao (o token real so existe aqui e no e-mail).
+    $esquema = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+    $base = $esquema . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . rtrim(dirname(dirname($_SERVER['SCRIPT_NAME'])), '/\\');
+    $link = $base . '/pages/nova-senha.html?token=' . $token;
+    $config = require __DIR__ . '/config.php';
+    $assunto = 'LongTASK - redefinicao de senha';
+    $mensagem = "Use o link abaixo para criar uma nova senha (valido por 30 minutos):\r\n\r\n" . $link . "\r\n\r\nSe voce nao pediu isso, ignore esta mensagem.";
+    if (!empty($config['email_dev'])) {
+        // Modo desenvolvimento: sem servidor de e-mail, grava o link em um log local.
+        @file_put_contents(__DIR__ . '/emails_dev.log', '[' . date('c') . '] para ' . $usuario['email'] . "\n" . $link . "\n\n", FILE_APPEND | LOCK_EX);
+    } else {
+        @mail($usuario['email'], $assunto, $mensagem, 'From: ' . ($config['email_remetente'] ?? 'nao-responder@localhost') . "\r\nContent-Type: text/plain; charset=UTF-8");
+    }
 }
 
 // A resposta é igual para contas existentes e inexistentes, evitando enumeração.

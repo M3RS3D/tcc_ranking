@@ -12,11 +12,12 @@ $host = $config['host'];
 $usuario = $config['usuario'];
 $senha = $config['senha'];
 $banco = $config['banco'];
+$porta = (int) ($config['porta'] ?? 3306);
 
 mysqli_report(MYSQLI_REPORT_OFF);
 
 // Cria a conexao usando a extensao mysqli.
-$conexao = @new mysqli($host, $usuario, $senha, $banco);
+$conexao = @new mysqli($host, $usuario, $senha, $banco, $porta);
 
 // Se a conexao falhar, o sistema para aqui.
 // Isso evita que o restante do codigo tente consultar um banco indisponivel.

@@ -1,5 +1,5 @@
 <?php
-// Encerra a sessao do usuario e volta para a tela de login.
+// Encerra a sessao do usuario e volta para a tela de escolha de acesso (aluno/professor).
 require_once 'autorizacao.php';
 iniciar_sessao_segura();
 
@@ -20,5 +20,5 @@ if (ini_get('session.use_cookies')) {
 
 session_destroy();
 
-header('Location: ../pages/login.html');
+header('Location: ../pages/acesso.html');
 exit;

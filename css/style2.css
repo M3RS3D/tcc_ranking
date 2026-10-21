@@ -339,14 +339,6 @@ h1 .task {
     box-shadow: 0 16px 34px rgba(0, 0, 0, 0.12);
 }
 
-.professor-only {
-    display: none;
-}
-
-.professor-only:not([hidden]) {
-    display: inline-flex;
-}
-
 .action-card:focus {
     border-color: var(--cor-amarela);
     outline: 3px solid rgba(241, 196, 15, 0.35);
@@ -673,4 +665,8 @@ td .avatar-mini { flex: 0 0 auto; }
     .avatar-editor { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .avatar-preview { grid-column: 1 / -1; grid-row: auto; margin: 0 auto; }
     .access-container { padding-top: 4vh; }
+}
+
+.summary-grid[hidden] {
+    display: none;
 }

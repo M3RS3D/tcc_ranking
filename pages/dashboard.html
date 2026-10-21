@@ -23,11 +23,12 @@
 
         <header class="hero">
             <p class="welcome" id="welcomeUser">Bem-vindo</p>
+            <p class="welcome" id="userClass" hidden></p>
             <h1>Painel de acompanhamento</h1>
             <p>Sistema de gerenciamento e ranking de atividades escolares.</p>
         </header>
 
-        <section class="summary-grid" aria-label="Resumo do desempenho">
+        <section class="summary-grid" id="summaryGrid" aria-label="Resumo do desempenho">
             <article class="summary-card">
                 <span class="metric" id="completedActivities">0</span>
                 <strong>Atividades concluidas</strong>
@@ -48,10 +49,6 @@
         </section>
 
         <div class="cards action-grid">
-            <a class="card action-card professor-card page-link" href="../php/professores.php" id="teacherArea" hidden>
-                <h2>Área do professor</h2>
-                <p>Importe uma planilha CSV para lançar ou atualizar notas.</p>
-            </a>
             <button class="card action-card" type="button" data-ranking-toggle>
                 <h2>Ranking</h2>
                 <p>Visualize a pontuacao dos alunos por materia.</p>
@@ -60,11 +57,6 @@
             <button class="card action-card" type="button" id="desempenhoButton">
                 <h2>Desempenho</h2>
                 <p>Acompanhe seu progresso escolar em gráficos visuais.</p>
-            </button>
-
-            <button class="card action-card professor-only" type="button" id="uploadPlanButton">
-                <h2>Importar planilha</h2>
-                <p>Envie um arquivo CSV com notas e atualize o ranking.</p>
             </button>
         </div>
 
