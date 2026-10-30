@@ -12,23 +12,26 @@ require_once 'conexao.php';
 
 $usuarioId = (int) $_SESSION['usuario_id'];
 $materia = trim($_GET['materia'] ?? '');
-$sqlMaterias = 'SELECT DISTINCT a.materia FROM atividades a WHERE a.materia IS NOT NULL AND a.materia <> "" AND (EXISTS (SELECT 1 FROM usuarios_turmas ut WHERE ut.usuario_id = ? AND ut.turma_id = a.turma_id) OR EXISTS (SELECT 1 FROM professores_turmas pt WHERE pt.professor_id = ? AND pt.turma_id = a.turma_id)) ORDER BY a.materia';
+
+// Materias exibidas no filtro: as das turmas do aluno ou as que o professor leciona.
+$sqlMaterias = 'SELECT DISTINCT m.nome FROM atividades a JOIN materias m ON m.id = a.materia_id WHERE (EXISTS (SELECT 1 FROM usuarios_turmas ut WHERE ut.usuario_id = ? AND ut.turma_id = a.turma_id) OR EXISTS (SELECT 1 FROM aulas au WHERE au.professor_id = ? AND au.turma_id = a.turma_id AND au.materia_id = a.materia_id)) ORDER BY m.nome';
 $stmtMaterias = $conexao->prepare($sqlMaterias);
 $stmtMaterias->bind_param('ii', $usuarioId, $usuarioId);
 $stmtMaterias->execute();
 $materias = [];
 $resultadoMaterias = $stmtMaterias->get_result();
-while ($linha = $resultadoMaterias->fetch_assoc()) $materias[] = $linha['materia'];
+while ($linha = $resultadoMaterias->fetch_assoc()) $materias[] = $linha['nome'];
 
+// Quem aparece: o proprio aluno, os colegas de turma e, para professores, os alunos das turmas em que da aula.
 $params = [$usuarioId, $usuarioId, $usuarioId];
 $tipos = 'iii';
-$where = "WHERE u.tipo = 'aluno' AND (u.id = ? OR EXISTS (SELECT 1 FROM usuarios_turmas ut_aluno INNER JOIN usuarios_turmas ut_solicitante ON ut_solicitante.turma_id = ut_aluno.turma_id WHERE ut_aluno.usuario_id = u.id AND ut_solicitante.usuario_id = ?) OR EXISTS (SELECT 1 FROM professores_turmas pt INNER JOIN usuarios_turmas ut_aluno ON ut_aluno.turma_id = pt.turma_id WHERE pt.professor_id = ? AND ut_aluno.usuario_id = u.id))";
-if ($materia !== '') { $where .= ' AND a.materia = ?'; $params[] = $materia; $tipos .= 's'; }
+$where = "WHERE u.tipo = 'aluno' AND (u.id = ? OR EXISTS (SELECT 1 FROM usuarios_turmas ut_aluno INNER JOIN usuarios_turmas ut_solicitante ON ut_solicitante.turma_id = ut_aluno.turma_id WHERE ut_aluno.usuario_id = u.id AND ut_solicitante.usuario_id = ?) OR EXISTS (SELECT 1 FROM aulas au INNER JOIN usuarios_turmas ut_aluno ON ut_aluno.turma_id = au.turma_id WHERE au.professor_id = ? AND ut_aluno.usuario_id = u.id))";
+if ($materia !== '') { $where .= ' AND m.nome = ?'; $params[] = $materia; $tipos .= 's'; }
 
-$materiaSelecionada = $materia === '' ? "'Geral'" : 'a.materia';
-// Sem filtro, nao agrupar por materia (o alias 'materia' colidiria com a coluna a.materia e duplicaria alunos).
-$agrupamento = $materia === '' ? 'u.id, aluno' : 'u.id, aluno, a.materia';
-$sqlRanking = "SELECT u.id, u.avatar, COALESCE(NULLIF(u.nome, ''), u.ra, u.email) AS aluno, $materiaSelecionada AS materia, COALESCE(SUM(p.pontos), 0) AS pontos FROM usuarios u LEFT JOIN pontuacoes p ON p.usuario_id = u.id LEFT JOIN atividades a ON a.id = p.atividade_id $where GROUP BY $agrupamento ORDER BY pontos DESC, aluno ASC";
+$materiaSelecionada = $materia === '' ? "'Geral'" : 'm.nome';
+// Sem filtro nao se agrupa por materia (cada aluno aparece uma vez, com a soma de tudo).
+$agrupamento = $materia === '' ? 'u.id, aluno' : 'u.id, aluno, m.nome';
+$sqlRanking = "SELECT u.id, u.avatar, COALESCE(NULLIF(u.nome, ''), u.ra, u.email) AS aluno, $materiaSelecionada AS materia, COALESCE(SUM(p.pontos), 0) AS pontos FROM usuarios u LEFT JOIN pontuacoes p ON p.usuario_id = u.id LEFT JOIN atividades a ON a.id = p.atividade_id LEFT JOIN materias m ON m.id = a.materia_id $where GROUP BY $agrupamento ORDER BY pontos DESC, aluno ASC";
 $stmt = $conexao->prepare($sqlRanking);
 if (!$stmt) { http_response_code(500); echo json_encode(['erro' => 'ranking_indisponivel']); exit; }
 $bindParams = [$tipos];
@@ -46,6 +49,7 @@ while ($linha = $resultado->fetch_assoc()) {
     $rankingCompleto[] = $item;
 }
 
+// Resumo do proprio usuario (atividades feitas e pontos).
 $stmtResumo = $conexao->prepare('SELECT COUNT(DISTINCT atividade_id) AS atividades, COALESCE(SUM(pontos), 0) AS pontos FROM pontuacoes WHERE usuario_id = ?');
 $stmtResumo->bind_param('i', $usuarioId);
 $stmtResumo->execute();

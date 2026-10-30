@@ -20,7 +20,7 @@
                 </h1>
             </div>
 
-            <p>Crie sua conta para acompanhar atividades e desempenho</p>
+            <p>Crie sua conta de aluno ou professor</p>
         </header>
 
         <section class="cards">
@@ -30,12 +30,19 @@
 
                 <p class="feedback" id="feedbackMessage" aria-live="polite"></p>
 
+                <fieldset class="field type-choice">
+                    <legend>Tipo de conta</legend>
+                    <label><input type="radio" name="tipo" value="aluno" checked> Sou aluno</label>
+                    <label><input type="radio" name="tipo" value="professor"> Sou professor</label>
+                </fieldset>
+
                 <label class="field">
                     <span>Nome</span>
                     <input type="text" name="nome" placeholder="Digite seu nome" class="input" autocomplete="name">
                     <small class="field-error"></small>
                 </label>
 
+                <div data-for="aluno">
                 <label class="field">
                     <span>RA</span>
                     <input
@@ -52,6 +59,8 @@
                     <small class="field-error"></small>
                 </label>
 
+                </div>
+
                 <label class="field">
                     <span>E-mail</span>
                     <input
@@ -66,6 +75,7 @@
                     <small class="field-error"></small>
                 </label>
 
+                <div data-for="aluno">
                 <label class="field">
                     <span>Turma</span>
                     <select name="turma_id" class="input" required>
@@ -73,6 +83,31 @@
                     </select>
                     <small class="field-error"></small>
                 </label>
+
+                </div>
+
+                <div data-for="professor" hidden>
+                    <label class="field">
+                        <span>Código de professor</span>
+                        <input type="password" name="codigo_professor" placeholder="Fornecido pela escola" class="input" autocomplete="off" required disabled>
+                        <small class="field-error"></small>
+                    </label>
+
+                    <label class="field">
+                        <span>Matéria que você leciona</span>
+                        <select name="materia_id" class="input" required disabled>
+                            <option value="">Selecione a matéria</option>
+                        </select>
+                        <small class="field-error"></small>
+                    </label>
+
+                    <fieldset class="field class-checks">
+                        <legend>Salas em que você dá aula</legend>
+                        <div id="turmasProfessor"></div>
+                        <small class="field-help">Marque todas as salas em que você leciona essa matéria.</small>
+                        <small class="field-error" id="turmasProfessorErro"></small>
+                    </fieldset>
+                </div>
 
                 <label class="field">
                     <span>Senha</span>

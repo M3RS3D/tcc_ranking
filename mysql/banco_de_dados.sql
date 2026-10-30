@@ -1,13 +1,19 @@
 -- Banco de dados do projeto LongTASK.
--- REINICIALIZAÇÃO TOTAL: execute este arquivo para apagar o banco existente
--- e criar uma estrutura vazia. Exporte/backup os dados antes de executar.
--- Atualizado em junho de 2026 com suporte a papéis de usuário e recuperação de senha.
--- 
--- Recursos de segurança implementados:
--- - Senhas com hash bcrypt (PASSWORD_DEFAULT do PHP)
--- - Proteção CSRF com tokens de sessão (gerados em gerar_csrf_token.php)
--- - Diferenciação de papéis: aluno, professor, admin
--- - Recuperação segura de senha com tokens com expiração
+-- REINICIALIZACAO TOTAL: apaga o banco existente e cria uma estrutura vazia.
+-- Faca backup antes de executar.
+--
+-- Visao geral do modelo:
+--   usuarios            alunos, professores e admins (senha com hash bcrypt)
+--   turmas              salas (ex.: "1o ano A")
+--   usuarios_turmas     em que sala cada ALUNO estuda
+--   materias            disciplinas (Matematica, Portugues...)
+--   aulas               PROFESSOR + MATERIA + TURMA: quem da qual materia em qual sala
+--   atividades          atividade criada por um professor para uma turma/materia
+--   questoes            questoes de multipla escolha de cada atividade (com gabarito)
+--   entregas            uma entrega por aluno e atividade (acertos, percentual, pontos)
+--   respostas           alternativa marcada em cada questao
+--   pontuacoes          nota final do aluno por atividade (alimenta ranking e desempenho)
+--   recuperacoes_senha  tokens temporarios de redefinicao de senha
 
 DROP DATABASE IF EXISTS tcc_ranking;
 CREATE DATABASE tcc_ranking
@@ -16,16 +22,6 @@ COLLATE utf8mb4_unicode_ci;
 
 USE tcc_ranking;
 
--- Tabela de usuarios do sistema.
--- Ela e usada pelo cadastro.php e pelo login.php.
--- 
--- Colunas importantes:
---   - ra: Registro Academico (formato: 0000123456789Xsp)
---   - tipo: Diferencia o tipo de usuario:
---     * 'aluno': Estudante normal (acesso dashboard leitura)
---     * 'professor': Acompanha ranking e desempenho das turmas
---     * 'admin': Administrador (futuro)
---   - senha: Hash bcrypt (min 12 chars, maiuscula, numero, simbolo)
 CREATE TABLE IF NOT EXISTS usuarios (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nome VARCHAR(100) NULL,
@@ -37,100 +33,122 @@ CREATE TABLE IF NOT EXISTS usuarios (
     criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Tabela de turmas.
--- Serve para organizar alunos e atividades por sala/grupo.
 CREATE TABLE IF NOT EXISTS turmas (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    nome VARCHAR(100) NOT NULL,
+    nome VARCHAR(100) NOT NULL UNIQUE,
     descricao TEXT NULL,
     criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Relaciona usuarios com turmas.
--- Um usuario pode participar de mais de uma turma.
+-- Sala em que o aluno estuda (um aluno pode estar em mais de uma turma).
 CREATE TABLE IF NOT EXISTS usuarios_turmas (
     id INT AUTO_INCREMENT PRIMARY KEY,
     usuario_id INT NOT NULL,
     turma_id INT NOT NULL,
     criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-
     UNIQUE KEY usuario_turma_unico (usuario_id, turma_id),
-
-    FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
-        ON DELETE CASCADE,
-
-    FOREIGN KEY (turma_id) REFERENCES turmas(id)
-        ON DELETE CASCADE
-);
-
--- Define quais turmas cada professor pode administrar. Somente um administrador
--- deve preencher esta tabela; ela impede que um professor envie notas de outra turma.
-CREATE TABLE IF NOT EXISTS professores_turmas (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    professor_id INT NOT NULL,
-    turma_id INT NOT NULL,
-    criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-
-    UNIQUE KEY professor_turma_unico (professor_id, turma_id),
-    FOREIGN KEY (professor_id) REFERENCES usuarios(id) ON DELETE CASCADE,
+    FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE,
     FOREIGN KEY (turma_id) REFERENCES turmas(id) ON DELETE CASCADE
 );
 
--- Tabela de atividades escolares.
--- Cada atividade pode pertencer a uma turma e pode valer uma quantidade de pontos.
-CREATE TABLE IF NOT EXISTS atividades (
+CREATE TABLE IF NOT EXISTS materias (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    turma_id INT NULL,
-    materia VARCHAR(100) NULL,
-    titulo VARCHAR(150) NOT NULL,
-    descricao TEXT NULL,
-    pontos_maximos INT NOT NULL DEFAULT 0,
-    data_entrega DATE NULL,
-    criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-
-    FOREIGN KEY (turma_id) REFERENCES turmas(id)
-        ON DELETE SET NULL
+    nome VARCHAR(100) NOT NULL UNIQUE
 );
 
--- Tabela de pontuacoes.
--- Guarda quantos pontos cada usuario recebeu em cada atividade.
+-- Aulas: o professor leciona UMA materia em UMA turma por linha. Um professor
+-- pode ter varias linhas (varias salas), e cada sala pode ter professores
+-- diferentes para materias diferentes.
+CREATE TABLE IF NOT EXISTS aulas (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    professor_id INT NOT NULL,
+    materia_id INT NOT NULL,
+    turma_id INT NOT NULL,
+    criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY aula_unica (professor_id, materia_id, turma_id),
+    FOREIGN KEY (professor_id) REFERENCES usuarios(id) ON DELETE CASCADE,
+    FOREIGN KEY (materia_id) REFERENCES materias(id) ON DELETE CASCADE,
+    FOREIGN KEY (turma_id) REFERENCES turmas(id) ON DELETE CASCADE
+);
+
+-- Atividade criada por um professor para uma turma e materia. O professor so
+-- pode criar atividades para combinacoes que existem em "aulas".
+-- pontos_maximos = valor da atividade; a nota do aluno e proporcional aos acertos.
+CREATE TABLE IF NOT EXISTS atividades (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    professor_id INT NULL,
+    turma_id INT NOT NULL,
+    materia_id INT NOT NULL,
+    titulo VARCHAR(150) NOT NULL,
+    descricao TEXT NULL,
+    pontos_maximos INT NOT NULL DEFAULT 10,
+    data_entrega DATE NULL,
+    criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (professor_id) REFERENCES usuarios(id) ON DELETE SET NULL,
+    FOREIGN KEY (turma_id) REFERENCES turmas(id) ON DELETE CASCADE,
+    FOREIGN KEY (materia_id) REFERENCES materias(id) ON DELETE CASCADE,
+    INDEX atividades_turma_materia_idx (turma_id, materia_id)
+);
+
+-- Questoes de multipla escolha (A a D). "peso" permite questoes que valem mais.
+CREATE TABLE IF NOT EXISTS questoes (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    atividade_id INT NOT NULL,
+    ordem INT NOT NULL DEFAULT 1,
+    enunciado TEXT NOT NULL,
+    alternativa_a VARCHAR(500) NOT NULL,
+    alternativa_b VARCHAR(500) NOT NULL,
+    alternativa_c VARCHAR(500) NOT NULL,
+    alternativa_d VARCHAR(500) NOT NULL,
+    correta CHAR(1) NOT NULL,
+    peso INT NOT NULL DEFAULT 1,
+    FOREIGN KEY (atividade_id) REFERENCES atividades(id) ON DELETE CASCADE,
+    INDEX questoes_atividade_idx (atividade_id, ordem)
+);
+
+-- Uma entrega por aluno e atividade (sem refazer). Guarda o resultado do calculo.
+CREATE TABLE IF NOT EXISTS entregas (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    atividade_id INT NOT NULL,
+    aluno_id INT NOT NULL,
+    acertos INT NOT NULL DEFAULT 0,
+    total_questoes INT NOT NULL DEFAULT 0,
+    percentual DECIMAL(5,2) NOT NULL DEFAULT 0,
+    pontos INT NOT NULL DEFAULT 0,
+    enviado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY entrega_unica (atividade_id, aluno_id),
+    FOREIGN KEY (atividade_id) REFERENCES atividades(id) ON DELETE CASCADE,
+    FOREIGN KEY (aluno_id) REFERENCES usuarios(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS respostas (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    entrega_id INT NOT NULL,
+    questao_id INT NOT NULL,
+    alternativa CHAR(1) NULL,
+    correta TINYINT(1) NOT NULL DEFAULT 0,
+    UNIQUE KEY resposta_unica (entrega_id, questao_id),
+    FOREIGN KEY (entrega_id) REFERENCES entregas(id) ON DELETE CASCADE,
+    FOREIGN KEY (questao_id) REFERENCES questoes(id) ON DELETE CASCADE
+);
+
+-- Nota final do aluno em cada atividade. E gravada junto com a entrega e e a
+-- fonte do ranking e do desempenho.
 CREATE TABLE IF NOT EXISTS pontuacoes (
     id INT AUTO_INCREMENT PRIMARY KEY,
     usuario_id INT NOT NULL,
     atividade_id INT NOT NULL,
     pontos INT NOT NULL DEFAULT 0,
     criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-
     UNIQUE KEY usuario_atividade_unico (usuario_id, atividade_id),
-
-    FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
-        ON DELETE CASCADE,
-
-    FOREIGN KEY (atividade_id) REFERENCES atividades(id)
-        ON DELETE CASCADE
+    FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE,
+    FOREIGN KEY (atividade_id) REFERENCES atividades(id) ON DELETE CASCADE
 );
 
--- Indices das consultas exibidas no painel e na importacao de notas.
-CREATE INDEX atividades_turma_materia_titulo_idx ON atividades (turma_id, materia, titulo);
 CREATE INDEX usuarios_turmas_turma_usuario_idx ON usuarios_turmas (turma_id, usuario_id);
-CREATE INDEX professores_turmas_turma_professor_idx ON professores_turmas (turma_id, professor_id);
 
--- Tokens temporarios para recuperacao de senha.
--- Implementa reset seguro de senha com expiração.
--- 
--- Fluxo de funcionamento:
---   1. Usuario clica em "Recuperar senha" (recuperar-senha.html)
---   2. solicitar_reset.php gera um token aleatorio (32 bytes)
---   3. Salva o HASH do token aqui (não o token real)
---   4. Envia link para email com token real (só existe localmente)
---   5. Usuario acessa nova-senha.html?token=ABC123
---   6. redefinir_senha.php valida token e muda senha
---   7. Marca como usado_em = NOW() para invalidar
---   
--- Segurança:
---   - Tokens expiram em 30 minutos
---   - Apenas hash é armazenado (não o token real)
---   - Tokens só podem ser usados uma vez
+-- Tokens temporarios para recuperacao de senha (30 minutos, uso unico, so o
+-- hash do token e armazenado).
 CREATE TABLE IF NOT EXISTS recuperacoes_senha (
     id INT AUTO_INCREMENT PRIMARY KEY,
     usuario_id INT NOT NULL,
@@ -138,58 +156,19 @@ CREATE TABLE IF NOT EXISTS recuperacoes_senha (
     expira_em DATETIME NOT NULL,
     usado_em DATETIME NULL,
     criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-
     INDEX token_hash_idx (token_hash),
-
-    FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
-        ON DELETE CASCADE
+    FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
 );
 
--- =============================================================================
--- QUERIES UTEIS PARA TESTES
--- =============================================================================
---
--- Exemplo 1: Ranking geral de alunos por pontuação total
--- Use apenas para testar depois que existirem usuarios e pontuacoes cadastrados.
---
--- SELECT
---     u.id,
---     u.nome,
---     u.email,
---     u.tipo,
---     COUNT(p.id) AS total_atividades,
---     SUM(p.pontos) AS total_pontos
--- FROM usuarios u
--- LEFT JOIN pontuacoes p ON p.usuario_id = u.id
--- WHERE u.tipo = 'aluno'
--- GROUP BY u.id, u.nome, u.email, u.tipo
--- ORDER BY total_pontos DESC;
---
--- Exemplo 2: Atividades por turma
---
--- SELECT
---     t.id,
---     t.nome,
---     COUNT(a.id) AS total_atividades
--- FROM turmas t
--- LEFT JOIN atividades a ON a.turma_id = t.id
--- GROUP BY t.id, t.nome;
---
--- Exemplo 3: Professores cadastrados
---
--- SELECT id, nome, email, ra, criado_em
--- FROM usuarios
--- WHERE tipo = 'professor'
--- ORDER BY criado_em DESC;
---
--- Exemplo 4: Tokens de reset pendentes (não usados e não expirados)
---
--- SELECT
---     rs.id,
---     u.nome,
---     u.email,
---     rs.expira_em,
---     TIMEDIFF(rs.expira_em, NOW()) AS tempo_restante
--- FROM recuperacoes_senha rs
--- JOIN usuarios u ON u.id = rs.usuario_id
--- WHERE rs.usado_em IS NULL AND rs.expira_em >= NOW();
+-- Materias e turmas iniciais (disponiveis no cadastro). Em producao, ajuste a
+-- lista de turmas para a realidade da escola.
+INSERT INTO materias (nome) VALUES
+('Matemática'), ('Português'), ('Ciências'), ('História'), ('Geografia'), ('Inglês');
+
+INSERT INTO turmas (nome, descricao) VALUES
+('1º ano A', 'Turma do 1º ano A'),
+('1º ano B', 'Turma do 1º ano B'),
+('2º ano A', 'Turma do 2º ano A'),
+('2º ano B', 'Turma do 2º ano B'),
+('3º ano A', 'Turma do 3º ano A'),
+('3º ano B', 'Turma do 3º ano B');

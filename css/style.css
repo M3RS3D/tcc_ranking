@@ -583,3 +583,10 @@ header p {
         transition-duration: 0.01ms !important;
     }
 }
+
+/* Cadastro: tipo de conta e salas do professor */
+.type-choice, .class-checks { border: 0; padding: 0; margin: 0 0 14px; }
+.type-choice legend, .class-checks legend { font-weight: 600; margin-bottom: 6px; padding: 0; }
+.type-choice label { margin-right: 18px; cursor: pointer; }
+.check-item { display: inline-block; margin: 0 14px 6px 0; cursor: pointer; }
+[data-for][hidden] { display: none; }

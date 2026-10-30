@@ -1,83 +1,88 @@
--- Dados de TESTE. Logins: alunos -> senha Aluno#12345678 ; professor -> senha Professor#12345
--- (ex.: ana.souza@escola.local / laura.martins@escola.local). Nao use em producao.
+-- DADOS DE TESTE (nao use em producao).
+-- Senhas:  alunos -> Aluno#12345678   |   professores -> Professor#12345
+-- Exemplos: ana.souza@escola.local (aluno 1o ano A), laura.martins@escola.local (professora de Portugues).
+-- As atividades, questoes e entregas sao geradas por dev/simular.php (rodado pelo dev/setup_db.php).
 USE tcc_ranking;
 
--- Usuários de simulação
 INSERT INTO usuarios (nome, ra, email, senha, tipo) VALUES
-('Ana Souza', '00001234567891sp', 'ana.souza@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
-('Bruno Lima', '00009876543212sp', 'bruno.lima@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
-('Carla Ramos', '00002345678903sp', 'carla.ramos@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
-('Daniel Costa', '00003456789014sp', 'daniel.costa@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
-('Eduarda Silva', '00004567890125sp', 'eduarda.silva@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
-('Felipe Nunes', '00005678901236sp', 'felipe.nunes@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
-('Gabriela Melo', '00006789012347sp', 'gabriela.melo@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
-('Helena Alves', '00007890123458sp', 'helena.alves@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
-('Isabela Ferreira', '00008901234569sp', 'isabela.ferreira@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
-('Joaquim Pereira', '00009012345670sp', 'joaquim.pereira@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno');
+('Ana Souza', '00001234567811sp', 'ana.souza@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
+('Bruno Lima', '00001234567822sp', 'bruno.lima@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
+('Carla Ramos', '00001234567833sp', 'carla.ramos@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
+('Daniel Costa', '00001234567844sp', 'daniel.costa@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
+('Eduarda Silva', '00001234567855sp', 'eduarda.silva@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
+('Felipe Nunes', '00001234567866sp', 'felipe.nunes@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
+('Gabriela Melo', '00001234567877sp', 'gabriela.melo@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
+('Helena Alves', '00001234567888sp', 'helena.alves@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
+('Isabela Ferreira', '00001234567899sp', 'isabela.ferreira@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
+('Joaquim Pereira', '00001234567900sp', 'joaquim.pereira@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
+('Karen Dias', '00001234567911sp', 'karen.dias@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
+('Lucas Barros', '00001234567922sp', 'lucas.barros@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
+('Marina Teixeira', '00001234567933sp', 'marina.teixeira@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
+('Nicolas Rocha', '00001234567944sp', 'nicolas.rocha@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
+('Olivia Cardoso', '00001234567955sp', 'olivia.cardoso@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
+('Pedro Araujo', '00001234567966sp', 'pedro.araujo@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
+('Quiteria Lopes', '00001234567977sp', 'quiteria.lopes@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
+('Rafael Moreira', '00001234567988sp', 'rafael.moreira@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
+('Sofia Batista', '00001234567999sp', 'sofia.batista@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
+('Tiago Freitas', '00001234568000sp', 'tiago.freitas@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
+('Ursula Campos', '00001234568011sp', 'ursula.campos@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
+('Victor Neves', '00001234568022sp', 'victor.neves@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
+('Wesley Prado', '00001234568033sp', 'wesley.prado@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
+('Yasmin Duarte', '00001234568044sp', 'yasmin.duarte@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno');
 
--- Turmas e matérias
-INSERT INTO turmas (nome, descricao) VALUES
-('3º ano A', 'Turma do 3º ano A para ciências, matemática e português'),
-('3º ano B', 'Turma do 3º ano B para ciências, matemática e português');
-
-INSERT INTO usuarios_turmas (usuario_id, turma_id) VALUES
-(1, 1),
-(2, 1),
-(3, 1),
-(4, 1),
-(5, 2),
-(6, 2),
-(7, 2),
-(8, 2),
-(9, 2),
-(10, 2);
-
--- Atividades simuladas
-INSERT INTO atividades (turma_id, materia, titulo, descricao, pontos_maximos, data_entrega) VALUES
-(1, 'Matemática', 'Prova de Frações', 'Responda 20 questões sobre frações e números decimais.', 100, '2026-06-10'),
-(1, 'Português', 'Redação sobre Sustentabilidade', 'Escreva um texto argumentativo sobre práticas sustentáveis.', 80, '2026-06-12'),
-(1, 'Ciências', 'Relatório de Experimentação', 'Descreva o experimento sobre o ciclo da água.', 70, '2026-06-14'),
-(2, 'Matemática', 'Geometria Plana', 'Resolva problemas envolvendo perímetro e área.', 90, '2026-06-11'),
-(2, 'Português', 'Interpretação de Texto', 'Leia e responda questões sobre um conto.', 75, '2026-06-13'),
-(2, 'Ciências', 'Avaliação de Energia', 'Explique fontes de energia e conservação.', 85, '2026-06-15');
-
--- Pontuações fictícias
-INSERT INTO pontuacoes (usuario_id, atividade_id, pontos) VALUES
-(1, 1, 85),
-(1, 2, 70),
-(1, 3, 55),
-(2, 1, 90),
-(2, 2, 76),
-(2, 3, 60),
-(3, 1, 75),
-(3, 2, 65),
-(3, 3, 50),
-(4, 1, 95),
-(4, 2, 78),
-(4, 3, 62),
-(5, 4, 88),
-(5, 5, 70),
-(5, 6, 80),
-(6, 4, 92),
-(6, 5, 72),
-(6, 6, 83),
-(7, 4, 78),
-(7, 5, 68),
-(7, 6, 77),
-(8, 4, 84),
-(8, 5, 73),
-(8, 6, 79),
-(9, 4, 90),
-(9, 5, 76),
-(9, 6, 82),
-(10, 4, 80),
-(10, 5, 69),
-(10, 6, 75);
-
--- Professores de exemplo
 INSERT INTO usuarios (nome, ra, email, senha, tipo) VALUES
-('Prof. Laura Martins', NULL, 'laura.martins@escola.local', '$2y$10$QC3l8SdcWZ4bArJDH8LPqeHkrwTaanhzkGwN5aKybtLlbAkoYuxem', 'professor');
+('Prof. Carlos Mendes', NULL, 'carlos.mendes@escola.local', '$2y$10$QC3l8SdcWZ4bArJDH8LPqeHkrwTaanhzkGwN5aKybtLlbAkoYuxem', 'professor'),
+('Prof. Laura Martins', NULL, 'laura.martins@escola.local', '$2y$10$QC3l8SdcWZ4bArJDH8LPqeHkrwTaanhzkGwN5aKybtLlbAkoYuxem', 'professor'),
+('Prof. Paulo Ribeiro', NULL, 'paulo.ribeiro@escola.local', '$2y$10$QC3l8SdcWZ4bArJDH8LPqeHkrwTaanhzkGwN5aKybtLlbAkoYuxem', 'professor'),
+('Prof. Marta Oliveira', NULL, 'marta.oliveira@escola.local', '$2y$10$QC3l8SdcWZ4bArJDH8LPqeHkrwTaanhzkGwN5aKybtLlbAkoYuxem', 'professor');
 
--- A professora administra as duas turmas.
-INSERT INTO professores_turmas (professor_id, turma_id)
-SELECT u.id, t.id FROM usuarios u CROSS JOIN turmas t WHERE u.email = 'laura.martins@escola.local';
+-- Sala de cada aluno
+INSERT INTO usuarios_turmas (usuario_id, turma_id)
+SELECT u.id, t.id FROM usuarios u JOIN turmas t ON (u.email, t.nome) IN (
+  ('ana.souza@escola.local', '1º ano A'),
+  ('bruno.lima@escola.local', '1º ano A'),
+  ('carla.ramos@escola.local', '1º ano A'),
+  ('daniel.costa@escola.local', '1º ano A'),
+  ('eduarda.silva@escola.local', '1º ano B'),
+  ('felipe.nunes@escola.local', '1º ano B'),
+  ('gabriela.melo@escola.local', '1º ano B'),
+  ('helena.alves@escola.local', '1º ano B'),
+  ('isabela.ferreira@escola.local', '2º ano A'),
+  ('joaquim.pereira@escola.local', '2º ano A'),
+  ('karen.dias@escola.local', '2º ano A'),
+  ('lucas.barros@escola.local', '2º ano A'),
+  ('marina.teixeira@escola.local', '2º ano B'),
+  ('nicolas.rocha@escola.local', '2º ano B'),
+  ('olivia.cardoso@escola.local', '2º ano B'),
+  ('pedro.araujo@escola.local', '2º ano B'),
+  ('quiteria.lopes@escola.local', '3º ano A'),
+  ('rafael.moreira@escola.local', '3º ano A'),
+  ('sofia.batista@escola.local', '3º ano A'),
+  ('tiago.freitas@escola.local', '3º ano A'),
+  ('ursula.campos@escola.local', '3º ano B'),
+  ('victor.neves@escola.local', '3º ano B'),
+  ('wesley.prado@escola.local', '3º ano B'),
+  ('yasmin.duarte@escola.local', '3º ano B')
+);
+
+-- Aulas: professor + materia + sala
+INSERT INTO aulas (professor_id, materia_id, turma_id)
+SELECT u.id, m.id, t.id FROM usuarios u JOIN materias m JOIN turmas t ON (u.email, m.nome, t.nome) IN (
+  ('carlos.mendes@escola.local', 'Matemática', '1º ano A'),
+  ('carlos.mendes@escola.local', 'Matemática', '1º ano B'),
+  ('carlos.mendes@escola.local', 'Matemática', '2º ano A'),
+  ('carlos.mendes@escola.local', 'Matemática', '3º ano A'),
+  ('laura.martins@escola.local', 'Português', '1º ano A'),
+  ('laura.martins@escola.local', 'Português', '2º ano A'),
+  ('laura.martins@escola.local', 'Português', '2º ano B'),
+  ('laura.martins@escola.local', 'Português', '3º ano A'),
+  ('laura.martins@escola.local', 'Português', '3º ano B'),
+  ('paulo.ribeiro@escola.local', 'Ciências', '1º ano B'),
+  ('paulo.ribeiro@escola.local', 'Ciências', '2º ano B'),
+  ('paulo.ribeiro@escola.local', 'Ciências', '3º ano A'),
+  ('paulo.ribeiro@escola.local', 'Ciências', '3º ano B'),
+  ('marta.oliveira@escola.local', 'História', '1º ano A'),
+  ('marta.oliveira@escola.local', 'História', '2º ano A'),
+  ('marta.oliveira@escola.local', 'História', '3º ano A'),
+  ('marta.oliveira@escola.local', 'História', '3º ano B')
+);

@@ -1,7 +1,7 @@
 const forms = ['loginForm', 'registerForm', 'recoverForm', 'resetForm'].map((id) => document.getElementById(id)).filter(Boolean);
 const feedback = document.getElementById('feedbackMessage');
 const rules = { email: /^\S+@\S+\.\S+$/, ra: /^0000[0-9]{9}[0-9x]sp$/i };
-const errors = { campos: 'Preencha todos os campos obrigatorios.', login: 'RA/e-mail ou senha incorretos.', restrito: 'Faca login para acessar esta area.', campos_cadastro: 'Preencha os dados de cadastro corretamente.', identificador_invalido: 'Use um e-mail ou RA valido.', email_invalido: 'Digite um e-mail valido.', ra_invalido: 'Digite um RA valido.', senha_fraca: 'A senha precisa ter 12 caracteres, maiuscula, numero e simbolo.', senhas_diferentes: 'As senhas digitadas nao conferem.', email_existe: 'Este RA ou e-mail ja esta cadastrado.', usuario_nao_encontrado: 'Nao encontramos uma conta com esse RA ou e-mail.', token_invalido: 'O link de recuperacao expirou ou ja foi usado.', cadastro: 'Nao foi possivel concluir o cadastro.', csrf_invalido: 'Sessao expirada. Recarregue a pagina e tente novamente.' };
+const errors = { codigo_invalido: 'Código de professor incorreto.', professor_indisponivel: 'O cadastro de professores não está habilitado nesta escola.', campos_professor: 'Professor: informe nome, matéria e ao menos uma sala.', campos: 'Preencha todos os campos obrigatorios.', login: 'RA/e-mail ou senha incorretos.', restrito: 'Faca login para acessar esta area.', campos_cadastro: 'Preencha os dados de cadastro corretamente.', identificador_invalido: 'Use um e-mail ou RA valido.', email_invalido: 'Digite um e-mail valido.', ra_invalido: 'Digite um RA valido.', senha_fraca: 'A senha precisa ter 12 caracteres, maiuscula, numero e simbolo.', senhas_diferentes: 'As senhas digitadas nao conferem.', email_existe: 'Este RA ou e-mail ja esta cadastrado.', usuario_nao_encontrado: 'Nao encontramos uma conta com esse RA ou e-mail.', token_invalido: 'O link de recuperacao expirou ou ja foi usado.', cadastro: 'Nao foi possivel concluir o cadastro.', csrf_invalido: 'Sessao expirada. Recarregue a pagina e tente novamente.' };
 const successes = { reset: 'Se existir uma conta, enviaremos as instrucoes de recuperacao por e-mail.', senha_redefinida: 'Senha redefinida com sucesso. Faca login para continuar.' };
 
 function showFeedback(message, type = 'error') {
@@ -19,6 +19,7 @@ function setError(input, message) {
     error.textContent = message || '';
 }
 function validate(input) {
+    if (input.disabled) { setError(input, ''); return true; }
     const value = input.value.trim(); let message = '';
     if (input.hasAttribute('data-auth-id')) message = !value ? 'Preencha este campo.' : (rules.email.test(value) || rules.ra.test(value) ? '' : 'Use um e-mail ou RA valido.');
     else if (input.hasAttribute('data-email')) message = !value ? 'Digite seu e-mail.' : (rules.email.test(value) ? '' : 'Use um e-mail valido.');
@@ -45,7 +46,25 @@ async function loadCsrf() {
 }
 async function loadClasses() {
     const select = document.querySelector('select[name="turma_id"]'); if (!select) return;
-    try { const response = await fetch('../php/obter_turmas.php', { cache: 'force-cache' }); const classes = response.ok ? await response.json() : []; if (!Array.isArray(classes)) return; const fragment = document.createDocumentFragment(); classes.forEach((item) => fragment.appendChild(new Option(item.descricao ? `${item.nome} - ${item.descricao}` : item.nome, String(item.id)))); select.appendChild(fragment); } catch (_) { showFeedback('Nao foi possivel carregar as turmas.'); }
+    try {
+        const response = await fetch('../php/obter_turmas.php', { cache: 'no-store' }); const classes = response.ok ? await response.json() : []; if (!Array.isArray(classes)) return;
+        const fragment = document.createDocumentFragment(); classes.forEach((item) => fragment.appendChild(new Option(item.descricao ? `${item.nome} - ${item.descricao}` : item.nome, String(item.id)))); select.appendChild(fragment);
+        const checks = document.getElementById('turmasProfessor');
+        if (checks) classes.forEach((item) => { const label = document.createElement('label'); label.className = 'check-item'; const box = document.createElement('input'); box.type = 'checkbox'; box.name = 'turmas_ids[]'; box.value = String(item.id); box.disabled = true; label.append(box, document.createTextNode(` ${item.nome}`)); checks.appendChild(label); });
+        const materias = document.querySelector('select[name="materia_id"]');
+        if (materias) { const r = await fetch('../php/obter_materias.php', { cache: 'no-store' }); const list = r.ok ? await r.json() : []; list.forEach((m) => materias.appendChild(new Option(m.nome, String(m.id)))); }
+    } catch (_) { showFeedback('Nao foi possivel carregar as turmas.'); }
+}
+function setupAccountType() {
+    const radios = document.querySelectorAll('input[name="tipo"][type="radio"]'); if (!radios.length || !document.getElementById('registerForm')) return;
+    const apply = () => {
+        const tipo = document.querySelector('input[name="tipo"]:checked').value;
+        document.querySelectorAll('[data-for]').forEach((box) => { const on = box.dataset.for === tipo; box.hidden = !on; box.querySelectorAll('input, select').forEach((el) => { el.disabled = !on; }); });
+    };
+    radios.forEach((r) => r.addEventListener('change', apply)); apply();
+    document.getElementById('registerForm').addEventListener('submit', (event) => {
+        if (document.querySelector('input[name="tipo"]:checked').value === 'professor' && !document.querySelector('#turmasProfessor input:checked')) { event.preventDefault(); showFeedback('Marque ao menos uma sala em que você dá aula.'); }
+    });
 }
 
 let rankingLoaded = false;
@@ -66,6 +85,8 @@ async function openPerformance() {
     try {
         const response = await fetch('../php/desempenho.php', { credentials: 'same-origin', cache: 'no-store' }); const data = response.ok ? await response.json() : null; if (!data) throw new Error('performance');
         [['meu', 'Meu'], ['sala', 'Sala'], ['escola', 'Escola']].forEach(([key, label], index) => { document.getElementById(`chart${label}Titulo`).textContent = data[key].titulo; document.getElementById(`chart${label}Percent`).textContent = `${data[key].percentual}%`; document.getElementById(`chart${label}Resumo`).textContent = `${data[key].pontos} de ${data[key].maximo} pontos`; modal.querySelectorAll('.chart-circle')[index].style.setProperty('--percentual', `${data[key].percentual}%`); });
+        const lista = document.getElementById('detalhesDesempenho'); document.getElementById('detalhesTitulo').textContent = data.detalhes?.itens?.length ? data.detalhes.titulo : '';
+        lista.replaceChildren(...(data.detalhes?.itens || []).map((item) => { const row = document.createElement('div'); row.className = 'bar-row'; const label = document.createElement('span'); label.className = 'bar-label'; label.textContent = item.rotulo; const bar = document.createElement('span'); bar.className = 'bar'; const fill = document.createElement('span'); fill.className = 'bar-fill'; fill.style.width = `${item.percentual}%`; bar.appendChild(fill); const value = document.createElement('span'); value.textContent = `${item.percentual}% (${item.pontos}/${item.maximo})`; row.append(label, bar, value); return row; }));
         modal.hidden = false; document.getElementById('modalCloseButton').focus();
     } catch (_) { showFeedback('Nao foi possivel carregar os dados de desempenho.'); }
 }
@@ -77,6 +98,7 @@ async function loadDashboard() {
         const turmas = session.usuario.turmas || ''; const isTeacher = ['professor', 'admin'].includes(session.usuario.tipo); const userClass = document.getElementById('userClass');
         if (userClass && turmas.length) { userClass.textContent = `${isTeacher ? (turmas.length > 1 ? 'Turmas' : 'Turma') : 'Sua turma'}: ${turmas.join(', ')}`; userClass.hidden = false; }
         if (isTeacher) document.getElementById('summaryGrid').hidden = true;
+        if (isTeacher) { document.getElementById('activitiesCard').href = 'professor.html'; document.getElementById('activitiesTitle').textContent = 'Minhas atividades'; document.getElementById('activitiesText').textContent = 'Crie atividades para as suas salas e veja a média dos alunos.'; }
         if (['professor', 'admin'].includes(session.usuario.tipo)) { document.getElementById('avatarPanel').hidden = true; document.querySelector('[data-ranking-toggle]')?.click(); }
         const avatarForm = document.getElementById('avatarForm');
         if (avatarForm && session.usuario.tipo === 'aluno') { const values = session.usuario.avatar || {}; Object.entries(values).forEach(([key, value]) => { const field = avatarForm.elements.namedItem(key); if (field && value) field.value = value; }); updateAvatarPreview(); avatarForm.addEventListener('change', updateAvatarPreview); avatarForm.addEventListener('submit', async (event) => { event.preventDefault(); const response = await fetch('../php/avatar.php', { method: 'POST', credentials: 'same-origin', headers: {'Content-Type':'application/json'}, body: JSON.stringify(Object.fromEntries(new FormData(avatarForm))) }); const status = document.getElementById('avatarFeedback'); status.textContent = response.ok ? 'Avatar salvo.' : 'Não foi possível salvar o avatar.'; }); }
@@ -93,4 +115,4 @@ const query = new URLSearchParams(window.location.search); if (errors[query.get(
 if (document.getElementById('loginTipo')) document.getElementById('loginTipo').value = query.get('tipo') === 'professor' ? 'professor' : 'aluno';
 function safeColor(value, fallback) { return /^#[0-9a-f]{6}$/i.test(value || '') ? value : fallback; }
 function updateAvatarPreview() { const form = document.getElementById('avatarForm'); const preview = document.getElementById('avatarPreview'); if (!form || !preview) return; preview.textContent = form.elements.personagem.value; preview.style.backgroundColor = safeColor(form.elements.fundo.value, '#fff2bd'); preview.style.color = safeColor(form.elements.cor_personagem.value, '#333333'); preview.style.setProperty('--hair', safeColor(form.elements.cor_cabelo.value, '#6b4423')); preview.style.setProperty('--accessory', safeColor(form.elements.cor_acessorios.value, '#4285f4')); preview.style.setProperty('--clothes', safeColor(form.elements.cor_roupa.value, '#f1c40f')); preview.dataset.acessorio = ({'óculos':'🕶️','boné':'🧢','coroa':'👑'}[form.elements.acessorio.value] || ''); preview.dataset.roupa = ({'camiseta':'👕','uniforme':'🎽','moletom':'🧥','fantasia':'🦸'}[form.elements.roupa.value] || ''); preview.dataset.cabelo = form.elements.cabelo.value; }
-loadCsrf(); loadClasses(); loadDashboard();
+loadCsrf(); loadClasses(); setupAccountType(); loadDashboard();

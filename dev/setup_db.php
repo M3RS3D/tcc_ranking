@@ -25,7 +25,13 @@ foreach ($arquivos as $arq) {
     }
 }
 $m->select_db($cfg['banco']);
-foreach (['usuarios', 'turmas', 'atividades', 'pontuacoes', 'recuperacoes_senha'] as $t) {
+$m->set_charset('utf8mb4');
+if (!in_array('--vazio', $argv, true) && !$erros) {
+    require __DIR__ . '/simular.php';
+    $r = simular_dados($m);
+    echo "Simulacao: {$r['atividades']} atividades, {$r['questoes']} questoes, {$r['entregas']} entregas de alunos.\n";
+}
+foreach (['usuarios', 'turmas', 'materias', 'aulas', 'atividades', 'questoes', 'entregas', 'pontuacoes'] as $t) {
     $r = $m->query("SELECT COUNT(*) c FROM $t");
     echo str_pad($t, 22) . ($r ? $r->fetch_assoc()['c'] : 'AUSENTE!') . "\n";
 }

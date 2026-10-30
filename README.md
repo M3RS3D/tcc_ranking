@@ -4,13 +4,13 @@ Aplicação web escolar para estudantes acompanharem pontuações e professores 
 
 ## Recursos
 
-- Acesso selecionado como aluno ou professor antes do login.
-- Login por RA ou e-mail, cadastro estudantil e recuperação de senha.
-- Painel do aluno com resumo, desempenho, ranking e editor de avatar.
-- Avatar individual com personagem, cabelo, acessório, roupa e cores; aparece ao lado do nome no ranking.
-- Professor vê o ranking e o desempenho das turmas sob sua responsabilidade; o aluno vê a própria turma no painel.
-- Sessões protegidas, consultas preparadas e validação CSRF nos formulários de alteração.
-- Layout adaptado para telas pequenas.
+- Acesso como aluno ou professor, login por RA ou e-mail e recuperação de senha.
+- **Cadastro** de aluno (escolhe a sala) e de professor (código do professor + matéria + salas em que dá aula). Tudo fica no banco.
+- **Professor:** cria atividades de múltipla escolha para as suas salas (só nas matérias/salas em que leciona), define prazo, pontos e peso de cada questão, vê o relatório de cada atividade (média, nota por aluno, % de acerto por questão) e a média dos alunos por matéria e sala.
+- **Aluno:** vê as atividades da sua sala, responde (uma entrega por atividade, antes do prazo) e vê acertos, nota e gabarito.
+- **Cálculos** (em `php/calculos.php`): percentual = peso dos acertos ÷ peso total; pontos = percentual × pontos da atividade; média = soma dos pontos ÷ soma dos pontos máximos das atividades entregues ou com prazo vencido (atividade vencida sem entrega conta 0).
+- Ranking por pontos e desempenho (aluno, sala e escola) usando essas mesmas notas.
+- Avatar do aluno, sessões protegidas, consultas preparadas, validação CSRF; layout para telas pequenas.
 
 ## Tecnologias
 
@@ -49,16 +49,26 @@ Roda verificações HTTP (cadastro, login, ranking, avatar, permissões, turmas,
 
 Com `'email_dev' => true` em `php/config.php` nenhum e-mail é enviado: o link de redefinição é gravado em `php/emails_dev.log`. Em produção use `'email_dev' => false` e configure o envio de e-mail do servidor (função `mail()` do PHP).
 
-### Criar professor em banco real (sem seed)
+### Cadastrar professores
+
+Professores novos se cadastram pela tela de cadastro (aba "Sou professor") com o **código de professor** definido em `'codigo_professor'` no `php/config.php` (troque o padrão `PROF2026` e entregue só aos professores). Se o seu `config.php` é antigo, acrescente essa linha.
+
+### Simulação completa
+
+`php dev/setup_db.php` já cria 28 usuários, 6 salas, 6 matérias, 17 aulas e roda `dev/simular.php`: 51 atividades com 204 questões e 162 entregas de alunos, corrigidas pelas mesmas funções do site. Os prazos são calculados a partir do dia em que você roda; rode de novo para "renovar" as datas.
+
+### Criar professor direto no banco (sem usar o cadastro)
 
 Para criar o primeiro professor, atualize o tipo da conta e associe as turmas autorizadas:
 
 ```sql
 UPDATE usuarios SET tipo = 'professor' WHERE email = 'professor@escola.edu.br';
 
-INSERT INTO professores_turmas (professor_id, turma_id)
-SELECT u.id, t.id
-FROM usuarios u JOIN turmas t ON t.nome = '1A'
+INSERT INTO aulas (professor_id, materia_id, turma_id)
+SELECT u.id, m.id, t.id
+FROM usuarios u
+JOIN materias m ON m.nome = 'Matemática'
+JOIN turmas t ON t.nome = '1º ano A'
 WHERE u.email = 'professor@escola.edu.br';
 ```
 
@@ -66,7 +76,7 @@ WHERE u.email = 'professor@escola.edu.br';
 
 ## Banco de dados
 
-O esquema contém `usuarios`, `turmas`, `usuarios_turmas`, `professores_turmas`, `atividades`, `pontuacoes` e `recuperacoes_senha`. A configuração do avatar fica no campo JSON `usuarios.avatar`. `seed_data.sql` é opcional e contém credenciais fictícias; não o use em produção.
+O esquema contém `usuarios`, `turmas`, `usuarios_turmas`, `materias`, `aulas` (professor + matéria + sala), `atividades`, `questoes`, `entregas`, `respostas`, `pontuacoes` e `recuperacoes_senha`. A configuração do avatar fica no campo JSON `usuarios.avatar`.
 
 ## Estrutura
 

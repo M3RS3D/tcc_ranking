@@ -15,5 +15,10 @@ return [
     // php/emails_dev.log (so para desenvolvimento). Em producao use false
     // e configure o envio de e-mail do servidor (funcao mail() do PHP).
     'email_dev' => true,
+    // Codigo que novos PROFESSORES precisam digitar no cadastro (evita que qualquer
+    // pessoa vire professor). TROQUE antes de usar de verdade e informe so aos professores.
+    // Vazio = cadastro de professor desativado.
+    'codigo_professor' => 'PROF2026',
+
     'email_remetente' => 'nao-responder@escola.local',
 ];
