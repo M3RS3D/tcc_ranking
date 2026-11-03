@@ -90,6 +90,16 @@ async function openPerformance() {
         modal.hidden = false; document.getElementById('modalCloseButton').focus();
     } catch (_) { showFeedback('Nao foi possivel carregar os dados de desempenho.'); }
 }
+async function loadStudentPerformance() {
+    const resumo = document.getElementById('performanceSummary');
+    if (!resumo) return;
+    try {
+        const response = await fetch('../php/desempenho.php', { credentials: 'same-origin', cache: 'no-store' });
+        const data = response.ok ? await response.json() : null;
+        if (!data?.meu) throw new Error('performance');
+        resumo.textContent = data.meu.maximo > 0 ? `Desempenho atual: ${data.meu.percentual}%.` : 'Desempenho atual: sem notas lançadas.';
+    } catch (_) { resumo.textContent = 'Desempenho atual indisponível.'; }
+}
 async function loadDashboard() {
     if (!document.body.matches('[data-dashboard]')) return;
     try {
@@ -98,6 +108,7 @@ async function loadDashboard() {
         const turmas = session.usuario.turmas || ''; const isTeacher = ['professor', 'admin'].includes(session.usuario.tipo); const userClass = document.getElementById('userClass');
         if (userClass && turmas.length) { userClass.textContent = `${isTeacher ? (turmas.length > 1 ? 'Turmas' : 'Turma') : 'Sua turma'}: ${turmas.join(', ')}`; userClass.hidden = false; }
         if (isTeacher) { document.getElementById('activitiesCard').href = 'professor.html'; document.getElementById('activitiesTitle').textContent = 'Minhas turmas'; document.getElementById('activitiesText').textContent = 'Acompanhe as médias e o desempenho dos alunos.'; }
+        if (session.usuario.tipo === 'aluno') { loadRanking(); loadStudentPerformance(); }
         if (isTeacher) document.getElementById('summaryGrid').hidden = true;
         if (['professor', 'admin'].includes(session.usuario.tipo)) { document.getElementById('avatarPanel').hidden = true; document.querySelector('[data-ranking-toggle]')?.click(); }
         const avatarForm = document.getElementById('avatarForm');
