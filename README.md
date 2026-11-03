@@ -6,7 +6,7 @@ Aplicação web escolar para estudantes acompanharem pontuações e professores 
 
 - Acesso como aluno ou professor, login por RA ou e-mail e recuperação de senha.
 - **Cadastro** de aluno (escolhe a sala) e de professor (código do professor + matéria + salas em que dá aula). Tudo fica no banco.
-- **Professor:** cria atividades de múltipla escolha para as suas salas (só nas matérias/salas em que leciona), define prazo, pontos e peso de cada questão, vê o relatório de cada atividade (média, nota por aluno, % de acerto por questão) e a média dos alunos por matéria e sala.
+- **Professor:** acompanha as atividades existentes, vê relatórios (média, nota por aluno, % de acerto por questão) e a média dos alunos por matéria e sala. A criação de novas atividades está desativada.
 - **Aluno:** vê as atividades da sua sala, responde (uma entrega por atividade, antes do prazo) e vê acertos, nota e gabarito.
 - **Cálculos** (em `php/calculos.php`): percentual = peso dos acertos ÷ peso total; pontos = percentual × pontos da atividade; média = soma dos pontos ÷ soma dos pontos máximos das atividades entregues ou com prazo vencido (atividade vencida sem entrega conta 0).
 - Ranking por pontos e desempenho (aluno, sala e escola) usando essas mesmas notas.
@@ -93,4 +93,4 @@ php/                 Autenticação, autorização e endpoints
 
 ## Limites atuais
 
-- Não há tela para lançar notas nem administrar turmas/professores; hoje isso é feito direto no banco (veja o SQL acima).
+- Não há tela para criar atividades, lançar notas nem administrar turmas/professores; hoje isso é feito direto no banco (veja o SQL acima). Atividades já existentes continuam disponíveis para os alunos e para consulta dos professores.

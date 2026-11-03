@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Área do professor - LongTASK</title>
-    <link rel="stylesheet" href="../css/style2.css?v=20261025">
+    <link rel="stylesheet" href="../css/style2.css?v=20261103">
 </head>
 <body>
     <div class="container">
@@ -18,32 +18,14 @@
 
         <header class="hero">
             <h1>Área do professor</h1>
-            <p id="resumoAulas">Crie atividades para as suas salas e acompanhe a média dos alunos.</p>
+            <p id="resumoAulas">Acompanhe as atividades disponíveis e os resultados dos alunos.</p>
         </header>
 
         <p class="notice" id="aviso" role="status" hidden></p>
 
         <section class="ranking-panel">
-            <h2>Nova atividade</h2>
-            <form id="formAtividade" class="activity-form" novalidate>
-                <label class="subject-filter"><span>Matéria e sala</span><select id="aula" required></select></label>
-                <label class="subject-filter"><span>Título</span><input type="text" id="titulo" maxlength="150" placeholder="Ex.: Prova de frações" required></label>
-                <label class="subject-filter wide"><span>Instruções (opcional)</span><textarea id="descricao" rows="2" placeholder="O que o aluno precisa saber"></textarea></label>
-                <label class="subject-filter"><span>Pontos da atividade</span><input type="number" id="pontos" min="1" max="1000" value="10" required></label>
-                <label class="subject-filter"><span>Prazo de entrega</span><input type="date" id="prazo"></label>
-
-                <div class="wide">
-                    <h3>Questões (múltipla escolha)</h3>
-                    <p class="hint">A nota do aluno = acertos ÷ total das questões × pontos da atividade. Questões com peso maior valem mais.</p>
-                    <div id="questoes"></div>
-                    <button type="button" class="logout-btn" id="addQuestao">+ Adicionar questão</button>
-                </div>
-                <div class="wide"><button type="submit" class="logout-btn primary">Publicar atividade para a sala</button></div>
-            </form>
-        </section>
-
-        <section class="ranking-panel">
-            <h2>Atividades publicadas</h2>
+            <h2>Atividades disponíveis</h2>
+            <p>A criação de novas atividades está desativada. Você ainda pode acompanhar as atividades existentes e seus resultados.</p>
             <div class="table-wrap">
                 <table>
                     <thead><tr><th>Atividade</th><th>Sala</th><th>Prazo</th><th>Entregas</th><th>Média</th><th></th></tr></thead>
@@ -71,6 +53,6 @@
         </section>
     </div>
     <script src="../javascript/comum.js?v=20261025" defer></script>
-    <script src="../javascript/professor.js?v=20261025" defer></script>
+    <script src="../javascript/professor.js?v=20261103" defer></script>
 </body>
 </html>

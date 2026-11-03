@@ -31,13 +31,5 @@ igual('media sem atividades = 0', media_percentual(0, 0), 0.0);
 igual('percentual nunca passa de 100', media_percentual(50, 10), 100.0);
 igual('75% vira nota 7,5', nota_de_zero_a_dez(75.0), 7.5);
 
-echo "== Validacao de questoes\n";
-$ok = ['enunciado' => '2+2?', 'alternativa_a' => '3', 'alternativa_b' => '4', 'alternativa_c' => '5', 'alternativa_d' => '6', 'correta' => 'B', 'peso' => 1];
-igual('questao valida', validar_questoes([$ok]), []);
-igual('sem questoes e erro', count(validar_questoes([])) > 0, true);
-igual('enunciado vazio e erro', count(validar_questoes([['enunciado' => ''] + $ok])) > 0, true);
-igual('gabarito invalido e erro', count(validar_questoes([['correta' => 'E'] + $ok])) > 0, true);
-igual('peso 0 e erro', count(validar_questoes([['peso' => 0] + $ok])) > 0, true);
-
 echo "\n$total verificacoes, $falhas falha(s).\n";
 exit($falhas ? 1 : 0);

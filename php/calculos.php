@@ -81,31 +81,3 @@ function nota_de_zero_a_dez(float $percentual): float
 {
     return round($percentual / 10, 1);
 }
-
-/** Valida a lista de questoes enviada por um professor. Retorna lista de erros. */
-function validar_questoes(array $questoes): array
-{
-    $erros = [];
-    if (count($questoes) < 1 || count($questoes) > 30) {
-        $erros[] = 'A atividade precisa ter de 1 a 30 questões.';
-    }
-    foreach (array_values($questoes) as $i => $q) {
-        $n = $i + 1;
-        if (trim((string) ($q['enunciado'] ?? '')) === '') {
-            $erros[] = "Questão $n: escreva o enunciado.";
-        }
-        foreach (['a', 'b', 'c', 'd'] as $letra) {
-            if (trim((string) ($q["alternativa_$letra"] ?? '')) === '') {
-                $erros[] = "Questão $n: preencha a alternativa " . strtoupper($letra) . '.';
-            }
-        }
-        if (!in_array(strtoupper((string) ($q['correta'] ?? '')), ALTERNATIVAS_VALIDAS, true)) {
-            $erros[] = "Questão $n: escolha a alternativa correta.";
-        }
-        $peso = (int) ($q['peso'] ?? 1);
-        if ($peso < 1 || $peso > 10) {
-            $erros[] = "Questão $n: o peso deve ser de 1 a 10.";
-        }
-    }
-    return $erros;
-}

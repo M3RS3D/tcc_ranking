@@ -57,6 +57,7 @@ $sp = $p0->json($base, '/php/session_status.php');
 checa('professor novo tem 2 salas e a materia escolhida', ($sp['usuario']['tipo'] ?? '') === 'professor' && ($sp['usuario']['turmas'] ?? []) === ['1º ano A', '1º ano B'] && ($sp['usuario']['materias'] ?? []) === ['Matemática'], json_encode($sp['usuario'] ?? null, JSON_UNESCAPED_UNICODE));
 [$pc, $r] = login($base, $emailProf, $senha, 'professor');
 checa('professor novo consegue entrar depois', str_contains($r['loc'], 'dashboard.html'), $r['loc']);
+$professorHistorico = login($base, 'laura.martins@escola.local', 'Professor#12345', 'professor')[0];
 
 echo "== Login\n";
 [$c, $r] = login($base, $email, 'errada', 'aluno'); checa('senha errada falha', str_contains($r['loc'], 'erro=login'));
@@ -89,35 +90,31 @@ checa('professor nao usa API de aluno', $pc->req("$base/php/atividades_aluno.php
 checa('API de atividades exige login', (new Cli)->req("$base/php/atividades_aluno.php")['code'] === 401);
 foreach (['importar_notas.php', 'importar_planilha.php', 'professores.php'] as $f) checa("$f nao existe mais", $pc->req("$base/php/$f")['code'] === 404);
 
-echo "== Professor cria atividade\n";
-$q = fn($enun, $correta, $peso = 1) => ['enunciado' => $enun, 'alternativa_a' => 'A1', 'alternativa_b' => 'B1', 'alternativa_c' => 'C1', 'alternativa_d' => 'D1', 'correta' => $correta, 'peso' => $peso];
+echo "== Professor acompanha atividades existentes\n";
 $aulas = $pc->json($base, '/php/professor_aulas.php')['aulas'] ?? [];
 checa('lista as aulas (materia + sala) do professor', count($aulas) === 2 && $aulas[0]['materia'] === 'Matemática');
-$ativ = ['materia_id' => 1, 'turma_id' => 1, 'titulo' => 'Atividade Auto', 'descricao' => 'teste', 'pontos_maximos' => 20, 'data_entrega' => date('Y-m-d', strtotime('+5 days')),
-    'questoes' => [$q('Q1', 'A'), $q('Q2', 'B'), $q('Q3', 'C'), $q('Q4', 'D', 2)]];
-checa('sala em que nao leciona e recusada', $codigoHttp($pc, '/php/professor_atividades.php', ['turma_id' => 5] + $ativ) === 403);
-checa('materia em que nao leciona e recusada', $codigoHttp($pc, '/php/professor_atividades.php', ['materia_id' => 2] + $ativ) === 403);
-checa('atividade sem questoes e recusada', $codigoHttp($pc, '/php/professor_atividades.php', ['questoes' => []] + $ativ) === 422);
-checa('prazo no passado e recusado', $codigoHttp($pc, '/php/professor_atividades.php', ['data_entrega' => '2020-01-01'] + $ativ) === 422);
-checa('gabarito invalido e recusado', $codigoHttp($pc, '/php/professor_atividades.php', ['questoes' => [$q('Q1', 'E')]] + $ativ) === 422);
-$cr = $postJson($pc, '/php/professor_atividades.php', $ativ);
-checa('atividade publicada', ($cr['criada'] ?? false) === true, json_encode($cr)); $atividadeId = $cr['id'] ?? 0;
+checa('API de professor recusa criação de atividades', $codigoHttp($pc, '/php/professor_atividades.php', ['titulo' => 'Não criar']) === 405);
+checa('professor novo sem atividades recebe lista vazia', empty($pc->json($base, '/php/professor_atividades.php')['atividades']));
+$atividadesProfessor = $professorHistorico->json($base, '/php/professor_atividades.php')['atividades'] ?? [];
+checa('professor ainda consulta atividades existentes', count($atividadesProfessor) > 0);
 
 echo "== Aluno responde e a conta e feita\n";
 $lista = $c->json($base, '/php/atividades_aluno.php')['atividades'] ?? [];
-$minha = array_values(array_filter($lista, fn($x) => $x['id'] === $atividadeId))[0] ?? null;
-checa('atividade aparece para a sala do aluno como pendente', $minha && $minha['status'] === 'pendente' && $minha['total_questoes'] === 4);
+$minha = array_values(array_filter($lista, fn($x) => $x['materia'] === 'Português' && $x['status'] === 'pendente'))[0] ?? null;
+$atividadeId = $minha['id'] ?? 0;
+checa('atividade existente aparece para o aluno como pendente', $minha && $minha['total_questoes'] === 4);
+checa('atividade do aluno também aparece na lista do professor', (bool) array_filter($atividadesProfessor, fn($x) => $x['id'] === $atividadeId));
 $det = $c->req("$base/php/atividade.php?id=$atividadeId")['body'];
 checa('detalhe nao entrega o gabarito antes da entrega', !str_contains($det, '"correta"') && !str_contains($det, '"marcada"'));
 [$outro] = login($base, 'eduarda.silva@escola.local', 'Aluno#12345678', 'aluno');
 checa('aluno de outra sala nao enxerga a atividade', $outro->req("$base/php/atividade.php?id=$atividadeId")['code'] === 404);
 $ids = array_column(json_decode($det, true)['questoes'], 'id');
-// Acerta Q1, Q2 e Q4 (peso 2) e erra Q3: peso certo 4 de 5 = 80% de 20 pontos = 16.
-$res = $postJson($c, '/php/responder_atividade.php', ['atividade_id' => $atividadeId, 'respostas' => [$ids[0] => 'A', $ids[1] => 'B', $ids[2] => 'A', $ids[3] => 'D']]);
-checa('3 acertos de 4 (pesos 1,1,1,2): 80% e 16 de 20 pontos', ($res['acertos'] ?? 0) === 3 && ($res['percentual'] ?? 0) == 80 && ($res['pontos'] ?? 0) === 16, json_encode($res));
+// Acerta Q1, Q2 e Q4 (peso 2) e erra Q3: peso certo 4 de 5 = 80%.
+$res = $postJson($c, '/php/responder_atividade.php', ['atividade_id' => $atividadeId, 'respostas' => [$ids[0] => 'B', $ids[1] => 'B', $ids[2] => 'A', $ids[3] => 'C']]);
+checa('3 acertos de 4 (pesos 1,1,1,2) valem 80% da atividade', ($res['acertos'] ?? 0) === 3 && ($res['percentual'] ?? 0) == 80 && ($res['pontos'] ?? 0) === (int) round($minha['pontos_maximos'] * .8), json_encode($res));
 checa('nao da para entregar duas vezes', $codigoHttp($c, '/php/responder_atividade.php', ['atividade_id' => $atividadeId, 'respostas' => [$ids[0] => 'A']]) === 409);
 $det2 = json_decode($c->req("$base/php/atividade.php?id=$atividadeId")['body'], true);
-checa('depois de entregar mostra o gabarito e o resultado', ($det2['entrega']['pontos'] ?? 0) === 16 && ($det2['questoes'][2]['correta'] ?? '') === 'C' && ($det2['questoes'][2]['marcada'] ?? '') === 'A');
+checa('depois de entregar mostra o gabarito e o resultado', ($det2['entrega']['pontos'] ?? 0) === $res['pontos'] && ($det2['questoes'][2]['correta'] ?? '') === 'B' && ($det2['questoes'][2]['marcada'] ?? '') === 'A');
 $vencida = array_values(array_filter($c->json($base, '/php/atividades_aluno.php')['atividades'], fn($x) => $x['status'] === 'atrasada'))[0] ?? null;
 checa('atividade com prazo vencido nao aceita entrega', $vencida && $codigoHttp($c, '/php/responder_atividade.php', ['atividade_id' => $vencida['id'], 'respostas' => []]) === 409);
 
@@ -128,21 +125,21 @@ $pts = array_sum(array_map(fn($x) => $x['pontos'] ?? 0, $conta)); $max = array_s
 $d = $c->json($base, '/php/desempenho.php');
 checa('"meu desempenho" = soma dos pontos / soma dos maximos (entregues + vencidas)', $max > 0 && $d['meu']['pontos'] === $pts && $d['meu']['maximo'] === $max && $d['meu']['percentual'] === (int) round($pts / $max * 100), json_encode($d['meu']));
 checa('desempenho traz a media por materia', !empty($d['detalhes']['itens']) && isset($d['sala'], $d['escola']));
-$rel = $pc->json($base, "/php/professor_relatorio.php?id=$atividadeId");
-checa('relatorio do professor: 1 entrega, media 80%, nota 8', ($rel['resumo']['entregas'] ?? 0) === 1 && ($rel['resumo']['media_percentual'] ?? 0) == 80 && ($rel['resumo']['media_nota'] ?? 0) == 8, json_encode($rel['resumo'] ?? null));
+$rel = $professorHistorico->json($base, "/php/professor_relatorio.php?id=$atividadeId");
+$relAluno = array_values(array_filter($rel['alunos'] ?? [], fn($x) => $x['aluno'] === 'Teste Auto'))[0] ?? null;
+checa('relatorio do professor preserva o resultado do aluno', $relAluno && $relAluno['entregou'] && $relAluno['pontos'] === $res['pontos'], json_encode($relAluno));
 $acertos = array_column($rel['questoes'] ?? [], 'percentual_acerto');
-checa('relatorio mostra % de acerto por questao (100, 100, 0, 100)', $acertos == [100, 100, 0, 100], json_encode($acertos));
-$md = $pc->json($base, '/php/professor_alunos.php?turma_id=1&materia_id=1');
+checa('relatorio mostra acertos das quatro questoes existentes', count($acertos) === 4 && count(array_filter($acertos, fn($v) => $v >= 0 && $v <= 100)) === 4, json_encode($acertos));
+$md = $professorHistorico->json($base, '/php/professor_alunos.php?turma_id=1&materia_id=2');
 $meuAluno = array_values(array_filter($md['alunos'] ?? [], fn($x) => $x['aluno'] === 'Teste Auto'))[0] ?? null;
-checa('media por aluno do professor so conta a materia dele', $meuAluno && $meuAluno['entregues'] === 1 && $meuAluno['pontos'] === 16, json_encode($meuAluno));
-checa('professor nao ve media de materia/sala que nao leciona', $pc->req("$base/php/professor_alunos.php?turma_id=5&materia_id=1")['code'] === 403);
-$outroProf = login($base, 'laura.martins@escola.local', 'Professor#12345', 'professor')[0];
-checa('outro professor nao ve relatorio dessa atividade', $outroProf->req("$base/php/professor_relatorio.php?id=$atividadeId")['code'] === 404);
-checa('outro professor nao exclui a atividade', $codigoHttp($outroProf, '/php/professor_excluir_atividade.php', ['id' => $atividadeId]) === 404);
-$rkp = $outroProf->json($base, '/php/ranking.php'); $np = array_column($rkp['ranking'] ?? [], 'aluno');
+checa('media por aluno do professor inclui a atividade existente', $meuAluno && $meuAluno['entregues'] >= 1 && $meuAluno['pontos'] === $res['pontos'], json_encode($meuAluno));
+checa('professor nao ve media de materia/sala que nao leciona', $professorHistorico->req("$base/php/professor_alunos.php?turma_id=5&materia_id=1")['code'] === 403);
+checa('professor sem essa materia nao ve o relatorio', $pc->req("$base/php/professor_relatorio.php?id=$atividadeId")['code'] === 404);
+checa('professor sem essa materia nao exclui a atividade', $codigoHttp($pc, '/php/professor_excluir_atividade.php', ['id' => $atividadeId]) === 404);
+$rkp = $professorHistorico->json($base, '/php/ranking.php'); $np = array_column($rkp['ranking'] ?? [], 'aluno');
 checa('ranking do professor sem duplicados', count($np) > 0 && count($np) === count(array_unique($np)));
-checa('dono exclui a atividade', ($postJson($pc, '/php/professor_excluir_atividade.php', ['id' => $atividadeId])['excluida'] ?? false) === true);
-checa('depois de excluida some do aluno', empty(array_filter($c->json($base, '/php/atividades_aluno.php')['atividades'], fn($x) => $x['id'] === $atividadeId)));
+$listaFinal = $c->json($base, '/php/atividades_aluno.php')['atividades'] ?? [];
+checa('atividade existente permanece disponível após a entrega', (bool) array_filter($listaFinal, fn($x) => $x['id'] === $atividadeId && $x['status'] === 'entregue'));
 
 echo "== Recuperacao de senha\n";
 $logArq = __DIR__ . '/../php/emails_dev.log'; @unlink($logArq);
