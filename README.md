@@ -6,9 +6,9 @@ Aplicação web escolar para estudantes acompanharem pontuações e professores 
 
 - Acesso como aluno ou professor, login por RA ou e-mail e recuperação de senha.
 - **Cadastro** de aluno (escolhe a sala) e de professor (código do professor + matéria + salas em que dá aula). Tudo fica no banco.
-- **Professor:** acompanha as atividades existentes, vê relatórios (média, nota por aluno, % de acerto por questão) e a média dos alunos por matéria e sala. A criação de novas atividades está desativada.
-- **Aluno:** vê as atividades da sua sala, responde (uma entrega por atividade, antes do prazo) e vê acertos, nota e gabarito.
-- **Cálculos** (em `php/calculos.php`): percentual = peso dos acertos ÷ peso total; pontos = percentual × pontos da atividade; média = soma dos pontos ÷ soma dos pontos máximos das atividades entregues ou com prazo vencido (atividade vencida sem entrega conta 0).
+- **Professor:** consulta as médias e pontuações dos alunos por matéria e sala.
+- **Aluno:** acompanha suas pontuações, desempenho e posição no ranking.
+- Pontuações já registradas continuam disponíveis para consulta no ranking e no desempenho.
 - Ranking por pontos e desempenho (aluno, sala e escola) usando essas mesmas notas.
 - Avatar do aluno, sessões protegidas, consultas preparadas, validação CSRF; layout para telas pequenas.
 
@@ -55,7 +55,7 @@ Professores novos se cadastram pela tela de cadastro (aba "Sou professor") com o
 
 ### Simulação completa
 
-`php dev/setup_db.php` já cria 28 usuários, 6 salas, 6 matérias, 17 aulas e roda `dev/simular.php`: 51 atividades com 204 questões e 162 entregas de alunos, corrigidas pelas mesmas funções do site. Os prazos são calculados a partir do dia em que você roda; rode de novo para "renovar" as datas.
+`php dev/setup_db.php` cria dados fictícios para demonstrar o ranking e as médias, incluindo pontuações históricas. O simulador mantém registros antigos de atividades no banco apenas como origem dessas pontuações.
 
 ### Criar professor direto no banco (sem usar o cadastro)
 
@@ -76,7 +76,7 @@ WHERE u.email = 'professor@escola.edu.br';
 
 ## Banco de dados
 
-O esquema contém `usuarios`, `turmas`, `usuarios_turmas`, `materias`, `aulas` (professor + matéria + sala), `atividades`, `questoes`, `entregas`, `respostas`, `pontuacoes` e `recuperacoes_senha`. A configuração do avatar fica no campo JSON `usuarios.avatar`.
+O esquema contém `usuarios`, `turmas`, `usuarios_turmas`, `materias`, `aulas` (professor + matéria + sala), `atividades`, `questoes`, `entregas`, `respostas`, `pontuacoes` e `recuperacoes_senha`. As tabelas de atividades e entregas são mantidas para preservar os dados históricos usados no ranking e nas médias. A configuração do avatar fica no campo JSON `usuarios.avatar`.
 
 ## Estrutura
 
@@ -93,4 +93,4 @@ php/                 Autenticação, autorização e endpoints
 
 ## Limites atuais
 
-- Não há tela para criar atividades, lançar notas nem administrar turmas/professores; hoje isso é feito direto no banco (veja o SQL acima). Atividades já existentes continuam disponíveis para os alunos e para consulta dos professores.
+- O envio e a resposta de atividades não fazem parte do sistema. Pontuações históricas permanecem armazenadas e podem ser consultadas no ranking e nas médias.

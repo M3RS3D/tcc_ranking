@@ -49,9 +49,9 @@ while ($linha = $resultado->fetch_assoc()) {
     $rankingCompleto[] = $item;
 }
 
-// Resumo do proprio usuario (atividades feitas e pontos).
-$stmtResumo = $conexao->prepare('SELECT COUNT(DISTINCT atividade_id) AS atividades, COALESCE(SUM(pontos), 0) AS pontos FROM pontuacoes WHERE usuario_id = ?');
+// Resumo de pontos do proprio usuario.
+$stmtResumo = $conexao->prepare('SELECT COALESCE(SUM(pontos), 0) AS pontos FROM pontuacoes WHERE usuario_id = ?');
 $stmtResumo->bind_param('i', $usuarioId);
 $stmtResumo->execute();
 $resumo = $stmtResumo->get_result()->fetch_assoc();
-echo json_encode(['materias' => $materias, 'ranking' => array_slice($rankingCompleto, 0, 50), 'posicao_usuario' => $posicaoUsuario, 'resumo' => ['atividades' => (int) ($resumo['atividades'] ?? 0), 'pontos' => (int) ($resumo['pontos'] ?? 0)]]);
+echo json_encode(['materias' => $materias, 'ranking' => array_slice($rankingCompleto, 0, 50), 'posicao_usuario' => $posicaoUsuario, 'resumo' => ['pontos' => (int) ($resumo['pontos'] ?? 0)]]);

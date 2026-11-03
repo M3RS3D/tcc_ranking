@@ -1,5 +1,5 @@
 <?php
-// Funcoes comuns das APIs JSON (atividades, respostas, relatorios).
+// Funcoes comuns das APIs JSON.
 require_once __DIR__ . '/autorizacao.php';
 require_once __DIR__ . '/calculos.php';
 iniciar_sessao_segura();

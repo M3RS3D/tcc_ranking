@@ -1,4 +1,4 @@
-// Funcoes comuns das telas de atividades (aluno e professor).
+// Funcoes comuns das telas do professor.
 const $ = (id) => document.getElementById(id);
 
 function el(tag, props = {}, ...filhos) {
@@ -27,6 +27,4 @@ async function api(url, corpo) {
     return dados;
 }
 
-function dataBr(iso) { return iso ? iso.split('-').reverse().join('/') : 'sem prazo'; }
 function pct(v) { return v == null ? '-' : `${String(Number(v).toFixed(1)).replace('.', ',')}%`; }
-function nota(p) { return p == null ? '-' : String((Number(p) / 10).toFixed(1)).replace('.', ','); }

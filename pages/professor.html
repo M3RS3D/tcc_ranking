@@ -18,38 +18,18 @@
 
         <header class="hero">
             <h1>Área do professor</h1>
-            <p id="resumoAulas">Acompanhe as atividades disponíveis e os resultados dos alunos.</p>
+            <p id="resumoAulas">Acompanhe as médias e o desempenho das suas turmas.</p>
         </header>
 
         <p class="notice" id="aviso" role="status" hidden></p>
 
         <section class="ranking-panel">
-            <h2>Atividades disponíveis</h2>
-            <p>A criação de novas atividades está desativada. Você ainda pode acompanhar as atividades existentes e seus resultados.</p>
-            <div class="table-wrap">
-                <table>
-                    <thead><tr><th>Atividade</th><th>Sala</th><th>Prazo</th><th>Entregas</th><th>Média</th><th></th></tr></thead>
-                    <tbody id="listaAtividades"><tr><td colspan="6">Carregando...</td></tr></tbody>
-                </table>
-            </div>
-        </section>
-
-        <section class="ranking-panel" id="relatorioPanel" hidden>
-            <div class="ranking-header"><h2 id="relTitulo">Relatório</h2><button type="button" class="logout-btn" id="fecharRelatorio">Fechar</button></div>
-            <div id="relResumo" class="stat-row"></div>
-            <h3>Alunos</h3>
-            <div class="table-wrap"><table><thead><tr><th>Aluno</th><th>Acertos</th><th>Nota</th><th>Pontos</th></tr></thead><tbody id="relAlunos"></tbody></table></div>
-            <h3>Acerto por questão</h3>
-            <div id="relQuestoes"></div>
-        </section>
-
-        <section class="ranking-panel">
             <div class="ranking-header">
-                <div><h2>Média dos alunos</h2><p>Média = soma dos pontos ÷ soma dos pontos máximos (atividades entregues ou com prazo vencido).</p></div>
+                <div><h2>Média dos alunos</h2><p>Consulte as pontuações registradas por matéria e sala.</p></div>
                 <label class="subject-filter"><span>Matéria e sala</span><select id="aulaMedia"></select></label>
             </div>
             <p id="mediaTurma" class="media-turma"></p>
-            <div class="table-wrap"><table><thead><tr><th>Aluno</th><th>Entregues</th><th>Atrasadas</th><th>Média</th><th>Nota (0-10)</th></tr></thead><tbody id="listaMedia"><tr><td colspan="5">Selecione uma sala.</td></tr></tbody></table></div>
+            <div class="table-wrap"><table><thead><tr><th>Aluno</th><th>Média histórica</th><th>Nota (0-10)</th></tr></thead><tbody id="listaMedia"><tr><td colspan="3">Selecione uma sala.</td></tr></tbody></table></div>
         </section>
     </div>
     <script src="../javascript/comum.js?v=20261025" defer></script>
