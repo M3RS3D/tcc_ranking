@@ -18,10 +18,25 @@
 
         <header class="hero">
             <h1>Área do professor</h1>
-            <p id="resumoAulas">Acompanhe as médias e o desempenho das suas turmas.</p>
+            <p id="resumoAulas">Lance as notas das atividades feitas em sala e acompanhe as médias.</p>
         </header>
 
         <p class="notice" id="aviso" role="status" hidden></p>
+
+        <section class="ranking-panel">
+            <div class="ranking-header">
+                <div><h2>Notas das atividades em sala</h2><p>Selecione uma matéria, sala e atividade já cadastrada para lançar ou corrigir as notas.</p></div>
+                <div class="grade-filters">
+                    <label class="subject-filter"><span>Matéria e sala</span><select id="aulaNotas"><option value="">Selecione...</option></select></label>
+                    <label class="subject-filter"><span>Atividade</span><select id="atividadeNota" disabled><option value="">Selecione uma aula primeiro</option></select></label>
+                </div>
+            </div>
+            <p id="avisoNotas" class="media-turma" aria-live="polite"></p>
+            <form id="notasForm" hidden>
+                <div class="table-wrap"><table><thead><tr><th>Aluno</th><th>Nota (0 a 10)</th></tr></thead><tbody id="listaNotas"></tbody></table></div>
+                <button class="logout-btn" type="submit">Salvar notas</button>
+            </form>
+        </section>
 
         <section class="ranking-panel">
             <div class="ranking-header">

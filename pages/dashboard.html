@@ -30,19 +30,29 @@
 
         <section class="summary-grid" id="summaryGrid" aria-label="Resumo do desempenho">
             <article class="summary-card">
+                <span class="metric" id="completedActivities">0</span>
+                <strong>Atividades avaliadas</strong>
+                <p>Veja as notas lançadas pelo professor.</p>
+            </article>
+
+            <article class="summary-card">
                 <span class="metric" id="currentScore">0 pts</span>
-                <strong>Pontuação atual</strong>
-                <p>Acompanhe seus pontos no ranking escolar.</p>
+                <strong>Pontuacao atual</strong>
+                <p>Os pontos aparecem quando as atividades forem avaliadas.</p>
             </article>
 
             <article class="summary-card">
                 <span class="metric" id="rankingPosition">-</span>
-                <strong>Posição no ranking</strong>
-                <p>Entre em uma turma para aparecer no ranking.</p>
+                <strong>Posicao no ranking</strong>
+                <p>Entre em uma turma para competir no ranking.</p>
             </article>
         </section>
 
         <div class="cards action-grid">
+            <a class="card action-card page-link" href="atividades.html" id="activitiesCard">
+                <h2 id="activitiesTitle">Atividades</h2>
+                <p id="activitiesText">Consulte as atividades feitas em sala e as notas lançadas pelo professor.</p>
+            </a>
             <button class="card action-card" type="button" data-ranking-toggle>
                 <h2>Ranking</h2>
                 <p>Visualize a pontuacao dos alunos por materia.</p>

@@ -1,4 +1,4 @@
-// Funcoes comuns das telas do professor.
+// Funcoes comuns das telas de atividades e do professor.
 const $ = (id) => document.getElementById(id);
 
 function el(tag, props = {}, ...filhos) {

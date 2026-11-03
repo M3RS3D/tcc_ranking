@@ -671,12 +671,23 @@ td .avatar-mini { flex: 0 0 auto; }
     display: none;
 }
 
-/* ===== Painel do professor ===== */
+/* ===== Atividades do aluno e painel do professor ===== */
 .nav-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .notice { padding: 12px 16px; border-radius: 10px; margin: 0 0 18px; font-weight: 600; }
 .notice.erro { background: #fdecea; color: #8a1c14; border: 1px solid #f5b5af; }
 .notice.ok { background: #e8f6ec; color: #17642c; border: 1px solid #a8dbb5; }
 .notice[hidden] { display: none; }
+.activity-list { display: grid; gap: 14px; }
+.activity-card { border: 1px solid rgba(0, 0, 0, .09); border-left: 6px solid #f1c40f; border-radius: 12px; padding: 16px 18px; background: #fff; }
+.activity-card.avaliada { border-left-color: #2e9e57; }
+.activity-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.activity-head h3 { margin: 0; }
+.meta { color: #5b6674; font-size: .92rem; margin: 6px 0 10px; }
+.badge { padding: 3px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; background: #fff3c4; color: #7a5b00; }
+.badge.avaliada { background: #dff3e6; color: #17642c; }
+.result-line, .result-box { font-weight: 600; }
+.result-box { background: #eef4ff; border: 1px solid #c8d8f5; border-radius: 10px; padding: 12px 14px; }
+.grade-filters { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
 .bar-row { display: grid; grid-template-columns: 110px 1fr 150px; gap: 10px; align-items: center; margin: 6px 0; font-size: .92rem; }
 .bar { display: block; height: 14px; background: #e6eaf1; border-radius: 999px; overflow: hidden; }
 .bar-fill { display: block; height: 100%; background: linear-gradient(90deg, #f1c40f, #2e9e57); border-radius: 999px; }

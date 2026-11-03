@@ -6,8 +6,8 @@ Aplicação web escolar para estudantes acompanharem pontuações e professores 
 
 - Acesso como aluno ou professor, login por RA ou e-mail e recuperação de senha.
 - **Cadastro** de aluno (escolhe a sala) e de professor (código do professor + matéria + salas em que dá aula). Tudo fica no banco.
-- **Professor:** consulta as médias e pontuações dos alunos por matéria e sala.
-- **Aluno:** acompanha suas pontuações, desempenho e posição no ranking.
+- **Professor:** lança e corrige notas de atividades feitas em sala para os alunos das matérias e turmas que leciona, e consulta as médias.
+- **Aluno:** consulta as atividades em sala, as notas lançadas pelo professor, seu desempenho e sua posição no ranking.
 - Pontuações já registradas continuam disponíveis para consulta no ranking e no desempenho.
 - Ranking por pontos e desempenho (aluno, sala e escola) usando essas mesmas notas.
 - Avatar do aluno, sessões protegidas, consultas preparadas, validação CSRF; layout para telas pequenas.
@@ -93,4 +93,4 @@ php/                 Autenticação, autorização e endpoints
 
 ## Limites atuais
 
-- O envio e a resposta de atividades não fazem parte do sistema. Pontuações históricas permanecem armazenadas e podem ser consultadas no ranking e nas médias.
+- Professores não criam atividades pelo sistema. Eles lançam notas para atividades já cadastradas; essas pontuações alimentam o ranking e as médias.

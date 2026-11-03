@@ -87,7 +87,9 @@ checa('professor nao grava avatar', $codigoHttp($pc, '/php/avatar.php', $av) ===
 echo "== Permissoes e ranking\n";
 checa('professor acessa suas aulas', $pc->req("$base/php/professor_aulas.php")['code'] === 200);
 checa('API de media exige perfil de professor', $c->req("$base/php/professor_alunos.php?turma_id=1&materia_id=2")['code'] === 403);
-foreach (['importar_notas.php', 'importar_planilha.php', 'professores.php', 'atividades_aluno.php', 'atividade.php', 'responder_atividade.php', 'professor_atividades.php', 'professor_relatorio.php', 'professor_excluir_atividade.php'] as $f) checa("$f nao existe mais", $pc->req("$base/php/$f")['code'] === 404);
+checa('aluno pode listar suas atividades', $c->req("$base/php/atividades_aluno.php")['code'] === 200);
+checa('professor nao pode listar atividades de aluno', $pc->req("$base/php/atividades_aluno.php")['code'] === 403);
+foreach (['importar_notas.php', 'importar_planilha.php', 'professores.php', 'professor_atividades.php', 'professor_relatorio.php', 'professor_excluir_atividade.php'] as $f) checa("$f nao existe mais", $pc->req("$base/php/$f")['code'] === 404);
 $md = $professorHistorico->json($base, '/php/professor_alunos.php?turma_id=1&materia_id=2');
 checa('professor consulta medias da materia e sala', isset($md['alunos'], $md['media_turma']));
 checa('professor nao ve media de materia/sala que nao leciona', $professorHistorico->req("$base/php/professor_alunos.php?turma_id=5&materia_id=1")['code'] === 403);
