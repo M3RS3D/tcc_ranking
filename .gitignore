@@ -30,6 +30,16 @@ php/config.php
 *.sql.gz
 *.dump
 *.bak
+*.sql
+!mysql/*.sql
+*.sqlite
+*.sqlite3
+*.db
+*.ibd
+*.MYD
+*.MYI
+*.log.*
+php/emails_dev.log
 
 # Documentacao local e arquivos de explicacao
 *.txt

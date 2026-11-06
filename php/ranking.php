@@ -31,7 +31,8 @@ if ($materia !== '') { $where .= ' AND m.nome = ?'; $params[] = $materia; $tipos
 $materiaSelecionada = $materia === '' ? "'Geral'" : 'm.nome';
 // Sem filtro nao se agrupa por materia (cada aluno aparece uma vez, com a soma de tudo).
 $agrupamento = $materia === '' ? 'u.id, aluno' : 'u.id, aluno, m.nome';
-$sqlRanking = "SELECT u.id, u.avatar, COALESCE(NULLIF(u.nome, ''), u.ra, u.email) AS aluno, $materiaSelecionada AS materia, COALESCE(SUM(p.pontos), 0) AS pontos FROM usuarios u LEFT JOIN pontuacoes p ON p.usuario_id = u.id LEFT JOIN atividades a ON a.id = p.atividade_id LEFT JOIN materias m ON m.id = a.materia_id $where GROUP BY $agrupamento ORDER BY pontos DESC, aluno ASC";
+$pontuacaoRanking = $materia === '' ? 'COALESCE(MAX(n.nota_pp + n.nota_tarefas + n.nota_simulado + n.nota_redacao), 0)' : 'COALESCE(SUM(p.pontos), 0)';
+$sqlRanking = "SELECT u.id, u.avatar, COALESCE(NULLIF(u.nome, ''), u.ra, u.email) AS aluno, $materiaSelecionada AS materia, $pontuacaoRanking AS pontos FROM usuarios u LEFT JOIN notas n ON n.usuario_id = u.id LEFT JOIN pontuacoes p ON p.usuario_id = u.id LEFT JOIN atividades a ON a.id = p.atividade_id LEFT JOIN materias m ON m.id = a.materia_id $where GROUP BY $agrupamento ORDER BY pontos DESC, aluno ASC";
 $stmt = $conexao->prepare($sqlRanking);
 if (!$stmt) { http_response_code(500); echo json_encode(['erro' => 'ranking_indisponivel']); exit; }
 $bindParams = [$tipos];

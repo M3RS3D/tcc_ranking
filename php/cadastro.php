@@ -39,6 +39,7 @@ if ($senha !== $confirmarSenha) {
 }
 
 $ra = null;
+$cpf = null;
 $turmaIds = [];
 $materiaId = 0;
 
@@ -63,8 +64,9 @@ if ($tipo === 'aluno') {
         erro_redirect('../pages/registro.html', 'codigo_invalido');
     }
     $materiaId = (int) ($_POST['materia_id'] ?? 0);
+    $cpf = preg_replace('/\\D+/', '', (string) ($_POST['cpf'] ?? ''));
     $turmaIds = array_values(array_unique(array_filter(array_map('intval', (array) ($_POST['turmas_ids'] ?? [])), static function ($v) { return $v > 0; })));
-    if ($nome === '' || $materiaId <= 0 || !$turmaIds) {
+    if ($nome === '' || $materiaId <= 0 || !$turmaIds || !preg_match('/^\\d{11}$/', $cpf)) {
         erro_redirect('../pages/registro.html', 'campos_professor');
     }
 }
@@ -87,9 +89,10 @@ if ($tipo === 'professor') {
 }
 
 // E-mail (e RA, para alunos) nao podem repetir.
-$stmtVerificar = $conexao->prepare('SELECT id FROM usuarios WHERE email = ? OR (ra IS NOT NULL AND ra = ?) LIMIT 1');
+$stmtVerificar = $conexao->prepare('SELECT id FROM usuarios WHERE email = ? OR (ra IS NOT NULL AND ra = ?) OR (cpf IS NOT NULL AND cpf = ?) LIMIT 1');
 $raBusca = $ra ?? '';
-$stmtVerificar->bind_param('ss', $email, $raBusca);
+$cpfBusca = $cpf ?? '';
+$stmtVerificar->bind_param('sss', $email, $raBusca, $cpfBusca);
 $stmtVerificar->execute();
 if ($stmtVerificar->get_result()->num_rows > 0) {
     erro_redirect('../pages/registro.html', 'email_existe');
@@ -100,8 +103,8 @@ $nomeParaSalvar = $nome === '' ? null : $nome;
 
 try {
     $conexao->begin_transaction();
-    $stmtCadastrar = $conexao->prepare('INSERT INTO usuarios (nome, email, ra, senha, tipo) VALUES (?, ?, ?, ?, ?)');
-    $stmtCadastrar->bind_param('sssss', $nomeParaSalvar, $email, $ra, $senhaHash, $tipo);
+    $stmtCadastrar = $conexao->prepare('INSERT INTO usuarios (nome, email, ra, cpf, senha, tipo) VALUES (?, ?, ?, ?, ?, ?)');
+    $stmtCadastrar->bind_param('ssssss', $nomeParaSalvar, $email, $ra, $cpf, $senhaHash, $tipo);
     if (!$stmtCadastrar->execute()) {
         throw new RuntimeException('Falha ao criar usuario.');
     }

@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nome VARCHAR(100) NULL,
     ra VARCHAR(30) NULL UNIQUE,
+    cpf CHAR(11) NULL UNIQUE,
     email VARCHAR(255) NOT NULL UNIQUE,
     senha VARCHAR(255) NOT NULL,
     tipo ENUM('aluno', 'professor', 'admin') NOT NULL DEFAULT 'aluno',
@@ -145,6 +146,20 @@ CREATE TABLE IF NOT EXISTS pontuacoes (
     FOREIGN KEY (atividade_id) REFERENCES atividades(id) ON DELETE CASCADE
 );
 
+-- Resumo simples por aluno; esta e a fonte do ranking geral.
+CREATE TABLE IF NOT EXISTS notas (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    usuario_id INT NOT NULL UNIQUE,
+    nome VARCHAR(100) NOT NULL,
+    ra VARCHAR(30) NOT NULL UNIQUE,
+    nota_pp DECIMAL(5,2) NOT NULL DEFAULT 0,
+    nota_tarefas DECIMAL(5,2) NOT NULL DEFAULT 0,
+    nota_simulado DECIMAL(5,2) NOT NULL DEFAULT 0,
+    nota_redacao DECIMAL(5,2) NOT NULL DEFAULT 0,
+    atualizado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
+);
+
 CREATE INDEX usuarios_turmas_turma_usuario_idx ON usuarios_turmas (turma_id, usuario_id);
 
 -- Tokens temporarios para recuperacao de senha (30 minutos, uso unico, so o
@@ -171,4 +186,6 @@ INSERT INTO turmas (nome, descricao) VALUES
 ('2º ano A', 'Turma do 2º ano A'),
 ('2º ano B', 'Turma do 2º ano B'),
 ('3º ano A', 'Turma do 3º ano A'),
-('3º ano B', 'Turma do 3º ano B');
+('3º ano B', 'Turma do 3º ano B'),
+('4º ano A', 'Turma do 4º ano A'), ('4º ano B', 'Turma do 4º ano B'),
+('5º ano A', 'Turma do 5º ano A'), ('5º ano B', 'Turma do 5º ano B');

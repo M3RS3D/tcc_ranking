@@ -34,7 +34,7 @@ Sem XAMPP, com PHP instalado: `php -S 127.0.0.1:8080` na pasta do projeto e abra
 
 | Perfil | Login | Senha |
 |---|---|---|
-| Professor (turmas 3º ano A e B) | `laura.martins@escola.local` | `Professor#12345` |
+| Professora (turmas 3º ano A e B) | `laura.martins@escola.local` ou CPF `23456789012` | `Professor#12345` |
 | Aluno | `ana.souza@escola.local` (ou `bruno.lima@...`, `carla.ramos@...` etc.) | `Aluno#12345678` |
 
 ### Testes automáticos
@@ -76,7 +76,7 @@ WHERE u.email = 'professor@escola.edu.br';
 
 ## Banco de dados
 
-O esquema contém `usuarios`, `turmas`, `usuarios_turmas`, `materias`, `aulas` (professor + matéria + sala), `atividades`, `questoes`, `entregas`, `respostas`, `pontuacoes` e `recuperacoes_senha`. As tabelas de atividades e entregas são mantidas para preservar os dados históricos usados no ranking e nas médias. A configuração do avatar fica no campo JSON `usuarios.avatar`.
+O banco guarda contas em `usuarios` (com os campos de aluno e professor separados por tipo), turmas, aulas, atividades e tabelas auxiliares. A tabela `notas` mantém o resumo por aluno (provas, tarefas, simulados e redação) e alimenta o ranking geral. As notas de senha continuam armazenadas com hash seguro; CPF é identificador de login, não senha. Existem turmas do 1º ao 5º ano, A e B.
 
 ## Estrutura
 

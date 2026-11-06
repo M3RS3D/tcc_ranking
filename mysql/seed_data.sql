@@ -30,11 +30,33 @@ INSERT INTO usuarios (nome, ra, email, senha, tipo) VALUES
 ('Wesley Prado', '00001234568033sp', 'wesley.prado@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
 ('Yasmin Duarte', '00001234568044sp', 'yasmin.duarte@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno');
 
+INSERT INTO usuarios (nome, ra, email, cpf, senha, tipo) VALUES
+('Prof. Carlos Mendes', NULL, 'carlos.mendes@escola.local', '12345678901', '$2y$10$QC3l8SdcWZ4bArJDH8LPqeHkrwTaanhzkGwN5aKybtLlbAkoYuxem', 'professor'),
+('Prof. Laura Martins', NULL, 'laura.martins@escola.local', '23456789012', '$2y$10$QC3l8SdcWZ4bArJDH8LPqeHkrwTaanhzkGwN5aKybtLlbAkoYuxem', 'professor'),
+('Prof. Paulo Ribeiro', NULL, 'paulo.ribeiro@escola.local', '34567890123', '$2y$10$QC3l8SdcWZ4bArJDH8LPqeHkrwTaanhzkGwN5aKybtLlbAkoYuxem', 'professor'),
+('Prof. Marta Oliveira', NULL, 'marta.oliveira@escola.local', '45678901234', '$2y$10$QC3l8SdcWZ4bArJDH8LPqeHkrwTaanhzkGwN5aKybtLlbAkoYuxem', 'professor');
+
+-- Mais alunos para demonstrar as turmas adicionais.
 INSERT INTO usuarios (nome, ra, email, senha, tipo) VALUES
-('Prof. Carlos Mendes', NULL, 'carlos.mendes@escola.local', '$2y$10$QC3l8SdcWZ4bArJDH8LPqeHkrwTaanhzkGwN5aKybtLlbAkoYuxem', 'professor'),
-('Prof. Laura Martins', NULL, 'laura.martins@escola.local', '$2y$10$QC3l8SdcWZ4bArJDH8LPqeHkrwTaanhzkGwN5aKybtLlbAkoYuxem', 'professor'),
-('Prof. Paulo Ribeiro', NULL, 'paulo.ribeiro@escola.local', '$2y$10$QC3l8SdcWZ4bArJDH8LPqeHkrwTaanhzkGwN5aKybtLlbAkoYuxem', 'professor'),
-('Prof. Marta Oliveira', NULL, 'marta.oliveira@escola.local', '$2y$10$QC3l8SdcWZ4bArJDH8LPqeHkrwTaanhzkGwN5aKybtLlbAkoYuxem', 'professor');
+('Alice Ribeiro', '00001234568111sp', 'alice.ribeiro@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
+('Bernardo Souza', '00001234568122sp', 'bernardo.souza@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
+('Camila Freitas', '00001234568133sp', 'camila.freitas@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
+('Davi Martins', '00001234568144sp', 'davi.martins@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
+('Elisa Costa', '00001234568155sp', 'elisa.costa@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
+('Fabio Alves', '00001234568166sp', 'fabio.alves@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
+('Giovana Prado', '00001234568177sp', 'giovana.prado@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'),
+('Heitor Neves', '00001234568188sp', 'heitor.neves@escola.local', '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno');
+
+INSERT INTO usuarios_turmas (usuario_id, turma_id)
+SELECT u.id, t.id FROM usuarios u JOIN turmas t ON (u.email, t.nome) IN
+(( 'alice.ribeiro@escola.local', '4º ano A'), ('bernardo.souza@escola.local', '4º ano A'),
+('camila.freitas@escola.local', '4º ano B'), ('davi.martins@escola.local', '4º ano B'),
+('elisa.costa@escola.local', '5º ano A'), ('fabio.alves@escola.local', '5º ano A'),
+('giovana.prado@escola.local', '5º ano B'), ('heitor.neves@escola.local', '5º ano B'));
+
+INSERT INTO aulas (professor_id, materia_id, turma_id)
+SELECT u.id, m.id, t.id FROM usuarios u JOIN materias m ON m.nome = 'Matemática' JOIN turmas t
+WHERE u.email = 'carlos.mendes@escola.local' AND t.nome IN ('4º ano A', '4º ano B', '5º ano A', '5º ano B');
 
 -- Sala de cada aluno
 INSERT INTO usuarios_turmas (usuario_id, turma_id)

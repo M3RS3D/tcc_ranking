@@ -31,7 +31,7 @@ if (!in_array('--vazio', $argv, true) && !$erros) {
     $r = simular_dados($m);
     echo "Simulacao: {$r['atividades']} atividades, {$r['questoes']} questoes, {$r['entregas']} entregas de alunos.\n";
 }
-foreach (['usuarios', 'turmas', 'materias', 'aulas', 'atividades', 'questoes', 'entregas', 'pontuacoes'] as $t) {
+foreach (['usuarios', 'turmas', 'materias', 'aulas', 'atividades', 'questoes', 'entregas', 'pontuacoes', 'notas'] as $t) {
     $r = $m->query("SELECT COUNT(*) c FROM $t");
     echo str_pad($t, 22) . ($r ? $r->fetch_assoc()['c'] : 'AUSENTE!') . "\n";
 }

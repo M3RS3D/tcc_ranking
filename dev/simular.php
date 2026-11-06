@@ -170,6 +170,16 @@ function simular_dados(mysqli $m): array
             }
         }
     }
+    // O ranking usa o resumo simples da tabela notas (escala 0 a 10).
+    $m->query("INSERT INTO notas (usuario_id, nome, ra, nota_pp, nota_tarefas, nota_simulado, nota_redacao)
+        SELECT u.id, u.nome, u.ra, COALESCE(ROUND(AVG(p.pontos / NULLIF(a.pontos_maximos, 0) * 10), 2), 0),
+        COALESCE(ROUND(AVG(p.pontos / NULLIF(a.pontos_maximos, 0) * 10), 2), 0),
+        COALESCE(ROUND(AVG(p.pontos / NULLIF(a.pontos_maximos, 0) * 10), 2), 0),
+        COALESCE(ROUND(AVG(p.pontos / NULLIF(a.pontos_maximos, 0) * 10), 2), 0)
+        FROM usuarios u LEFT JOIN pontuacoes p ON p.usuario_id = u.id
+        LEFT JOIN atividades a ON a.id = p.atividade_id WHERE u.tipo = 'aluno' GROUP BY u.id
+        ON DUPLICATE KEY UPDATE nota_pp=VALUES(nota_pp), nota_tarefas=VALUES(nota_tarefas),
+        nota_simulado=VALUES(nota_simulado), nota_redacao=VALUES(nota_redacao)");
     return $resumo;
 }
 

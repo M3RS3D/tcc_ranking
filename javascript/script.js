@@ -123,7 +123,13 @@ document.getElementById('modalCloseButton')?.addEventListener('click', closePerf
 document.getElementById('desempenhoModal')?.addEventListener('click', (event) => { if (event.target.id === 'desempenhoModal') closePerformance(); });
 document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closePerformance(); });
 const query = new URLSearchParams(window.location.search); if (errors[query.get('erro')]) showFeedback(errors[query.get('erro')]); if (successes[query.get('sucesso')]) showFeedback(successes[query.get('sucesso')], 'success'); if (query.get('token') && document.getElementById('resetToken')) document.getElementById('resetToken').value = query.get('token');
-if (document.getElementById('loginTipo')) document.getElementById('loginTipo').value = query.get('tipo') === 'professor' ? 'professor' : 'aluno';
+if (document.getElementById('loginTipo')) {
+    const professor = query.get('tipo') === 'professor';
+    document.getElementById('loginTipo').value = professor ? 'professor' : 'aluno';
+    const label = document.getElementById('loginIdentifierLabel');
+    const input = document.querySelector('[data-auth-id]');
+    if (professor) { if (label) label.textContent = 'CPF ou e-mail'; if (input) input.placeholder = 'CPF com 11 dígitos ou e-mail'; }
+}
 function safeColor(value, fallback) { return /^#[0-9a-f]{6}$/i.test(value || '') ? value : fallback; }
 function updateAvatarPreview() { const form = document.getElementById('avatarForm'); const preview = document.getElementById('avatarPreview'); if (!form || !preview) return; preview.textContent = form.elements.personagem.value; preview.style.backgroundColor = safeColor(form.elements.fundo.value, '#fff2bd'); preview.style.color = safeColor(form.elements.cor_personagem.value, '#333333'); preview.style.setProperty('--hair', safeColor(form.elements.cor_cabelo.value, '#6b4423')); preview.style.setProperty('--accessory', safeColor(form.elements.cor_acessorios.value, '#4285f4')); preview.style.setProperty('--clothes', safeColor(form.elements.cor_roupa.value, '#f1c40f')); preview.dataset.acessorio = ({'óculos':'🕶️','boné':'🧢','coroa':'👑'}[form.elements.acessorio.value] || ''); preview.dataset.roupa = ({'camiseta':'👕','uniforme':'🎽','moletom':'🧥','fantasia':'🦸'}[form.elements.roupa.value] || ''); preview.dataset.cabelo = form.elements.cabelo.value; }
 loadCsrf(); loadClasses(); setupAccountType(); loadDashboard();

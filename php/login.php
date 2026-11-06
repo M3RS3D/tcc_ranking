@@ -28,19 +28,23 @@ if ($identificador === '' || trim($senha) === '' || trim($_POST['csrf_token'] ??
 }
 
 $identificadorNormalizado = ra_valido($identificador) ? normalizar_ra($identificador) : $identificador;
+$cpfNormalizado = preg_replace('/\\D+/', '', $identificador);
 
-if (!email_valido($identificador) && !ra_valido($identificador)) {
+if ($tipoSolicitado === 'professor' && preg_match('/^\\d{11}$/', $cpfNormalizado)) {
+    $stmt = $conexao->prepare('SELECT id, nome, email, ra, senha, tipo FROM usuarios WHERE cpf = ? AND tipo = \'professor\' LIMIT 1');
+    $stmt->bind_param('s', $cpfNormalizado);
+} elseif (!email_valido($identificador) && !ra_valido($identificador)) {
     erro_login('identificador_invalido', $tipoSolicitado);
+} else {
+    $sql = 'SELECT id, nome, email, ra, senha, tipo FROM usuarios WHERE email = ? OR ra = ? LIMIT 1';
+    $stmt = $conexao->prepare($sql);
+    $stmt->bind_param('ss', $identificadorNormalizado, $identificadorNormalizado);
 }
-
-$sql = 'SELECT id, nome, email, ra, senha, tipo FROM usuarios WHERE email = ? OR ra = ? LIMIT 1';
-$stmt = $conexao->prepare($sql);
 
 if (!$stmt) {
     die('Erro ao preparar o login.');
 }
 
-$stmt->bind_param('ss', $identificadorNormalizado, $identificadorNormalizado);
 $stmt->execute();
 $resultado = $stmt->get_result();
 $usuario = $resultado->fetch_assoc();

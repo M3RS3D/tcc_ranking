@@ -60,6 +60,14 @@ $turmaId = (int) $atividade['turma_id']; $materiaId = (int) $atividade['materia_
 conferir_aula($conexao, $professorId, $turmaId, $materiaId);
 $alunoCheck = $conexao->prepare('SELECT u.id FROM usuarios u JOIN usuarios_turmas ut ON ut.usuario_id = u.id WHERE u.id = ? AND u.tipo = \'aluno\' AND ut.turma_id = ?');
 $upsert = $conexao->prepare('INSERT INTO pontuacoes (usuario_id, atividade_id, pontos) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE pontos = VALUES(pontos)');
+$atualizarResumo = $conexao->prepare("INSERT INTO notas (usuario_id, nome, ra, nota_pp, nota_tarefas, nota_simulado, nota_redacao)
+    SELECT u.id, u.nome, u.ra, COALESCE(ROUND(AVG(p.pontos / NULLIF(a.pontos_maximos, 0) * 10), 2), 0),
+    COALESCE(ROUND(AVG(p.pontos / NULLIF(a.pontos_maximos, 0) * 10), 2), 0),
+    COALESCE(ROUND(AVG(p.pontos / NULLIF(a.pontos_maximos, 0) * 10), 2), 0),
+    COALESCE(ROUND(AVG(p.pontos / NULLIF(a.pontos_maximos, 0) * 10), 2), 0)
+    FROM usuarios u LEFT JOIN pontuacoes p ON p.usuario_id = u.id LEFT JOIN atividades a ON a.id = p.atividade_id
+    WHERE u.id = ? GROUP BY u.id ON DUPLICATE KEY UPDATE nome=VALUES(nome), ra=VALUES(ra),
+    nota_pp=VALUES(nota_pp), nota_tarefas=VALUES(nota_tarefas), nota_simulado=VALUES(nota_simulado), nota_redacao=VALUES(nota_redacao)");
 $conexao->begin_transaction();
 try {
     $salvas = 0;
@@ -71,6 +79,8 @@ try {
         $pontos = $maximo > 0 ? (int) round(((float) $nota / 10) * $maximo) : 0;
         $upsert->bind_param('iii', $alunoId, $atividadeId, $pontos);
         if (!$upsert->execute()) throw new RuntimeException('Não foi possível salvar as notas.');
+        $atualizarResumo->bind_param('i', $alunoId);
+        if (!$atualizarResumo->execute()) throw new RuntimeException('Não foi possível atualizar o ranking.');
         $salvas++;
     }
     $conexao->commit();
