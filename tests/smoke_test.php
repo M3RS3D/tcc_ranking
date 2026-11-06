@@ -80,7 +80,7 @@ checa('filtro por materia funciona', !empty($rm['ranking']) && $rm['ranking'][0]
 checa('ranking exige login', (new Cli)->req("$base/php/ranking.php")['code'] === 401);
 
 echo "== Avatar\n";
-$av = ['sexo' => 'masculino', 'cabelo' => 'curto', 'acessorio' => 'coroa', 'roupa' => 'uniforme', 'cor_pele' => '#d99b72', 'cor_olhos' => '#3974a8', 'cor_roupa' => '#f1c40f', 'cor_cabelo' => '#6b4423'];
+$av = ['sexo' => 'masculino', 'cabelo' => 'curto', 'acessorio' => 'coroa', 'roupa' => 'uniforme', 'cor_pele' => '#d99b72', 'cor_olhos' => '#3974a8', 'cor_roupa' => '#f1c40f', 'cor_roupa_secundaria' => '#315c9b', 'cor_cabelo' => '#6b4423'];
 checa('avatar sem CSRF e recusado', $post($c, '/php/avatar.php', $av)['code'] === 403);
 checa('avatar salva', $codigoHttp($c, '/php/avatar.php', $av) === 200);
 checa('avatar com cor invalida e recusado', $codigoHttp($c, '/php/avatar.php', ['cor_cabelo' => 'red'] + $av) === 422);

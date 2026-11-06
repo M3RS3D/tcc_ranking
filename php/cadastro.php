@@ -108,6 +108,7 @@ $avatarInicial = [
     'cor_pele' => '#d99b72',
     'cor_olhos' => '#3974a8',
     'cor_roupa' => '#f1c40f',
+    'cor_roupa_secundaria' => '#315c9b',
     'cor_cabelo' => '#6b4423',
 ];
 $avatarJson = json_encode($avatarInicial, JSON_UNESCAPED_UNICODE);
