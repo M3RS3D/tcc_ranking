@@ -100,11 +100,22 @@ if ($stmtVerificar->get_result()->num_rows > 0) {
 
 $senhaHash = password_hash($senha, PASSWORD_DEFAULT);
 $nomeParaSalvar = $nome === '' ? null : $nome;
+$avatarInicial = [
+    'sexo' => 'feminino',
+    'cabelo' => 'longo',
+    'acessorio' => 'nenhum',
+    'roupa' => 'camiseta',
+    'cor_pele' => '#d99b72',
+    'cor_olhos' => '#3974a8',
+    'cor_roupa' => '#f1c40f',
+    'cor_cabelo' => '#6b4423',
+];
+$avatarJson = json_encode($avatarInicial, JSON_UNESCAPED_UNICODE);
 
 try {
     $conexao->begin_transaction();
-    $stmtCadastrar = $conexao->prepare('INSERT INTO usuarios (nome, email, ra, cpf, senha, tipo) VALUES (?, ?, ?, ?, ?, ?)');
-    $stmtCadastrar->bind_param('ssssss', $nomeParaSalvar, $email, $ra, $cpf, $senhaHash, $tipo);
+    $stmtCadastrar = $conexao->prepare('INSERT INTO usuarios (nome, email, ra, cpf, senha, tipo, avatar) VALUES (?, ?, ?, ?, ?, ?, ?)');
+    $stmtCadastrar->bind_param('sssssss', $nomeParaSalvar, $email, $ra, $cpf, $senhaHash, $tipo, $avatarJson);
     if (!$stmtCadastrar->execute()) {
         throw new RuntimeException('Falha ao criar usuario.');
     }

@@ -54,6 +54,7 @@ checa('professor sem sala e recusado', str_contains($r['loc'], 'campos_professor
 $r = $p0->req("$base/php/cadastro.php", ['codigo_professor' => $codigo] + $prof);
 checa('cadastro de professor leva ao dashboard', str_contains($r['loc'], 'dashboard.html'), $r['loc']);
 $sp = $p0->json($base, '/php/session_status.php');
+checa('avatar inicial do professor ja fica no banco', ($sp['usuario']['avatar']['sexo'] ?? '') === 'feminino' && ($sp['usuario']['avatar']['cor_olhos'] ?? '') === '#3974a8');
 checa('professor novo tem 2 salas e a materia escolhida', ($sp['usuario']['tipo'] ?? '') === 'professor' && ($sp['usuario']['turmas'] ?? []) === ['1º ano A', '1º ano B'] && ($sp['usuario']['materias'] ?? []) === ['Matemática'], json_encode($sp['usuario'] ?? null, JSON_UNESCAPED_UNICODE));
 [$pc, $r] = login($base, $emailProf, $senha, 'professor');
 checa('professor novo consegue entrar depois', str_contains($r['loc'], 'dashboard.html'), $r['loc']);
@@ -64,6 +65,7 @@ echo "== Login\n";
 [$c, $r] = login($base, $email, $senha, 'professor'); checa('aluno nao entra pela aba professor', str_contains($r['loc'], 'erro=login'));
 [$c, $r] = login($base, strtoupper($ra), $senha, 'aluno'); checa('login por RA (maiusculo) funciona', str_contains($r['loc'], 'dashboard.html'), $r['loc']);
 $s = $c->json($base, '/php/session_status.php');
+checa('avatar inicial do aluno ja fica no banco', ($s['usuario']['avatar']['sexo'] ?? '') === 'feminino' && ($s['usuario']['avatar']['cor_olhos'] ?? '') === '#3974a8');
 checa('session_status informa a turma do aluno', ($s['usuario']['turmas'] ?? []) === ['1º ano A'], json_encode($s['usuario']['turmas'] ?? null, JSON_UNESCAPED_UNICODE));
 
 echo "== Ranking\n";
@@ -78,11 +80,11 @@ checa('filtro por materia funciona', !empty($rm['ranking']) && $rm['ranking'][0]
 checa('ranking exige login', (new Cli)->req("$base/php/ranking.php")['code'] === 401);
 
 echo "== Avatar\n";
-$av = ['personagem' => '🐱', 'cabelo' => 'curto', 'acessorio' => 'coroa', 'roupa' => 'uniforme', 'fundo' => '#fff2bd', 'cor_personagem' => '#333333', 'cor_acessorios' => '#4285f4', 'cor_roupa' => '#f1c40f', 'cor_cabelo' => '#6b4423'];
+$av = ['sexo' => 'masculino', 'cabelo' => 'curto', 'acessorio' => 'coroa', 'roupa' => 'uniforme', 'cor_pele' => '#d99b72', 'cor_olhos' => '#3974a8', 'cor_roupa' => '#f1c40f', 'cor_cabelo' => '#6b4423'];
 checa('avatar sem CSRF e recusado', $post($c, '/php/avatar.php', $av)['code'] === 403);
 checa('avatar salva', $codigoHttp($c, '/php/avatar.php', $av) === 200);
 checa('avatar com cor invalida e recusado', $codigoHttp($c, '/php/avatar.php', ['cor_cabelo' => 'red'] + $av) === 422);
-checa('professor nao grava avatar', $codigoHttp($pc, '/php/avatar.php', $av) === 403);
+checa('professor salva o proprio avatar', $codigoHttp($pc, '/php/avatar.php', $av) === 200);
 
 echo "== Permissoes e ranking\n";
 checa('professor acessa suas aulas', $pc->req("$base/php/professor_aulas.php")['code'] === 200);
