@@ -4,9 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Painel - LongTASK</title>
-    <link rel="stylesheet" href="../css/style2.css?v=20260903-opt">
+    <link rel="stylesheet" href="../css/style2.css?v=20261106-avatar">
 </head>
 <body data-dashboard>
+    <button class="avatar-launcher" id="avatarLauncher" type="button" aria-label="Abrir personaliza&ccedil;&atilde;o do avatar" aria-expanded="false"><span id="avatarLauncherPreview">&#128578;</span><span class="avatar-launcher-hint">Personalizar</span></button>
     <div class="container">
         <nav class="topbar" aria-label="Menu principal">
             <a href="dashboard.html" class="brand page-link">
@@ -64,21 +65,21 @@
             </button>
         </div>
 
-        <section class="ranking-panel avatar-panel" id="avatarPanel">
-            <h2>Meu avatar</h2><p>Personalize seu personagem para aparecer no ranking.</p>
+        <section class="avatar-panel avatar-menu" id="avatarPanel" hidden aria-label="Personalização do avatar">
+            <button class="avatar-menu-close" id="avatarMenuClose" type="button" aria-label="Fechar personalização">&times;</button>
+            <h2>Meu avatar</h2><p>Monte seu personagem e escolha as cores.</p>
             <p id="avatarFeedback" role="status" aria-live="polite"></p>
             <form id="avatarForm" class="avatar-editor">
                 <input type="hidden" name="csrf_token" value="">
                 <output class="avatar-preview" id="avatarPreview" aria-label="Prévia do avatar">🙂</output>
-                <label>Personagem<select name="personagem"><option>🙂</option><option>🧑</option><option>👩</option><option>👨</option><option>🧙</option><option>🦸</option><option>🐱</option><option>🐼</option></select></label>
-                <label>Cabelo<select name="cabelo"><option>curto</option><option>longo</option><option>cacheado</option><option>liso</option></select></label>
-                <label>Acessório<select name="acessorio"><option>nenhum</option><option>óculos</option><option>boné</option><option>coroa</option></select></label>
-                <label>Roupa<select name="roupa"><option>camiseta</option><option>uniforme</option><option>moletom</option><option>fantasia</option></select></label>
-                <label>Fundo<input name="fundo" type="color" value="#fff2bd"></label>
-                <label>Personagem<input name="cor_personagem" type="color" value="#333333"></label>
-                <label>Acessórios<input name="cor_acessorios" type="color" value="#4285f4"></label>
-                <label>Roupa<input name="cor_roupa" type="color" value="#f1c40f"></label>
-                <label>Cabelo<input name="cor_cabelo" type="color" value="#6b4423"></label>
+                <label>Sexo<select name="sexo"><option value="feminino">Feminino</option><option value="masculino">Masculino</option></select></label>
+                <label>Cabelo<select name="cabelo"><option value="curto">Curto</option><option value="longo">Longo</option><option value="cacheado">Cacheado</option><option value="liso">Liso</option></select></label>
+                <label>Roupa<select name="roupa"><option value="camiseta">Camiseta</option><option value="uniforme">Uniforme</option><option value="moletom">Moletom</option><option value="fantasia">Fantasia</option></select></label>
+                <label>Acess&oacute;rio<select name="acessorio"><option value="nenhum">Nenhum</option><option value="oculos">&Oacute;culos</option><option value="bone">Bon&eacute;</option><option value="coroa">Coroa</option></select></label>
+                <label>Tom de pele<input name="cor_pele" type="color" value="#d99b72"></label>
+                <label>Cor do cabelo<input name="cor_cabelo" type="color" value="#6b4423"></label>
+                <label>Cor dos olhos<input name="cor_olhos" type="color" value="#3974a8"></label>
+                <label>Cor da roupa<input name="cor_roupa" type="color" value="#f1c40f"></label>
                 <button class="logout-btn" type="submit">Salvar avatar</button>
             </form>
         </section>
@@ -152,6 +153,6 @@
         </div>
     </div>
 
-    <script src="../javascript/script.js?v=20261103" defer></script>
+    <script src="../javascript/script.js?v=20261106-avatar" defer></script>
 </body>
 </html>

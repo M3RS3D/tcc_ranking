@@ -4,9 +4,28 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Área do professor - LongTASK</title>
-    <link rel="stylesheet" href="../css/style2.css?v=20261103">
+    <link rel="stylesheet" href="../css/style2.css?v=20261106-avatar">
 </head>
 <body>
+    <button class="avatar-launcher" id="avatarLauncher" type="button" aria-label="Abrir personaliza&ccedil;&atilde;o do avatar" aria-expanded="false"><span id="avatarLauncherPreview">&#128578;</span><span class="avatar-launcher-hint">Personalizar</span></button>
+        <section class="avatar-panel avatar-menu" id="avatarPanel" hidden aria-label="Personalização do avatar">
+            <button class="avatar-menu-close" id="avatarMenuClose" type="button" aria-label="Fechar personalização">&times;</button>
+            <h2>Meu avatar</h2><p>Monte seu personagem e escolha as cores.</p>
+            <p id="avatarFeedback" role="status" aria-live="polite"></p>
+            <form id="avatarForm" class="avatar-editor">
+                <input type="hidden" name="csrf_token" value="">
+                <output class="avatar-preview" id="avatarPreview" aria-label="Prévia do avatar">🙂</output>
+                <label>Sexo<select name="sexo"><option value="feminino">Feminino</option><option value="masculino">Masculino</option></select></label>
+                <label>Cabelo<select name="cabelo"><option value="curto">Curto</option><option value="longo">Longo</option><option value="cacheado">Cacheado</option><option value="liso">Liso</option></select></label>
+                <label>Roupa<select name="roupa"><option value="camiseta">Camiseta</option><option value="uniforme">Uniforme</option><option value="moletom">Moletom</option><option value="fantasia">Fantasia</option></select></label>
+                <label>Acess&oacute;rio<select name="acessorio"><option value="nenhum">Nenhum</option><option value="oculos">&Oacute;culos</option><option value="bone">Bon&eacute;</option><option value="coroa">Coroa</option></select></label>
+                <label>Tom de pele<input name="cor_pele" type="color" value="#d99b72"></label>
+                <label>Cor do cabelo<input name="cor_cabelo" type="color" value="#6b4423"></label>
+                <label>Cor dos olhos<input name="cor_olhos" type="color" value="#3974a8"></label>
+                <label>Cor da roupa<input name="cor_roupa" type="color" value="#f1c40f"></label>
+                <button class="logout-btn" type="submit">Salvar avatar</button>
+            </form>
+        </section>
     <div class="container">
         <nav class="topbar" aria-label="Menu principal">
             <a href="dashboard.html" class="brand page-link"><span><span class="long">Long</span><span class="task">TASK</span></span></a>
@@ -47,6 +66,7 @@
             <div class="table-wrap"><table><thead><tr><th>Aluno</th><th>Média histórica</th><th>Nota (0-10)</th></tr></thead><tbody id="listaMedia"><tr><td colspan="3">Selecione uma sala.</td></tr></tbody></table></div>
         </section>
     </div>
+    <script src="../javascript/script.js?v=20261106-avatar" defer></script>
     <script src="../javascript/comum.js?v=20261025" defer></script>
     <script src="../javascript/professor.js?v=20261103" defer></script>
 </body>
