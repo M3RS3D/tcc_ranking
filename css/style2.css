@@ -725,3 +725,84 @@ td .avatar-mini { flex: 0 0 auto; }
 .avatar-note { grid-column: 1 / -1; color: var(--cor-texto-suave); font-weight: 400; }
 .avatar-editor select[name="cor_pele"] { border-left: 18px solid #d99b72; }
 @media (max-width: 520px) { .avatar-launcher { width: 56px; height: 74px; } }
+
+/* Editor de avatar: escolhas visuais, combináveis e sem associação a gênero. */
+.avatar-menu { width: min(760px, calc(100vw - 36px)); }
+.avatar-menu .avatar-editor { grid-template-columns: 1fr; gap: 18px; align-items: start; }
+.avatar-menu .avatar-preview { grid-row: 1; justify-self: center; width: 112px; height: 136px; }
+.avatar-menu .avatar-editor > label { display: grid; gap: 8px; }
+.avatar-choice-title { color: #18356a; font-size: 15px; font-weight: 750; }
+.avatar-choices { display: flex; gap: 10px; overflow-x: auto; padding: 4px 4px 10px; scrollbar-width: thin; }
+.avatar-choice { flex: 0 0 88px; min-height: 96px; display: grid; place-items: center; gap: 5px; padding: 7px; border: 0; border-bottom: 4px solid #c77b48; border-radius: 12px; background: #fff; color: #26344d; font: inherit; font-size: 12px; cursor: pointer; }
+.avatar-choice:hover { background: #f7f8ff; }
+.avatar-choice[aria-pressed="true"] { background: #edf0ff; border-bottom-color: #526dff; box-shadow: 0 3px 12px #526dff25; }
+.avatar-choice:focus-visible { outline: 3px solid #526dff; outline-offset: 2px; }
+.avatar-choice-preview { width: 52px; height: 64px; display: grid; place-items: center; }
+.avatar-choice-preview svg { width: 100%; height: 100%; }
+.avatar-choices-acessorio .avatar-choice-preview svg { filter: saturate(.7); }
+.avatar-choices-cor_pele { overflow: visible; }
+.avatar-choice.avatar-swatch { flex: 0 0 42px; width: 42px; min-height: 48px; border: 4px solid white; border-radius: 50%; background: var(--swatch); box-shadow: 0 0 0 1px #ccd3df; }
+.avatar-choice.avatar-swatch[aria-pressed="true"] { box-shadow: 0 0 0 3px #526dff; }
+.avatar-native-select { position: absolute; width: 1px !important; height: 1px; padding: 0 !important; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.avatar-editor > label:has(.avatar-native-select) { position: relative; }
+.avatar-editor > label:has(select[name="sexo"]) { display: none; }
+.avatar-editor input[type="color"] { width: 72px; min-height: 44px; cursor: pointer; }
+.avatar-menu .avatar-editor > button { grid-column: 1; justify-self: stretch; min-height: 46px; }
+.avatar-gender-note { grid-column: 1 / -1; color: #5b6674; font-size: 13px; font-weight: 400; }
+@media (max-width: 520px) {
+  .avatar-menu .avatar-editor { grid-template-columns: 1fr; }
+  .avatar-menu .avatar-editor > button { grid-column: 1; }
+  .avatar-choice { flex-basis: 78px; min-height: 88px; }
+}
+
+/* Reconstrução do personalizador em cartões visuais, como a referência. */
+.avatar-menu { top: 88px; left: 18px; width: min(1040px, calc(100vw - 36px)); max-height: calc(100vh - 108px); padding: 22px 24px; border-radius: 10px; }
+.avatar-menu > h2 { margin: 0 40px 4px 0; color: #18356a; font-size: 25px; }
+.avatar-menu > p { margin: 5px 0 12px; }
+.avatar-menu #avatarFeedback { min-height: 1.2em; }
+.avatar-menu .avatar-editor { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 18px; align-items: start; }
+.avatar-menu .avatar-preview { grid-column: 1 / -1; grid-row: auto; justify-self: center; width: 144px; height: 172px; padding: 0; overflow: visible; }
+.avatar-preview svg { display: block; width: 100%; height: 100%; }
+.avatar-section-acessorio { grid-column: 1; grid-row: 2; }
+.avatar-section-cabelo { grid-column: 2; grid-row: 2; }
+.avatar-section-roupa { grid-column: 3; grid-row: 2; }
+.avatar-section-cor_pele { grid-column: 1 / -1; grid-row: 3; }
+.avatar-choice-section { min-width: 0; padding: 4px 0 10px; }
+.avatar-choice-title { display: block; margin: 0 0 8px; color: #18356a; font-size: 17px; font-weight: 750; }
+.avatar-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-height: 254px; overflow-y: auto; overflow-x: hidden; padding: 2px 4px 8px 2px; scrollbar-width: thin; }
+.avatar-choices-cabelo { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.avatar-choices-acessorio { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.avatar-choices-roupa { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.avatar-choice { width: 100%; min-width: 0; min-height: 88px; display: flex; flex-direction: column; justify-content: flex-end; gap: 0; padding: 4px 3px 5px; border: 0; border-bottom: 4px solid #c77b48; border-radius: 10px; background: white; color: #39445a; font: inherit; font-size: 10px; line-height: 1.15; text-align: center; cursor: pointer; }
+.avatar-choice:hover { background: #f7f8ff; }
+.avatar-choice[aria-pressed="true"] { background: #edf0ff; border-bottom-color: #526dff; box-shadow: 0 3px 12px #526dff25; }
+.avatar-choice:focus-visible { outline: 3px solid #526dff; outline-offset: 2px; }
+.avatar-choice-preview { width: 47px; height: 57px; display: grid; place-items: center; margin: auto auto 2px; }
+.avatar-choice-preview svg { width: 100%; height: 100%; }
+.avatar-choice.avatar-swatch { width: 36px; min-width: 36px; height: 36px; min-height: 36px; margin: 4px; padding: 0; border: 3px solid #fff; border-radius: 50%; background: var(--swatch); box-shadow: 0 0 0 1px #bac3d3; }
+.avatar-choice.avatar-swatch[aria-pressed="true"] { border-bottom-color: #fff; box-shadow: 0 0 0 3px #526dff; }
+.avatar-choices-cor_pele { grid-template-columns: repeat(6, 44px); align-content: start; max-height: none; overflow: visible; }
+.avatar-native-select { position: absolute; width: 1px !important; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.avatar-editor > label:has(select[name="sexo"]) { display: none; }
+.avatar-editor > label:not(:has(select)) { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 8px 0; color: #18356a; font-size: 13px; font-weight: 700; }
+.avatar-editor input[type="color"] { width: 56px; height: 38px; min-height: 38px; padding: 3px; cursor: pointer; }
+.avatar-editor > button[type="submit"] { grid-column: 1 / -1; min-height: 46px; }
+.avatar-note { grid-column: 1 / -1; }
+@media (max-width: 700px) {
+  .avatar-menu { top: 72px; left: 10px; width: calc(100vw - 20px); max-height: calc(100vh - 84px); padding: 18px 14px; }
+  .avatar-menu .avatar-editor { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .avatar-menu .avatar-preview { grid-column: 1 / -1; }
+  .avatar-section-acessorio { grid-column: 1; grid-row: auto; }
+  .avatar-section-cabelo { grid-column: 1 / -1; }
+  .avatar-section-roupa { grid-column: 2; grid-row: auto; }
+  .avatar-section-cor_pele { grid-column: 1 / -1; grid-row: auto; }
+  .avatar-choices-cabelo { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .avatar-section-cor_pele { grid-column: 1 / -1; }
+  .avatar-editor > button[type="submit"], .avatar-note { grid-column: 1 / -1; }
+}
+@media (max-width: 420px) {
+  .avatar-menu .avatar-editor { grid-template-columns: 1fr; }
+  .avatar-section-acessorio, .avatar-section-cabelo, .avatar-section-roupa, .avatar-section-cor_pele { grid-column: 1; }
+  .avatar-section-acessorio, .avatar-section-cabelo, .avatar-section-roupa, .avatar-section-cor_pele { grid-row: auto; }
+  .avatar-choices-cabelo { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

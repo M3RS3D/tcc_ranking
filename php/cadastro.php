@@ -102,14 +102,14 @@ $senhaHash = password_hash($senha, PASSWORD_DEFAULT);
 $nomeParaSalvar = $nome === '' ? null : $nome;
 $avatarInicial = [
     'sexo' => 'feminino',
-    'cabelo' => 'longo',
+    'cabelo' => 'curto',
     'acessorio' => 'nenhum',
     'roupa' => 'camiseta',
-    'cor_pele' => '#d99b72',
+    'cor_pele' => '#ffd979',
     'cor_olhos' => '#3974a8',
-    'cor_roupa' => '#f1c40f',
-    'cor_roupa_secundaria' => '#315c9b',
-    'cor_cabelo' => '#6b4423',
+    'cor_roupa' => '#111111',
+    'cor_roupa_secundaria' => '#f6f6f6',
+    'cor_cabelo' => '#171717',
 ];
 $avatarJson = json_encode($avatarInicial, JSON_UNESCAPED_UNICODE);
 

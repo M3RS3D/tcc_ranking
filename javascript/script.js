@@ -131,43 +131,74 @@ if (document.getElementById('loginTipo')) {
 }
 function safeColor(value, fallback) { return /^#[0-9a-f]{6}$/i.test(value || '') ? value : fallback; }
 function avatarSvg(data = {}) {
-    const skin = safeColor(data.cor_pele, '#f4d4bf');
-    const hair = safeColor(data.cor_cabelo, '#5b3828');
-    const eyes = safeColor(data.cor_olhos, '#3974a8');
-    const clothes = safeColor(data.cor_roupa, '#f1c40f');
-    const trim = safeColor(data.cor_roupa_secundaria, '#315c9b');
+    const skin = safeColor(data.cor_pele, '#ffd979'), hair = safeColor(data.cor_cabelo, '#49301f');
+    const clothes = safeColor(data.cor_roupa, '#111111'), trim = safeColor(data.cor_roupa_secundaria, '#f6f6f6'), eyes = safeColor(data.cor_olhos, '#382b21');
     const style = data.cabelo === 'longo' ? 'longo_liso' : (data.cabelo || 'liso');
-    const hairBack = ['longo','longo_liso','longo_ondulado','trancas','coque'].includes(style) ? '<path d="M25 38Q20 12 50 10Q80 12 75 38L72 77L65 88L60 52H40L35 88L28 77Z"/>' : '';
-    const hairFront = {
-        raspado: '<path d="M27 35Q27 13 50 12Q73 13 73 35Q63 25 50 25Q37 25 27 35Z"/>',
-        ondulado: '<path d="M25 37Q20 12 43 12Q50 6 58 12Q80 12 75 38Q68 30 62 32Q56 24 49 31Q40 25 35 34Z"/>',
-        cacheado: '<path d="M25 38Q18 18 31 17Q31 7 42 13Q49 4 56 13Q69 7 70 17Q83 18 75 38Q66 29 59 32Q50 26 42 32Q33 28 25 38Z"/>',
-        afro: '<path d="M25 40Q14 32 21 23Q17 13 29 12Q32 3 42 10Q50 1 58 10Q70 3 72 13Q84 15 79 26Q83 34 75 40Q65 31 58 33Q50 28 42 33Q34 30 25 40Z"/>',
-        trancas: '<path d="M25 38Q22 12 50 10Q78 12 75 38Q65 29 58 32Q50 26 42 32Q33 28 25 38Z"/><path d="M28 35Q24 59 31 83M72 35Q76 59 69 83" fill="none" stroke="currentColor" stroke-width="6"/><path d="M28 46l6 5-5 6 6 6-5 6 6 6M72 46l-6 5 5 6-6 6 5 6-6 6" fill="none" stroke="#d4a36a" stroke-width="1.8"/>',
-        coque: '<path d="M26 37Q22 12 50 10Q78 12 74 37Q64 29 57 31Q50 26 42 32Q34 28 26 37Z"/><circle cx="50" cy="10" r="10"/>',
-        longo_liso: '<path d="M25 38Q22 10 50 9Q78 10 75 38Q65 30 58 32Q50 26 42 32Q34 28 25 38Z"/>',
-        longo_ondulado: '<path d="M24 38Q18 14 39 11Q49 4 57 11Q78 12 76 38Q68 30 61 32Q52 25 44 32Q34 27 24 38Z"/>',
-        curto: '<path d="M26 38Q22 10 50 9Q78 10 74 38Q63 28 50 29Q37 28 26 38Z"/>',
-        liso: '<path d="M26 38Q22 10 50 9Q78 10 74 38Q63 28 50 29Q37 28 26 38Z"/>'
+    const hairBack = ['longo_liso','longo_ondulado','trancas','coque'].includes(style) ? `<path fill="${hair}" d="M24 37Q19 10 46 9Q67 4 77 30Q80 39 76 49L78 70Q77 82 67 82Q63 82 61 76L60 48H39L36 74Q34 83 26 82Q18 81 20 70L21 50Q18 43 24 37Z"/><path fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="2" stroke-linecap="round" d="M26 49Q23 62 26 74M73 48Q76 62 73 74"/>` : '';
+    const hairstyles = {
+        liso:'M23 41Q18 10 48 8Q72 7 78 32Q77 43 69 47L64 30Q47 29 38 19Q34 31 23 41Z',
+        curto:'M22 40Q17 12 47 8Q73 7 78 34L70 44L65 27Q46 28 37 18Q33 31 22 40Z',
+        raspado:'M25 31Q28 10 50 9Q72 10 75 31Q60 24 50 25Q38 24 25 31Z',
+        ondulado:'M21 40Q15 30 23 21Q21 10 34 12Q41 3 50 10Q62 5 67 15Q82 15 79 31L70 43L64 27Q51 31 42 21Q34 32 21 40Z',
+        cacheado:'M22 40Q14 34 19 25Q13 14 27 12Q31 2 41 10Q49 1 57 9Q69 3 73 14Q85 18 78 29L70 42L64 29Q51 31 43 21Q34 32 22 40Z',
+        afro:'M22 43Q12 36 18 27Q10 17 23 12Q24 2 36 9Q43 0 51 8Q64 2 68 11Q82 10 80 22Q87 31 77 39L69 44L64 29Q51 31 43 21Q34 33 22 43Z',
+        trancas:'M22 40Q19 13 48 9Q73 8 77 34L70 44L64 27Q49 30 41 20Q32 33 22 40ZM25 36Q18 54 25 78M72 35Q80 55 73 78',
+        coque:'M23 40Q18 12 48 9Q72 8 77 34L70 44L64 27Q49 30 41 20Q32 33 23 40Z',
+        longo_liso:'M22 42Q18 11 48 9Q75 8 78 35L70 45L65 28Q49 30 41 19Q34 33 22 42Z',
+        longo_ondulado:'M21 42Q15 33 22 25Q17 13 32 12Q42 3 50 10Q67 4 72 18Q82 21 77 36L70 46L65 29Q50 31 42 21Q33 34 21 42Z'
     }[style] || '';
-    const outfit = data.roupa === 'vestido' ? 'M39 70H61Q66 79 72 120H28Q34 79 39 70Z' : data.roupa === 'jaqueta' ? 'M25 70Q34 66 42 68H58Q68 66 75 70L88 120H12Z' : data.roupa === 'moletom' ? 'M22 70Q32 66 42 68H58Q68 66 78 70L88 120H12Z' : data.sexo === 'masculino' ? 'M22 70Q33 65 42 68H58Q67 65 78 70L88 120H12Z' : 'M28 70Q36 66 43 68H57Q64 66 72 70L84 120H16Z';
-    const clothesDetail = data.roupa === 'uniforme' ? `<path d="M41 69L50 78L59 69L55 88H45Z" fill="${trim}"/><path d="M50 78V119" stroke="${trim}" stroke-width="3"/>` : data.roupa === 'moletom' ? `<path d="M41 69Q50 81 59 69M50 82V119M34 99H66" fill="none" stroke="${trim}" stroke-width="3"/>` : data.roupa === 'jaqueta' ? `<path d="M50 70V120M39 72L47 87L39 91M61 72L53 87L61 91" fill="none" stroke="${trim}" stroke-width="3"/>` : data.roupa === 'vestido' ? `<path d="M39 70L50 81L61 70M31 105H69" fill="none" stroke="${trim}" stroke-width="3"/>` : data.roupa === 'esportiva' ? `<path d="M22 80H78M18 91H82" stroke="${trim}" stroke-width="5"/><text x="50" y="111" text-anchor="middle" font-size="17" font-weight="700" fill="${trim}">7</text>` : data.roupa === 'fantasia' ? `<path d="M50 84L54 94L65 95L57 102L59 113L50 107L41 113L43 102L35 95L46 94Z" fill="${trim}"/>` : `<path d="M42 69L50 77L58 69" fill="none" stroke="${trim}" stroke-width="3"/>`;
-    const cape = data.roupa === 'fantasia' ? `<path d="M31 71L18 120H82L69 71L61 77H39Z" fill="${trim}" opacity=".82"/>` : '';
-    const accessory = data.acessorio === 'oculos' ? '<g fill="none" stroke="#343434" stroke-width="2.5"><rect x="31" y="37" width="17" height="12" rx="5"/><rect x="52" y="37" width="17" height="12" rx="5"/><path d="M48 42h4"/></g>' : data.acessorio === 'bone' ? `<path fill="${trim}" d="M27 30Q29 10 50 10Q71 10 73 30H27M22 30H78Q73 38 50 37Q29 37 22 30Z"/>` : data.acessorio === 'coroa' ? '<path fill="#e0ad36" stroke="#8b641e" stroke-width="1.5" d="M32 23L25 10L40 18L50 5L60 18L75 10L68 23Z"/>' : '';
-    const styledHair = hairFront.replaceAll('currentColor', hair);
-    const faceShape = data.sexo === 'masculino' ? 'M26 36Q25 17 50 15Q75 17 74 36V47Q72 61 60 66L50 69L40 66Q28 61 26 47Z' : 'M26 36Q25 17 50 15Q75 17 74 36V48Q73 65 50 68Q27 65 26 48Z';
-    return `<svg viewBox="0 0 100 120" aria-hidden="true"><path fill="${clothes}" d="${outfit}"/>${cape}${clothesDetail}<path fill="${skin}" d="M43 58H57V72H43Z"/><path fill="${hair}" d="${hairBack}"/><path fill="${skin}" stroke="#754c3a" stroke-width=".8" d="${faceShape}"/><ellipse cx="25" cy="43" rx="4" ry="7" fill="${skin}"/><ellipse cx="75" cy="43" rx="4" ry="7" fill="${skin}"/><path d="M34 37Q40 33 46 37M54 37Q60 33 66 37" fill="none" stroke="${hair}" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="40" cy="43" rx="4" ry="3.5" fill="#fff"/><ellipse cx="60" cy="43" rx="4" ry="3.5" fill="#fff"/><circle cx="40" cy="43" r="2.5" fill="${eyes}"/><circle cx="60" cy="43" r="2.5" fill="${eyes}"/><circle cx="40" cy="43" r="1.1" fill="#202020"/><circle cx="60" cy="43" r="1.1" fill="#202020"/><path d="M50 43L47 51L51 52" fill="none" stroke="#9b6853" stroke-width="1.4" stroke-linecap="round"/><path d="M44 58Q50 62 56 58" fill="none" stroke="#9b4d4d" stroke-width="1.8" stroke-linecap="round"/><path fill="${hair}" d="${styledHair}"/>${accessory}</svg>`;
+    const shirt = data.roupa === 'vestido'
+        ? `<path fill="${clothes}" d="M39 71H61L66 80L73 119H27L34 80Z"/>`
+        : `<path fill="${clothes}" d="M34 70Q25 72 17 82L7 102Q22 117 50 120Q78 117 93 102L83 82Q75 72 66 70L59 78H41Z"/>`;
+    let detail = `<path fill="none" stroke="${trim}" stroke-width="3" d="M35 88V116M65 88V116"/>`;
+    if (data.roupa === 'uniforme') detail = `<path fill="${trim}" d="M39 71L50 80L61 71L56 85H44Z"/><path fill="none" stroke="${trim}" stroke-width="2.5" d="M50 81V119"/><rect x="59" y="91" width="8" height="7" rx="1.5" fill="${trim}"/><path d="M61 94h4" stroke="${clothes}" stroke-width="1.2"/>`;
+    if (data.roupa === 'moletom') detail = `<path fill="none" stroke="${trim}" stroke-width="3" d="M39 71Q50 84 61 71M50 84V119"/>`;
+    if (data.roupa === 'jaqueta') detail = `<path fill="none" stroke="${trim}" stroke-width="3" d="M50 78V119M39 73L46 86M61 73L54 86"/>`;
+    if (data.roupa === 'esportiva') detail = `<path fill="none" stroke="${trim}" stroke-width="4" d="M18 91H82M14 101H86"/>`;
+    if (data.roupa === 'vestido') detail = `<path fill="none" stroke="${trim}" stroke-width="2.4" stroke-linecap="round" d="M39 72Q50 81 61 72M36 94Q50 99 64 94M39 101L37 115M61 101L63 115"/>`;
+    if (data.roupa === 'uniforme') detail += `<path fill="none" stroke="${clothes}" stroke-opacity=".35" stroke-width="1.2" d="M42 89v26M58 89v26"/>`;
+    if (data.roupa === 'fantasia') detail = `<circle cx="50" cy="98" r="12" fill="${trim}"/><path fill="${clothes}" d="M50 87L53 95L62 96L55 102L57 110L50 106L43 110L45 102L38 96L47 95Z"/>`;
+    const hairAccessory = style === 'coque' ? `<circle cx="51" cy="9" r="10" fill="${hair}"/>` : '';
+    const accessory = ['oculos','oculos_redondo','oculos_sol'].includes(data.acessorio) ? `<g fill="${data.acessorio === 'oculos_sol' ? '#343a40' : 'none'}" stroke="#30343b" stroke-width="3.5"><rect x="25" y="34" width="22" height="17" rx="${data.acessorio === 'oculos_redondo' ? '9' : '7'}"/><rect x="53" y="34" width="22" height="17" rx="${data.acessorio === 'oculos_redondo' ? '9' : '7'}"/><path d="M47 40Q50 37 53 40"/></g>` : data.acessorio === 'bone' ? `<g><path fill="${clothes}" stroke="${trim}" stroke-width="1.5" d="M27 28Q30 10 50 10Q71 10 73 29H27ZM21 29Q48 34 79 29Q72 39 49 37Q29 37 21 29Z"/><path fill="none" stroke="${trim}" stroke-opacity=".75" stroke-width="1.4" d="M50 13Q51 21 50 28"/><circle cx="50" cy="12" r="1.8" fill="${trim}"/></g>` : data.acessorio === 'coroa' ? '<path fill="#f4c542" stroke="#996d14" stroke-width="2" d="M31 23L27 9L42 18L50 5L59 18L74 9L69 25Z"/>' : data.acessorio === 'tiara' ? `<g><path fill="none" stroke="${trim}" stroke-width="5" stroke-linecap="round" d="M25 36Q27 9 50 7Q73 9 75 36"/><path fill="none" stroke="#e8b94f" stroke-width="2" d="M27 31Q30 12 50 11Q70 12 73 31"/><path fill="#f2a3b3" stroke="#a64f6c" stroke-width="1" d="M50 5L54 10L50 15L46 10Z"/><circle cx="35" cy="17" r="2" fill="#f3d36b"/><circle cx="65" cy="17" r="2" fill="#f3d36b"/></g>` : '';
+    const braid = style === 'trancas' ? `<path fill="none" stroke="${hair}" stroke-width="7" stroke-linecap="round" d="M25 36Q18 54 25 78M72 35Q80 55 73 78"/>` : '';
+    const cape = data.roupa === 'fantasia' ? `<path fill="${trim}" d="M36 72L19 78L0 105Q7 116 22 119L42 83ZM64 72L81 78L100 105Q93 116 78 119L58 83Z"/>` : '';
+    return `<svg viewBox="0 0 100 120" aria-hidden="true"><path fill="${skin}" d="M42 58H58V78H42Z"/>${cape}${shirt}${detail}${hairBack}<path fill="${skin}" d="M25 37Q25 16 50 15Q75 16 75 37V47Q74 64 50 69Q26 64 25 47Z"/><path fill="${hair}" d="${hairstyles}"/>${hairAccessory}${braid}<path fill="none" stroke="${hair}" stroke-width="2" stroke-linecap="round" d="M34 35Q40 32 46 35M54 35Q60 32 66 35"/><ellipse cx="40" cy="43" rx="4" ry="3.5" fill="#fff"/><ellipse cx="60" cy="43" rx="4" ry="3.5" fill="#fff"/><circle cx="40" cy="43" r="2.3" fill="${eyes}"/><circle cx="60" cy="43" r="2.3" fill="${eyes}"/><path fill="none" stroke="#9c7651" stroke-width="1.6" stroke-linecap="round" d="M50 44L47 51L51 52"/><path fill="#f05b72" stroke="#3d2220" stroke-width="1" d="M41 57Q50 61 59 57Q57 67 50 67Q43 67 41 57Z"/>${accessory}</svg>`;
 }
 function paintAvatar(node, data) { if (node) node.innerHTML = avatarSvg(data); }
-function updateAvatarPreview() { const form = document.getElementById('avatarForm'); if (!form) return; const values = Object.fromEntries(new FormData(form)); paintAvatar(document.getElementById('avatarPreview'), values); paintAvatar(document.getElementById('avatarLauncherPreview'), values); const skin = form.elements.namedItem('cor_pele'); if (skin) skin.style.borderLeftColor = skin.value; }
+function updateAvatarPreview() { const form = document.getElementById('avatarForm'); if (!form) return; const values = Object.fromEntries(new FormData(form)); paintAvatar(document.getElementById('avatarPreview'), values); paintAvatar(document.getElementById('avatarLauncherPreview'), values); form.querySelectorAll('[data-avatar-option]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.value === form.elements.namedItem(button.dataset.field)?.value))); }
+function enhanceAvatarChoices(form) {
+    const labels = { acessorio: 'Acessórios', cabelo: 'Cabelo', roupa: 'Blusa e roupa', cor_pele: 'Cor da pele' };
+    form.querySelectorAll('label').forEach((label) => {
+        const select = label.querySelector('select'); if (!select || !labels[select.name]) return;
+        const section = document.createElement('section'); section.className = `avatar-choice-section avatar-section-${select.name}`;
+        const heading = document.createElement('h3'); heading.className = 'avatar-choice-title'; heading.textContent = labels[select.name];
+        const choices = document.createElement('div'); choices.className = `avatar-choices avatar-choices-${select.name}`; choices.setAttribute('role', 'group'); choices.setAttribute('aria-label', labels[select.name]);
+        Array.from(select.options).forEach((option) => {
+            const button = document.createElement('button'); button.type = 'button'; button.className = 'avatar-choice'; button.dataset.avatarOption = ''; button.dataset.field = select.name; button.dataset.value = option.value;
+            if (select.name === 'cor_pele') { button.classList.add('avatar-swatch'); button.style.setProperty('--swatch', option.value); button.setAttribute('aria-label', option.textContent.trim()); button.title = option.textContent.trim(); }
+            else { const mini = document.createElement('span'); mini.className = 'avatar-choice-preview'; const sample = { cabelo: 'curto', roupa: 'camiseta', acessorio: 'nenhum', cor_pele: '#ffd979', cor_cabelo: '#171717', cor_roupa: '#414141', cor_roupa_secundaria: '#dedede', cor_olhos: '#382b21' }; if (select.name === 'cabelo') sample.cabelo = option.value; if (select.name === 'roupa') sample.roupa = option.value; if (select.name === 'acessorio') sample.acessorio = option.value; paintAvatar(mini, sample); button.append(mini, document.createTextNode(option.textContent.trim())); }
+            button.addEventListener('click', () => { select.value = option.value; updateAvatarPreview(); }); choices.appendChild(button);
+        });
+        select.classList.add('avatar-native-select'); select.tabIndex = -1; select.setAttribute('aria-hidden', 'true'); section.append(heading, select, choices); label.replaceWith(section);
+    });
+}
 function setupAvatar(user) {
     const form = document.getElementById('avatarForm'), panel = document.getElementById('avatarPanel'), launcher = document.getElementById('avatarLauncher'); if (!form || !panel || !launcher) return;
     Object.entries(user?.avatar || {}).forEach(([key, value]) => { const field = form.elements.namedItem(key); if (field && value) field.value = value; });
     const skinField = form.elements.namedItem('cor_pele');
     if (skinField && !Array.from(skinField.options).some((option) => option.value === skinField.value)) skinField.value = '#d99b72';
-    updateAvatarPreview();
-    const toggle = (open) => { panel.hidden = !open; launcher.setAttribute('aria-expanded', String(open)); if (open) panel.querySelector('select')?.focus(); };
-    launcher.addEventListener('click', () => toggle(panel.hidden)); document.getElementById('avatarMenuClose')?.addEventListener('click', () => toggle(false)); form.addEventListener('change', updateAvatarPreview);
-    form.addEventListener('submit', async (event) => { event.preventDefault(); const feedback = document.getElementById('avatarFeedback'); try { const response = await fetch('../php/avatar.php', { method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body:JSON.stringify(Object.fromEntries(new FormData(form))) }); feedback.textContent = response.ok ? 'Avatar salvo.' : 'Nao foi possivel salvar o avatar.'; if (response.ok) toggle(false); } catch (_) { feedback.textContent = 'Não foi possível salvar o avatar.'; } });
+    enhanceAvatarChoices(form); updateAvatarPreview();
+    const toggle = (open) => { panel.hidden = !open; launcher.setAttribute('aria-expanded', String(open)); if (open) panel.querySelector('[data-avatar-option]')?.focus(); };
+    launcher.addEventListener('click', () => toggle(panel.hidden)); document.getElementById('avatarMenuClose')?.addEventListener('click', () => { toggle(false); launcher.focus(); }); form.addEventListener('change', updateAvatarPreview);
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !panel.hidden) { toggle(false); launcher.focus(); } });
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault(); const feedback = document.getElementById('avatarFeedback'), saveButton = form.querySelector('[type="submit"]');
+        saveButton.disabled = true; feedback.textContent = 'Salvando seu avatar…';
+        try {
+            const response = await fetch('../php/avatar.php', { method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body:JSON.stringify(Object.fromEntries(new FormData(form))) });
+            feedback.textContent = response.ok ? 'Avatar salvo com sucesso!' : response.status === 403 ? 'Sua sessão expirou. Atualize a página e tente novamente.' : 'Não foi possível salvar. Tente novamente.';
+        } catch (_) { feedback.textContent = 'Sem conexão. Confira a internet e tente novamente.'; }
+        finally { saveButton.disabled = false; }
+    });
 }loadCsrf(); loadClasses(); setupAccountType(); loadDashboard();
 if (document.getElementById('avatarForm') && !document.body.matches('[data-dashboard]')) { fetch('../php/session_status.php', { credentials: 'same-origin', cache: 'no-store' }).then((r) => r.ok ? r.json() : null).then((data) => { if (data?.autenticado) setupAvatar(data.usuario); }); }
