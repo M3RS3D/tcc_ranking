@@ -63,6 +63,14 @@ function setupAccountType() {
     const apply = () => {
         const tipo = document.querySelector('input[name="tipo"]:checked').value;
         document.querySelectorAll('[data-for]').forEach((box) => { const on = box.dataset.for === tipo; box.hidden = !on; box.querySelectorAll('input, select').forEach((el) => { el.disabled = !on; }); });
+        const senha = document.querySelector('#registerForm [name="senha"]');
+        const dicaSenha = document.querySelector('[data-password-hint]');
+        if (senha && dicaSenha) {
+            senha.placeholder = tipo === 'aluno' ? 'Digite seu RA completo' : 'Minimo 12 caracteres';
+            dicaSenha.textContent = tipo === 'aluno'
+                ? 'Sua senha de aluno é seu RA completo.'
+                : 'Use 12 caracteres, letra maiuscula, numero e simbolo.';
+        }
     };
     radios.forEach((r) => r.addEventListener('change', apply)); apply();
     document.getElementById('registerForm').addEventListener('submit', (event) => {
