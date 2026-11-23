@@ -49,25 +49,7 @@ $stmt->execute();
 $resultado = $stmt->get_result();
 $usuario = $resultado->fetch_assoc();
 
-$tipoPermitido = $usuario && ($usuario['tipo'] === $tipoSolicitado || ($tipoSolicitado === 'professor' && $usuario['tipo'] === 'admin'));
-$senhaValida = $tipoPermitido && password_verify($senha, $usuario['senha']);
-$senhaEhRa = $tipoPermitido
-    && $usuario['tipo'] === 'aluno'
-    && ra_valido($usuario['ra'] ?? '')
-    && strcasecmp($senha, $usuario['ra']) === 0;
-
-if (!$senhaValida && $senhaEhRa) {
-    // Atualiza contas antigas para hash do RA quando o aluno usa o RA no login.
-    $novoHash = password_hash($usuario['ra'], PASSWORD_DEFAULT);
-    $stmtAtualizarSenha = $conexao->prepare('UPDATE usuarios SET senha = ? WHERE id = ? AND tipo = \'aluno\'');
-    if ($stmtAtualizarSenha) {
-        $stmtAtualizarSenha->bind_param('si', $novoHash, $usuario['id']);
-        $stmtAtualizarSenha->execute();
-    }
-    $senhaValida = true;
-}
-
-if ($senhaValida) {
+if ($usuario && ($usuario['tipo'] === $tipoSolicitado || ($tipoSolicitado === 'professor' && $usuario['tipo'] === 'admin')) && password_verify($senha, $usuario['senha'])) {
     session_regenerate_id(true);
 
     $_SESSION['usuario_id'] = $usuario['id'];
