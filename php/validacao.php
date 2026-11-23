@@ -23,6 +23,11 @@ function senha_forte($senha)
         && preg_match('/[^A-Za-z0-9]/', $senha);
 }
 
+function senha_aluno_valida($senha, $ra)
+{
+    return senha_forte($senha) || (ra_valido($ra) && strcasecmp($senha, $ra) === 0);
+}
+
 function erro_redirect($destino, $erro)
 {
     header('Location: ' . $destino . '?erro=' . urlencode($erro));

@@ -1,7 +1,7 @@
 const forms = ['loginForm', 'registerForm', 'recoverForm', 'resetForm'].map((id) => document.getElementById(id)).filter(Boolean);
 const feedback = document.getElementById('feedbackMessage');
 const rules = { email: /^\S+@\S+\.\S+$/, ra: /^0000[0-9]{9}[0-9x]sp$/i };
-const errors = { codigo_invalido: 'Código de professor incorreto.', professor_indisponivel: 'O cadastro de professores não está habilitado nesta escola.', campos_professor: 'Professor: informe nome, matéria e ao menos uma sala.', campos: 'Preencha todos os campos obrigatorios.', login: 'RA/e-mail ou senha incorretos.', restrito: 'Faca login para acessar esta area.', campos_cadastro: 'Preencha os dados de cadastro corretamente.', identificador_invalido: 'Use um e-mail ou RA valido.', email_invalido: 'Digite um e-mail valido.', ra_invalido: 'Digite um RA valido.', senha_fraca: 'A senha precisa ter 12 caracteres, maiuscula, numero e simbolo.', senhas_diferentes: 'As senhas digitadas nao conferem.', email_existe: 'Este RA ou e-mail ja esta cadastrado.', usuario_nao_encontrado: 'Nao encontramos uma conta com esse RA ou e-mail.', token_invalido: 'O link de recuperacao expirou ou ja foi usado.', cadastro: 'Nao foi possivel concluir o cadastro.', csrf_invalido: 'Sessao expirada. Recarregue a pagina e tente novamente.' };
+const errors = { codigo_invalido: 'Código de professor incorreto.', professor_indisponivel: 'O cadastro de professores não está habilitado nesta escola.', campos_professor: 'Professor: informe nome, matéria e ao menos uma sala.', campos: 'Preencha todos os campos obrigatorios.', login: 'RA/e-mail ou senha incorretos.', restrito: 'Faca login para acessar esta area.', campos_cadastro: 'Preencha os dados de cadastro corretamente.', identificador_invalido: 'Use um e-mail ou RA valido.', email_invalido: 'Digite um e-mail valido.', ra_invalido: 'Digite um RA valido.', senha_fraca: 'Use seu RA completo ou senha forte com 12 caracteres, maiuscula, numero e simbolo.', senhas_diferentes: 'As senhas digitadas nao conferem.', email_existe: 'Este RA ou e-mail ja esta cadastrado.', usuario_nao_encontrado: 'Nao encontramos uma conta com esse RA ou e-mail.', token_invalido: 'O link de recuperacao expirou ou ja foi usado.', cadastro: 'Nao foi possivel concluir o cadastro.', csrf_invalido: 'Sessao expirada. Recarregue a pagina e tente novamente.' };
 const successes = { reset: 'Se existir uma conta, enviaremos as instrucoes de recuperacao por e-mail.', senha_redefinida: 'Senha redefinida com sucesso. Faca login para continuar.' };
 
 function showFeedback(message, type = 'error') {
@@ -27,7 +27,10 @@ function validate(input) {
     else if (input.hasAttribute('data-password-strength')) {
         const strength = passwordStrength(input.value); const meter = input.closest('.field')?.querySelector('.strength-meter span');
         if (meter) { meter.style.width = `${strength * 25}%`; meter.dataset.level = String(strength); }
-        message = !value ? 'Digite uma senha.' : (strength === 4 ? '' : 'Use 12 caracteres, maiuscula, numero e simbolo.');
+        const isStudent = input.form?.querySelector('[name="tipo"]:checked')?.value === 'aluno';
+        const ra = input.form?.querySelector('[name="ra"]')?.value.trim() || '';
+        const isRaPassword = isStudent && rules.ra.test(ra) && value.toLowerCase() === ra.toLowerCase();
+        message = !value ? 'Digite uma senha.' : (strength === 4 || isRaPassword ? '' : 'Use seu RA completo ou uma senha forte com 12 caracteres, maiuscula, numero e simbolo.');
     } else if (input.hasAttribute('data-password-confirm')) message = !value ? 'Confirme a senha.' : (input.value === input.form?.querySelector('[name="senha"]')?.value ? '' : 'As senhas nao conferem.');
     else if (input.required && !value) message = 'Preencha este campo.';
     setError(input, message); return !message;

@@ -31,9 +31,6 @@ if ($email === '' || $senha === '' || $confirmarSenha === '') {
 if (!email_valido($email)) {
     erro_redirect('../pages/registro.html', 'email_invalido');
 }
-if (!senha_forte($senha)) {
-    erro_redirect('../pages/registro.html', 'senha_fraca');
-}
 if ($senha !== $confirmarSenha) {
     erro_redirect('../pages/registro.html', 'senhas_diferentes');
 }
@@ -52,8 +49,14 @@ if ($tipo === 'aluno') {
     if (!ra_valido($ra)) {
         erro_redirect('../pages/registro.html', 'ra_invalido');
     }
+    if (!senha_aluno_valida($senha, $ra)) {
+        erro_redirect('../pages/registro.html', 'senha_fraca');
+    }
     $turmaIds = [$turmaId];
 } else {
+    if (!senha_forte($senha)) {
+        erro_redirect('../pages/registro.html', 'senha_fraca');
+    }
     // Professor: exige o codigo definido pela escola em php/config.php.
     $config = require __DIR__ . '/config.php';
     $codigoEsperado = (string) ($config['codigo_professor'] ?? '');
