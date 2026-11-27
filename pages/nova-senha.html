@@ -30,11 +30,10 @@
                 <input type="hidden" name="token" id="resetToken">
                 <input type="hidden" name="csrf_token" id="csrfTokenReset" value="">
 
-                <label class="field">
-                    <span>Nova senha</span>
+                <div class="field"><label for="newPassword">Nova senha</label>
                     <span class="password-wrap">
                         <input
-                            type="password"
+                            type="password" id="newPassword"
                             name="senha"
                             placeholder="Minimo 12 caracteres"
                             class="input"
@@ -51,13 +50,12 @@
                     </div>
                     <p class="password-hint">Use 12 caracteres, letra maiuscula, numero e simbolo.</p>
                     <small class="field-error"></small>
-                </label>
+                </div>
 
-                <label class="field">
-                    <span>Confirmar senha</span>
+                <div class="field"><label for="confirmPassword">Confirmar senha</label>
                     <span class="password-wrap">
                         <input
-                            type="password"
+                            type="password" id="confirmPassword"
                             name="confirmar_senha"
                             placeholder="Repita sua senha"
                             class="input"
@@ -70,7 +68,7 @@
                         </button>
                     </span>
                     <small class="field-error"></small>
-                </label>
+                </div>
 
                 <div class="form-links single-link">
                     <a href="login.html" class="text-action text-action-primary page-link">Voltar para login</a>

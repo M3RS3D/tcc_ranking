@@ -236,7 +236,8 @@ header p {
     transform: scaleX(1);
 }
 
-.field > span:first-child {
+.field > span:first-child,
+.field > label:first-child {
     display: block;
     margin-bottom: 7px;
     color: var(--cor-texto);
@@ -590,3 +591,6 @@ header p {
 .type-choice label { margin-right: 18px; cursor: pointer; }
 .check-item { display: inline-block; margin: 0 14px 6px 0; cursor: pointer; }
 [data-for][hidden] { display: none; }
+
+.action-title { display: block; margin-bottom: 10px; color: var(--cor-texto); font-size: 24px; font-weight: bold; }
+.action-description { display: block; color: #666; }
