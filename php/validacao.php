@@ -17,11 +17,13 @@ function ra_valido($ra)
 
 function senha_forte($senha)
 {
-    return strlen($senha) >= 12
-        && preg_match('/[A-Z]/', $senha)
-        && preg_match('/[a-z]/', $senha)
-        && preg_match('/[0-9]/', $senha)
-        && preg_match('/[^A-Za-z0-9]/', $senha);
+    $quantidadeCaracteres = preg_match_all('/./us', $senha);
+
+    return $quantidadeCaracteres >= 12
+        && preg_match('/\p{Lu}/u', $senha)
+        && preg_match('/\p{Ll}/u', $senha)
+        && preg_match('/\p{N}/u', $senha)
+        && preg_match('/[\p{P}\p{S}]/u', $senha);
 }
 
 function erro_redirect($destino, $erro)

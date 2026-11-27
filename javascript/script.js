@@ -10,7 +10,7 @@ function showFeedback(message, type = 'error') {
     feedback.classList.add('show');
     feedback.classList.toggle('success', type === 'success');
 }
-function passwordStrength(value) { return Number(value.length >= 12) + Number(/[A-Z]/.test(value)) + Number(/[a-z]/.test(value)) + Number(/[0-9]/.test(value)) + Number(/[^A-Za-z0-9]/.test(value)); }
+function passwordStrength(value) { return Number(Array.from(value).length >= 12) + Number(/\p{Lu}/u.test(value)) + Number(/\p{Ll}/u.test(value)) + Number(/\p{N}/u.test(value)) + Number(/[\p{P}\p{S}]/u.test(value)); }
 function setError(input, message) {
     const field = input.closest('.field');
     const error = field?.querySelector('.field-error');
