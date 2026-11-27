@@ -47,10 +47,7 @@ jobs:
 
       # HTML
       - name: Validate HTML
-        run: |
-          npx --yes html-validate@latest \
-            "**/*.html" \
-            --exclude "node_modules/**"
+        run: npx --yes html-validate@latest "**/*.html"
 
       # CSS
       - name: Install CSS validator
