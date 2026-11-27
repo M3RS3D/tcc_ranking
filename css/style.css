@@ -363,6 +363,10 @@ header p {
     background: #188038;
 }
 
+.strength-meter span[data-level="5"] {
+    background: #188038;
+}
+
 .form-links {
     display: flex;
     align-items: center;

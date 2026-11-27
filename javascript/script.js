@@ -170,9 +170,9 @@ function enhanceAvatarChoices(form) {
     const labels = { acessorio: 'Acessórios', cabelo: 'Cabelo', roupa: 'Blusa e roupa', cor_pele: 'Cor da pele' };
     form.querySelectorAll('label').forEach((label) => {
         const select = label.querySelector('select'); if (!select || !labels[select.name]) return;
-        const section = document.createElement('section'); section.className = `avatar-choice-section avatar-section-${select.name}`;
+        const section = document.createElement('section'); section.className = `avatar-choice-section avatar-section-${select.name.replace('_', '-')}`;
         const heading = document.createElement('h3'); heading.className = 'avatar-choice-title'; heading.textContent = labels[select.name];
-        const choices = document.createElement('div'); choices.className = `avatar-choices avatar-choices-${select.name}`; choices.setAttribute('role', 'group'); choices.setAttribute('aria-label', labels[select.name]);
+        const choices = document.createElement('div'); choices.className = `avatar-choices avatar-choices-${select.name.replace('_', '-')}`; choices.setAttribute('role', 'group'); choices.setAttribute('aria-label', labels[select.name]);
         Array.from(select.options).forEach((option) => {
             const button = document.createElement('button'); button.type = 'button'; button.className = 'avatar-choice'; button.dataset.avatarOption = ''; button.dataset.field = select.name; button.dataset.value = option.value;
             if (select.name === 'cor_pele') { button.classList.add('avatar-swatch'); button.style.setProperty('--swatch', option.value); button.setAttribute('aria-label', option.textContent.trim()); button.title = option.textContent.trim(); }
