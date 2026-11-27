@@ -13,24 +13,69 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # PHP
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
 
       - name: Check PHP syntax
+        shell: bash
         run: |
-          find . -type f -name "*.php" \
+          set -e
+          while IFS= read -r -d '' file; do
+            php -l "$file"
+          done < <(find . -type f -name "*.php" \
             -not -path "./vendor/*" \
-            -exec php -l {} \;
+            -print0)
 
+      # JavaScript
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '22'
 
       - name: Check JavaScript syntax
+        shell: bash
         run: |
-          find . -type f -name "*.js" \
+          set -e
+          while IFS= read -r -d '' file; do
+            node --check "$file"
+          done < <(find . -type f -name "*.js" \
             -not -path "./node_modules/*" \
-            -exec node --check {} \;
+            -print0)
+
+      # HTML
+      - name: Validate HTML
+        run: |
+          npx --yes html-validate@latest \
+            "**/*.html" \
+            --exclude "node_modules/**"
+
+      # CSS
+      - name: Install CSS validator
+        run: npm install --no-save stylelint stylelint-config-standard
+
+      - name: Validate CSS
+        run: |
+          npx stylelint "**/*.css" \
+            --config .stylelintrc.json
+
+      # SQL
+      - name: Setup Python for SQL validation
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install SQLFluff
+        run: pip install sqlfluff
+
+      - name: Validate SQL
+        run: |
+          set -e
+          while IFS= read -r -d '' file; do
+            sqlfluff lint --dialect mysql "$file"
+          done < <(find . -type f -name "*.sql" \
+            -not -path "./vendor/*" \
+            -not -path "./node_modules/*" \
+            -print0)
