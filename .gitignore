@@ -1,3 +1,4 @@
+
 # Pastas internas de ferramentas/agentes
 .agents/
 .codex/
@@ -13,10 +14,12 @@ desktop.ini
 
 # Logs e arquivos temporarios
 *.log
+*.log.*
 *.tmp
 *.temp
+php/emails_dev.log
 
-# Dependencias, caso o projeto use Node/PHP Composer no futuro
+# Dependencias
 node_modules/
 vendor/
 
@@ -30,17 +33,20 @@ php/config.php
 *.sql.gz
 *.dump
 *.bak
-*.sql
-!mysql/*.sql
+
+# Bancos de dados locais e arquivos internos
 *.sqlite
 *.sqlite3
 *.db
 *.ibd
 *.MYD
 *.MYI
-*.log.*
-php/emails_dev.log
 
-# Documentacao local e arquivos de explicacao
+# SQL: ignorar por padrao, permitir scripts na pasta mysql
+*.sql
+!mysql/
+!mysql/*.sql
+
+# Documentacao local
 *.txt
 !README.md
