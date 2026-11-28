@@ -157,12 +157,12 @@ CREATE TABLE IF NOT EXISTS notas (
     nota_simulado DECIMAL(5, 2) NOT NULL DEFAULT 0,
     nota_redacao DECIMAL(5, 2) NOT NULL DEFAULT 0,
     atualizado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        ON UPDATE CURRENT_TIMESTAMP,
+    ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (usuario_id) REFERENCES usuarios (id) ON DELETE CASCADE
 );
 
 CREATE INDEX usuarios_turmas_turma_usuario_idx
-    ON usuarios_turmas (turma_id, usuario_id);
+ON usuarios_turmas (turma_id, usuario_id);
 
 -- Tokens temporarios para recuperacao de senha (30 minutos, uso unico, so o
 -- hash do token e armazenado).
