@@ -192,7 +192,7 @@ function setupAvatar(user) {
     launcher.addEventListener('click', () => toggle(panel.hidden)); document.getElementById('avatarMenuClose')?.addEventListener('click', () => { toggle(false); launcher.focus(); }); form.addEventListener('change', updateAvatarPreview);
     document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !panel.hidden) { toggle(false); launcher.focus(); } });
     form.addEventListener('submit', async (event) => {
-        event.preventDefault(); const feedback = document.getElementById('avatarFeedback'), saveButton = form.querySelector('[type="submit"]');
+        event.preventDefault(); const feedback = document.getElementById('avatar-feedback'), saveButton = form.querySelector('[type="submit"]');
         saveButton.disabled = true; feedback.textContent = 'Salvando seu avatar…';
         try {
             const response = await fetch('../php/avatar.php', { method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body:JSON.stringify(Object.fromEntries(new FormData(form))) });
