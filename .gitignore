@@ -28,6 +28,19 @@ vendor/
 .env.*
 !.env.example
 php/config.php
+php/config.local.php
+.aws/
+.ssh/
+.npmrc
+.pypirc
+auth.json
+credentials.json
+
+# Chaves privadas (certificados publicos podem ser versionados separadamente)
+*.key
+*.pem
+*.p12
+*.pfx
 
 # Backups locais de banco de dados
 *.sql.gz
@@ -45,7 +58,8 @@ php/config.php
 # SQL: ignorar por padrao, permitir scripts na pasta mysql
 *.sql
 !mysql/
-!mysql/*.sql
+!mysql/banco_de_dados.sql
+!mysql/seed_data.sql
 
 # Documentacao local
 *.txt

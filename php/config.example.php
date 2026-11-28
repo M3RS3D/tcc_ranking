@@ -14,11 +14,11 @@ return [
     // Recuperacao de senha. true = nao envia e-mail: grava o link em
     // php/emails_dev.log (so para desenvolvimento). Em producao use false
     // e configure o envio de e-mail do servidor (funcao mail() do PHP).
-    'email_dev' => true,
+    'email_dev' => false,
     // Codigo que novos PROFESSORES precisam digitar no cadastro (evita que qualquer
     // pessoa vire professor). TROQUE antes de usar de verdade e informe so aos professores.
     // Vazio = cadastro de professor desativado.
-    'codigo_professor' => 'PROF2026',
+    'codigo_professor' => '',
 
     'email_remetente' => 'nao-responder@escola.local',
 ];

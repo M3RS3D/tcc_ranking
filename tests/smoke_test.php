@@ -25,7 +25,13 @@ function login($b, $id, $senha, $tipo) { $c = new Cli; $r = $c->req("$b/php/logi
 
 $sufixo = substr(str_pad((string) mt_rand(), 9, '7'), 0, 9);
 $ra = '0000' . $sufixo . '1sp'; $email = "teste_$sufixo@x.com"; $senha = 'SenhaForte#2026';
-$emailProf = "prof_$sufixo@x.com"; $codigo = 'PROF2026';
+$emailProf = "prof_$sufixo@x.com";
+$config = require __DIR__ . '/../php/config.php';
+$codigo = (string) ($config['codigo_professor'] ?? '');
+if ($codigo === '') {
+    fwrite(STDERR, "Defina codigo_professor em php/config.php para testar o cadastro de professores.\n");
+    exit(2);
+}
 $post = fn($cli, $caminho, $dados) => $cli->req("$base$caminho", json_encode($dados), [CURLOPT_HTTPHEADER => ['Content-Type: application/json']]);
 $postJson = fn($cli, $caminho, $dados) => json_decode($post($cli, $caminho, $dados + ['csrf_token' => $cli->token($GLOBALS['base'])])['body'], true);
 $codigoHttp = fn($cli, $caminho, $dados) => $post($cli, $caminho, $dados + ['csrf_token' => $cli->token($GLOBALS['base'])])['code'];

@@ -1,5 +1,7 @@
 # LongTASK
 
+[![Code Integrity](https://github.com/M3RS3D/tcc_ranking/actions/workflows/integrity.yml/badge.svg)](https://github.com/M3RS3D/tcc_ranking/actions/workflows/integrity.yml)
+
 Aplicação web escolar para estudantes acompanharem pontuações e professores acompanharem o ranking das turmas.
 
 ## Recursos
@@ -32,6 +34,9 @@ Sem XAMPP, com PHP instalado: `php -S 127.0.0.1:8080` na pasta do projeto e abra
 
 ### Contas do banco de teste
 
+As contas, senhas e identificadores abaixo são fictícios e servem somente para
+testes locais. Não os reutilize em ambientes reais.
+
 | Perfil | Login | Senha |
 |---|---|---|
 | Professora (turmas 3º ano A e B) | `laura.martins@escola.local` ou CPF `23456789012` | `Professor#12345` |
@@ -51,7 +56,7 @@ Com `'email_dev' => true` em `php/config.php` nenhum e-mail é enviado: o link d
 
 ### Cadastrar professores
 
-Professores novos se cadastram pela tela de cadastro (aba "Sou professor") com o **código de professor** definido em `'codigo_professor'` no `php/config.php` (troque o padrão `PROF2026` e entregue só aos professores). Se o seu `config.php` é antigo, acrescente essa linha.
+Professores novos se cadastram pela tela de cadastro (aba "Sou professor") com o **código de professor** definido em `'codigo_professor'` no `php/config.php`. O arquivo de exemplo deixa esse campo vazio e o cadastro desabilitado; defina um código privado para habilitá-lo. O teste ponta a ponta também usa esse valor para testar o cadastro de professores. Se o seu `config.php` é antigo, acrescente essa linha.
 
 ### Simulação completa
 
@@ -76,7 +81,7 @@ WHERE u.email = 'professor@escola.edu.br';
 
 ## Banco de dados
 
-O banco guarda contas em `usuarios` (com os campos de aluno e professor separados por tipo), turmas, aulas, atividades e tabelas auxiliares. A tabela `notas` mantém o resumo por aluno (provas, tarefas, simulados e redação) e alimenta o ranking geral. As notas de senha continuam armazenadas com hash seguro; CPF é identificador de login, não senha. Existem turmas do 1º ao 5º ano, A e B.
+O banco guarda contas em `usuarios` (com os campos de aluno e professor separados por tipo), turmas, aulas, atividades e tabelas auxiliares. A tabela `notas` mantém o resumo por aluno (provas, tarefas, simulados e redação) e alimenta o ranking geral. As senhas são armazenadas com hash seguro; CPF é identificador de login, não senha. Existem turmas do 1º ao 5º ano, A e B.
 
 ## Estrutura
 
