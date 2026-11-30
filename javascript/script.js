@@ -47,13 +47,24 @@ async function loadCsrf() {
 async function loadClasses() {
     const select = document.querySelector('select[name="turma_id"]'); if (!select) return;
     try {
-        const response = await fetch('../php/obter_turmas.php', { cache: 'no-store' }); const classes = response.ok ? await response.json() : []; if (!Array.isArray(classes)) return;
+        const response = await fetch('../php/obter_turmas.php', { credentials: 'same-origin', cache: 'no-store' });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const classes = await response.json();
+        if (!Array.isArray(classes)) throw new Error('Resposta inválida ao carregar turmas.');
+        if (!classes.length) {
+            select.options[0].textContent = 'Nenhuma turma cadastrada';
+            showFeedback('Nenhuma turma foi encontrada. Verifique se o banco tcc_ranking foi inicializado.');
+            return;
+        }
         const fragment = document.createDocumentFragment(); classes.forEach((item) => fragment.appendChild(new Option(item.descricao ? `${item.nome} - ${item.descricao}` : item.nome, String(item.id)))); select.appendChild(fragment);
         const checks = document.getElementById('turmasProfessor');
         if (checks) classes.forEach((item) => { const label = document.createElement('label'); label.className = 'check-item'; const box = document.createElement('input'); box.type = 'checkbox'; box.name = 'turmas_ids[]'; box.value = String(item.id); box.disabled = true; label.append(box, document.createTextNode(` ${item.nome}`)); checks.appendChild(label); });
         const materias = document.querySelector('select[name="materia_id"]');
         if (materias) { const r = await fetch('../php/obter_materias.php', { cache: 'no-store' }); const list = r.ok ? await r.json() : []; list.forEach((m) => materias.appendChild(new Option(m.nome, String(m.id)))); }
-    } catch (_) { showFeedback('Nao foi possivel carregar as turmas.'); }
+    } catch (_) {
+        select.options[0].textContent = 'Não foi possível carregar as turmas';
+        showFeedback('Não foi possível carregar as turmas. Verifique o php/config.php, a conexão com MySQL e se a página está sendo aberta pelo Apache.');
+    }
 }
 function setupAccountType() {
     const radios = document.querySelectorAll('input[name="tipo"][type="radio"]'); if (!radios.length || !document.getElementById('registerForm')) return;
