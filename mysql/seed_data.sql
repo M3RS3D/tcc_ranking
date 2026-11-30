@@ -269,6 +269,59 @@ INSERT INTO usuarios (nome, ra, email, senha, tipo) VALUES
     'aluno'
 );
 
+-- Mais dois alunos em cada turma do 4o e 5o ano para ampliar os rankings.
+INSERT INTO usuarios (nome, ra, email, senha, tipo) VALUES
+(
+    'Ian Costa', '00001234568211sp', 'ian.costa@escola.local',
+    '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'
+),
+(
+    'Julia Martins', '00001234568222sp', 'julia.martins@escola.local',
+    '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'
+),
+(
+    'Kawan Oliveira', '00001234568233sp', 'kawan.oliveira@escola.local',
+    '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'
+),
+(
+    'Luana Freire', '00001234568244sp', 'luana.freire@escola.local',
+    '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'
+),
+(
+    'Miguel Santos', '00001234568255sp', 'miguel.santos@escola.local',
+    '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'
+),
+(
+    'Nina Pereira', '00001234568266sp', 'nina.pereira@escola.local',
+    '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'
+),
+(
+    'Otavio Ramos', '00001234568277sp', 'otavio.ramos@escola.local',
+    '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'
+),
+(
+    'Paula Almeida', '00001234568288sp', 'paula.almeida@escola.local',
+    '$2y$10$rtDxDHsLCAwGGe00qcG4z.zhBLXXNb7PDl4tLwVVKhpUteTSgs5Vq', 'aluno'
+);
+
+INSERT INTO usuarios_turmas (usuario_id, turma_id)
+SELECT u.id, t.id
+FROM usuarios AS u
+INNER JOIN turmas AS t
+    ON (
+        u.email COLLATE utf8mb4_unicode_ci,
+        t.nome COLLATE utf8mb4_unicode_ci
+    ) IN (
+        ('ian.costa@escola.local', '4º ano A'),
+        ('julia.martins@escola.local', '4º ano A'),
+        ('kawan.oliveira@escola.local', '4º ano B'),
+        ('luana.freire@escola.local', '4º ano B'),
+        ('miguel.santos@escola.local', '5º ano A'),
+        ('nina.pereira@escola.local', '5º ano A'),
+        ('otavio.ramos@escola.local', '5º ano B'),
+        ('paula.almeida@escola.local', '5º ano B')
+    );
+
 INSERT INTO usuarios_turmas (usuario_id, turma_id)
 SELECT
     u.id AS usuario_id,
@@ -291,15 +344,26 @@ INNER JOIN turmas AS t
 
 INSERT INTO aulas (professor_id, materia_id, turma_id)
 SELECT
-    u.id AS professor_id,
-    m.id AS materia_id,
+    professor.id AS professor_id,
+    materia.id AS materia_id,
     t.id AS turma_id
-FROM usuarios AS u
-INNER JOIN materias AS m
-    ON m.nome = 'Matemática'
-INNER JOIN turmas AS t
-    ON t.nome IN ('4º ano A', '4º ano B', '5º ano A', '5º ano B')
-WHERE u.email = 'carlos.mendes@escola.local';
+FROM materias AS materia
+INNER JOIN usuarios AS professor
+    ON professor.email COLLATE utf8mb4_unicode_ci = (CASE materia.id
+        WHEN 1 THEN 'carlos.mendes@escola.local'
+        WHEN 2 THEN 'laura.martins@escola.local'
+        WHEN 3 THEN 'paulo.ribeiro@escola.local'
+        WHEN 4 THEN 'marta.oliveira@escola.local'
+        WHEN 5 THEN 'carlos.mendes@escola.local'
+        WHEN 6 THEN 'laura.martins@escola.local'
+    END) COLLATE utf8mb4_unicode_ci
+CROSS JOIN turmas AS t
+LEFT JOIN aulas AS existente
+    ON existente.professor_id = professor.id
+    AND existente.materia_id = materia.id
+    AND existente.turma_id = t.id
+WHERE materia.id BETWEEN 1 AND 6
+    AND existente.id IS NULL;
 
 INSERT INTO usuarios_turmas (usuario_id, turma_id)
 SELECT
@@ -335,43 +399,4 @@ INNER JOIN turmas AS t
         ('victor.neves@escola.local', '3º ano B'),
         ('wesley.prado@escola.local', '3º ano B'),
         ('yasmin.duarte@escola.local', '3º ano B')
-    );
-
--- Aulas: professor + materia + sala
-INSERT INTO aulas (professor_id, materia_id, turma_id)
-SELECT
-    u.id AS professor_id,
-    m.id AS materia_id,
-    t.id AS turma_id
-FROM usuarios AS u
-INNER JOIN materias AS m
-    ON m.nome IN (
-        'Matemática',
-        'Português',
-        'Ciências',
-        'História'
-    )
-INNER JOIN turmas AS t
-    ON (
-        u.email COLLATE utf8mb4_unicode_ci,
-        m.nome COLLATE utf8mb4_unicode_ci,
-        t.nome COLLATE utf8mb4_unicode_ci
-    ) IN (
-        ('carlos.mendes@escola.local', 'Matemática', '1º ano A'),
-        ('carlos.mendes@escola.local', 'Matemática', '1º ano B'),
-        ('carlos.mendes@escola.local', 'Matemática', '2º ano A'),
-        ('carlos.mendes@escola.local', 'Matemática', '3º ano A'),
-        ('laura.martins@escola.local', 'Português', '1º ano A'),
-        ('laura.martins@escola.local', 'Português', '2º ano A'),
-        ('laura.martins@escola.local', 'Português', '2º ano B'),
-        ('laura.martins@escola.local', 'Português', '3º ano A'),
-        ('laura.martins@escola.local', 'Português', '3º ano B'),
-        ('paulo.ribeiro@escola.local', 'Ciências', '1º ano B'),
-        ('paulo.ribeiro@escola.local', 'Ciências', '2º ano B'),
-        ('paulo.ribeiro@escola.local', 'Ciências', '3º ano A'),
-        ('paulo.ribeiro@escola.local', 'Ciências', '3º ano B'),
-        ('marta.oliveira@escola.local', 'História', '1º ano A'),
-        ('marta.oliveira@escola.local', 'História', '2º ano A'),
-        ('marta.oliveira@escola.local', 'História', '3º ano A'),
-        ('marta.oliveira@escola.local', 'História', '3º ano B')
     );

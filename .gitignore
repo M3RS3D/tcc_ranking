@@ -60,6 +60,7 @@ credentials.json
 !mysql/
 !mysql/banco_de_dados.sql
 !mysql/seed_data.sql
+!mysql/completar_demo.sql
 
 # Documentacao local
 *.txt

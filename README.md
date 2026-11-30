@@ -60,7 +60,7 @@ Professores novos se cadastram pela tela de cadastro (aba "Sou professor") com o
 
 ### Simulação completa
 
-`php dev/setup_db.php` cria dados fictícios para demonstrar o ranking e as médias, incluindo pontuações históricas. O simulador mantém registros antigos de atividades no banco apenas como origem dessas pontuações.
+`php dev/setup_db.php` recria o banco e os dados fictícios para demonstrar ranking e desempenho. Para completar um banco existente sem apagá-lo, execute `mysql/completar_demo.sql` no MySQL Workbench e depois `php dev/simular.php`, ou rode `php dev/atualizar_demo.php` pelo terminal. O atualizador incremental preenche todas as turmas com matérias, adiciona alunos de demonstração e cria pontuações para o ranking e o desempenho.
 
 ### Criar professor direto no banco (sem usar o cadastro)
 

@@ -173,16 +173,18 @@ function avatarSvg(data = {}) {
     const accessory = ['oculos','oculos_redondo','oculos_sol'].includes(data.acessorio) ? `<g fill="${data.acessorio === 'oculos_sol' ? '#343a40' : 'none'}" stroke="#30343b" stroke-width="3.5"><rect x="25" y="34" width="22" height="17" rx="${data.acessorio === 'oculos_redondo' ? '9' : '7'}"/><rect x="53" y="34" width="22" height="17" rx="${data.acessorio === 'oculos_redondo' ? '9' : '7'}"/><path d="M47 40Q50 37 53 40"/></g>` : data.acessorio === 'bone' ? `<g><path fill="${clothes}" stroke="${trim}" stroke-width="1.5" d="M27 28Q30 10 50 10Q71 10 73 29H27ZM21 29Q48 34 79 29Q72 39 49 37Q29 37 21 29Z"/><path fill="none" stroke="${trim}" stroke-opacity=".75" stroke-width="1.4" d="M50 13Q51 21 50 28"/><circle cx="50" cy="12" r="1.8" fill="${trim}"/></g>` : data.acessorio === 'coroa' ? '<path fill="#f4c542" stroke="#996d14" stroke-width="2" d="M31 23L27 9L42 18L50 5L59 18L74 9L69 25Z"/>' : data.acessorio === 'tiara' ? `<g><path fill="none" stroke="${trim}" stroke-width="5" stroke-linecap="round" d="M25 36Q27 9 50 7Q73 9 75 36"/><path fill="none" stroke="#e8b94f" stroke-width="2" d="M27 31Q30 12 50 11Q70 12 73 31"/><path fill="#f2a3b3" stroke="#a64f6c" stroke-width="1" d="M50 5L54 10L50 15L46 10Z"/><circle cx="35" cy="17" r="2" fill="#f3d36b"/><circle cx="65" cy="17" r="2" fill="#f3d36b"/></g>` : '';
     const braid = style === 'trancas' ? `<path fill="none" stroke="${hair}" stroke-width="7" stroke-linecap="round" d="M25 36Q18 54 25 78M72 35Q80 55 73 78"/>` : '';
     const cape = data.roupa === 'fantasia' ? `<path fill="${trim}" d="M36 72L19 78L0 105Q7 116 22 119L42 83ZM64 72L81 78L100 105Q93 116 78 119L58 83Z"/>` : '';
-    return `<svg viewBox="0 0 100 120" aria-hidden="true"><path fill="${skin}" d="M42 58H58V78H42Z"/>${cape}${shirt}${detail}${hairBack}<path fill="${skin}" d="M25 37Q25 16 50 15Q75 16 75 37V47Q74 64 50 69Q26 64 25 47Z"/><path fill="${hair}" d="${hairstyles}"/>${hairAccessory}${braid}<path fill="none" stroke="${hair}" stroke-width="2" stroke-linecap="round" d="M34 35Q40 32 46 35M54 35Q60 32 66 35"/><ellipse cx="40" cy="43" rx="4" ry="3.5" fill="#fff"/><ellipse cx="60" cy="43" rx="4" ry="3.5" fill="#fff"/><circle cx="40" cy="43" r="2.3" fill="${eyes}"/><circle cx="60" cy="43" r="2.3" fill="${eyes}"/><path fill="none" stroke="#9c7651" stroke-width="1.6" stroke-linecap="round" d="M50 44L47 51L51 52"/><path fill="#f05b72" stroke="#3d2220" stroke-width="1" d="M41 57Q50 61 59 57Q57 67 50 67Q43 67 41 57Z"/>${accessory}</svg>`;
+    return `<svg viewBox="0 0 100 120" aria-hidden="true"><path fill="${skin}" d="M42 58H58V78H42Z"/>${cape}<path fill="${clothes}" stroke="#17233a" stroke-opacity=".22" stroke-width="1.5" d="${data.roupa === 'vestido' ? 'M39 71H61L66 80L73 119H27L34 80Z' : 'M34 70Q25 72 17 82L7 102Q22 117 50 120Q78 117 93 102L83 82Q75 72 66 70L59 78H41Z'}"/>${detail}${hairBack}<ellipse cx="25" cy="46" rx="4" ry="7" fill="${skin}"/><ellipse cx="75" cy="46" rx="4" ry="7" fill="${skin}"/><path fill="${skin}" stroke="#704a37" stroke-opacity=".22" stroke-width="1.2" d="M25 37Q25 16 50 15Q75 16 75 37V47Q74 64 50 69Q26 64 25 47Z"/><path fill="${hair}" d="${hairstyles}"/>${hairAccessory}${braid}<path fill="none" stroke="#fff" stroke-opacity=".32" stroke-width="1.2" stroke-linecap="round" d="M30 25Q36 15 47 15M34 76Q50 82 66 76"/><path fill="none" stroke="${hair}" stroke-width="2" stroke-linecap="round" d="M34 35Q40 32 46 35M54 35Q60 32 66 35"/><ellipse cx="40" cy="43" rx="4.2" ry="3.8" fill="#fff"/><ellipse cx="60" cy="43" rx="4.2" ry="3.8" fill="#fff"/><circle cx="40" cy="43" r="2.5" fill="${eyes}"/><circle cx="60" cy="43" r="2.5" fill="${eyes}"/><circle cx="39.2" cy="42.2" r=".8" fill="#fff"/><circle cx="59.2" cy="42.2" r=".8" fill="#fff"/><path fill="none" stroke="#9c7651" stroke-width="1.5" stroke-linecap="round" d="M50 45L47.5 51Q50 53 52 51"/><path fill="none" stroke="#9b4e52" stroke-width="1.8" stroke-linecap="round" d="M44 59Q50 64 56 59"/><path fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.2" stroke-linecap="round" d="M29 49Q30 56 35 59M71 49Q70 56 65 59"/>${accessory}</svg>`;
 }
 function paintAvatar(node, data) { if (node) node.innerHTML = avatarSvg(data); }
 function updateAvatarPreview() { const form = document.getElementById('avatarForm'); if (!form) return; const values = Object.fromEntries(new FormData(form)); paintAvatar(document.getElementById('avatarPreview'), values); paintAvatar(document.getElementById('avatarLauncherPreview'), values); form.querySelectorAll('[data-avatar-option]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.value === form.elements.namedItem(button.dataset.field)?.value))); }
 function enhanceAvatarChoices(form) {
-    const labels = { acessorio: 'Acessórios', cabelo: 'Cabelo', roupa: 'Blusa e roupa', cor_pele: 'Cor da pele' };
+    const labels = { acessorio: 'Acessórios', cabelo: 'Cabelo', roupa: 'Roupas', cor_pele: 'Tom de pele' };
+    const descriptions = { acessorio: 'Um toque final para completar o visual.', cabelo: 'Escolha um corte ou estilo que combine com você.', roupa: 'Veja cada modelo aplicado no avatar.', cor_pele: 'Selecione o tom que mais representa você.' };
     form.querySelectorAll('label').forEach((label) => {
         const select = label.querySelector('select'); if (!select || !labels[select.name]) return;
         const section = document.createElement('section'); section.className = `avatar-choice-section avatar-section-${select.name.replace('_', '-')}`;
         const heading = document.createElement('h3'); heading.className = 'avatar-choice-title'; heading.textContent = labels[select.name];
+        const hint = document.createElement('p'); hint.className = 'avatar-choice-hint'; hint.textContent = descriptions[select.name];
         const choices = document.createElement('div'); choices.className = `avatar-choices avatar-choices-${select.name.replace('_', '-')}`; choices.setAttribute('role', 'group'); choices.setAttribute('aria-label', labels[select.name]);
         Array.from(select.options).forEach((option) => {
             const button = document.createElement('button'); button.type = 'button'; button.className = 'avatar-choice'; button.dataset.avatarOption = ''; button.dataset.field = select.name; button.dataset.value = option.value;
@@ -190,8 +192,18 @@ function enhanceAvatarChoices(form) {
             else { const mini = document.createElement('span'); mini.className = 'avatar-choice-preview'; const sample = { cabelo: 'curto', roupa: 'camiseta', acessorio: 'nenhum', cor_pele: '#ffd979', cor_cabelo: '#171717', cor_roupa: '#414141', cor_roupa_secundaria: '#dedede', cor_olhos: '#382b21' }; if (select.name === 'cabelo') sample.cabelo = option.value; if (select.name === 'roupa') sample.roupa = option.value; if (select.name === 'acessorio') sample.acessorio = option.value; paintAvatar(mini, sample); button.append(mini, document.createTextNode(option.textContent.trim())); }
             button.addEventListener('click', () => { select.value = option.value; updateAvatarPreview(); }); choices.appendChild(button);
         });
-        select.classList.add('avatar-native-select'); select.tabIndex = -1; select.setAttribute('aria-hidden', 'true'); section.append(heading, select, choices); label.replaceWith(section);
+        select.classList.add('avatar-native-select'); select.tabIndex = -1; select.setAttribute('aria-hidden', 'true'); section.append(heading, hint, select, choices); label.replaceWith(section);
     });
+    const colorLabels = Array.from(form.querySelectorAll('label:has(input[type="color"])'));
+    if (colorLabels.length) {
+        const section = document.createElement('section'); section.className = 'avatar-color-section';
+        const heading = document.createElement('h3'); heading.className = 'avatar-choice-title'; heading.textContent = 'Cores e detalhes';
+        const hint = document.createElement('p'); hint.className = 'avatar-choice-hint'; hint.textContent = 'Personalize o cabelo, os olhos e as cores da roupa.';
+        const grid = document.createElement('div'); grid.className = 'avatar-color-grid';
+        colorLabels[0].before(section);
+        colorLabels.forEach((label) => grid.appendChild(label));
+        section.append(heading, hint, grid);
+    }
 }
 function setupAvatar(user) {
     const form = document.getElementById('avatarForm'), panel = document.getElementById('avatarPanel'), launcher = document.getElementById('avatarLauncher'); if (!form || !panel || !launcher) return;
@@ -203,13 +215,46 @@ function setupAvatar(user) {
     launcher.addEventListener('click', () => toggle(panel.hidden)); document.getElementById('avatarMenuClose')?.addEventListener('click', () => { toggle(false); launcher.focus(); }); form.addEventListener('change', updateAvatarPreview);
     document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !panel.hidden) { toggle(false); launcher.focus(); } });
     form.addEventListener('submit', async (event) => {
-        event.preventDefault(); const feedback = document.getElementById('avatar-feedback'), saveButton = form.querySelector('[type="submit"]');
-        saveButton.disabled = true; feedback.textContent = 'Salvando seu avatar…';
+        event.preventDefault();
+        const feedback = document.getElementById('avatar-feedback');
+        const saveButton = form.querySelector('[type="submit"]');
+        const buttonLabel = saveButton.textContent;
+        saveButton.disabled = true;
+        saveButton.textContent = 'Salvando…';
+        feedback.textContent = 'Salvando seu avatar…';
         try {
-            const response = await fetch('../php/avatar.php', { method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body:JSON.stringify(Object.fromEntries(new FormData(form))) });
-            feedback.textContent = response.ok ? 'Avatar salvo com sucesso!' : response.status === 403 ? 'Sua sessão expirou. Atualize a página e tente novamente.' : 'Não foi possível salvar. Tente novamente.';
-        } catch (_) { feedback.textContent = 'Sem conexão. Confira a internet e tente novamente.'; }
-        finally { saveButton.disabled = false; }
+            let csrfToken = form.elements.namedItem('csrf_token')?.value || '';
+            if (!csrfToken) {
+                const tokenResponse = await fetch('../php/gerar_csrf_token.php', { credentials:'same-origin', cache:'no-store' });
+                const tokenData = tokenResponse.ok ? await tokenResponse.json() : null;
+                csrfToken = tokenData?.token || '';
+                if (!csrfToken) throw new Error('csrf');
+                form.elements.namedItem('csrf_token').value = csrfToken;
+            }
+            const payload = Object.fromEntries(new FormData(form));
+            payload.csrf_token = csrfToken;
+            const response = await fetch('../php/avatar.php', { method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+            const result = await response.json().catch(() => ({}));
+            if (response.ok && result.salvo) {
+                feedback.textContent = 'Avatar salvo com sucesso!';
+                const hint = launcher.querySelector('.avatar-launcher-hint');
+                if (hint) {
+                    const originalHint = hint.textContent;
+                    hint.textContent = 'Avatar salvo';
+                    window.setTimeout(() => { hint.textContent = originalHint; }, 1800);
+                }
+                toggle(false);
+                launcher.focus();
+            }
+            else if (response.status === 401 || response.status === 403) feedback.textContent = 'Sua sessão expirou. Atualize a página e entre novamente.';
+            else if (response.status === 422) feedback.textContent = 'Alguma opção está inválida. Revise suas escolhas e tente novamente.';
+            else feedback.textContent = 'Não foi possível salvar o avatar. Tente novamente.';
+        } catch (_) {
+            feedback.textContent = 'Não foi possível conectar ao servidor para salvar o avatar.';
+        } finally {
+            saveButton.disabled = false;
+            saveButton.textContent = buttonLabel;
+        }
     });
 }loadCsrf(); loadClasses(); setupAccountType(); loadDashboard();
 if (document.getElementById('avatarForm') && !document.body.matches('[data-dashboard]')) { fetch('../php/session_status.php', { credentials: 'same-origin', cache: 'no-store' }).then((r) => r.ok ? r.json() : null).then((data) => { if (data?.autenticado) setupAvatar(data.usuario); }); }

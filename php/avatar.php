@@ -13,6 +13,7 @@ if (!in_array(($_SESSION['usuario_tipo'] ?? ''), ['aluno','professor','admin'], 
 require_once 'conexao.php';
 $id = (int) $_SESSION['usuario_id'];
 $stmt = $conexao->prepare('UPDATE usuarios SET avatar = ? WHERE id = ?');
+if (!$stmt) { http_response_code(500); echo json_encode(['erro'=>'falha_ao_salvar']); exit; }
 $json = json_encode($avatar, JSON_UNESCAPED_UNICODE);
 $stmt->bind_param('si', $json, $id);
 if (!$stmt->execute()) { http_response_code(500); echo json_encode(['erro'=>'falha_ao_salvar']); exit; }

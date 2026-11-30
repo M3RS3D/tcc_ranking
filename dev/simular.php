@@ -90,6 +90,46 @@ function banco_de_questoes(): array
                 ['A atual Constituição é de:', ['1824', '1891', '1946', '1988'], 'D'],
             ]],
         ],
+        'Geografia' => [
+            ['Mapas e orientação', [
+                ['Qual instrumento ajuda a encontrar o norte?', ['Bússola', 'Termômetro', 'Régua', 'Relógio'], 'A'],
+                ['O Sol nasce aproximadamente em qual direção?', ['Norte', 'Sul', 'Leste', 'Oeste'], 'C'],
+                ['Em um mapa, a legenda explica:', ['A escala do tempo', 'Os símbolos usados', 'A previsão do tempo', 'A altitude do papel'], 'B'],
+                ['Qual é a representação reduzida de um lugar?', ['Mapa', 'Receita', 'Calendário', 'Gráfico de notas'], 'A'],
+            ]],
+            ['Paisagens e ambientes', [
+                ['Qual elemento é natural?', ['Ponte', 'Prédio', 'Rio', 'Estrada'], 'C'],
+                ['Uma área com muitas árvores e grande biodiversidade é uma:', ['Floresta', 'Rodovia', 'Fábrica', 'Praça de concreto'], 'A'],
+                ['A linha imaginária que divide a Terra em hemisférios norte e sul é:', ['Meridiano de Greenwich', 'Trópico de Câncer', 'Linha do Equador', 'Círculo Polar Ártico'], 'C'],
+                ['O conjunto de condições atmosféricas de um lugar ao longo dos anos é o:', ['Tempo', 'Clima', 'Relevo', 'Solo'], 'B'],
+            ]],
+            ['Brasil e regiões', [
+                ['Em qual região fica o estado de São Paulo?', ['Norte', 'Nordeste', 'Centro-Oeste', 'Sudeste'], 'D'],
+                ['Qual oceano banha o litoral brasileiro?', ['Pacífico', 'Atlântico', 'Índico', 'Ártico'], 'B'],
+                ['Qual é a maior região brasileira em extensão territorial?', ['Norte', 'Sul', 'Sudeste', 'Nordeste'], 'A'],
+                ['A floresta Amazônica está principalmente em qual região?', ['Sul', 'Sudeste', 'Norte', 'Centro-Oeste'], 'C'],
+            ]],
+        ],
+        'Inglês' => [
+            ['Cumprimentos e apresentações', [
+                ['Como se diz "Olá" em inglês?', ['Goodbye', 'Please', 'Hello', 'Thanks'], 'C'],
+                ['O que significa "Good morning"?', ['Boa noite', 'Bom dia', 'Até logo', 'Por favor'], 'B'],
+                ['Como perguntar o nome de alguém?', ['How are you?', 'What is your name?', 'Where is it?', 'How old?'], 'B'],
+                ['Qual resposta combina com "How are you?"?', ['I am fine', 'My name is Ana', 'Good night', 'See you'], 'A'],
+            ]],
+            ['Cores e objetos', [
+                ['Qual é a tradução de "blue"?', ['Verde', 'Azul', 'Amarelo', 'Roxo'], 'B'],
+                ['Como se diz "livro" em inglês?', ['Book', 'Pen', 'Desk', 'Bag'], 'A'],
+                ['Qual cor é "red"?', ['Vermelha', 'Branca', 'Preta', 'Laranja'], 'A'],
+                ['O que significa "school"?', ['Casa', 'Escola', 'Rua', 'Amigo'], 'B'],
+            ]],
+            ['Vocabulário do dia a dia', [
+                ['Como se diz "água" em inglês?', ['Apple', 'Water', 'Bread', 'Milk'], 'B'],
+                ['Qual é o plural de "cat"?', ['Cates', 'Cats', 'Caties', 'Cat'], 'B'],
+                ['O que significa "family"?', ['Família', 'Professor', 'Cidade', 'Caderno'], 'A'],
+                ['Complete: "I ___ a student."', ['is', 'are', 'am', 'be'], 'C'],
+            ]],
+        ],
     ];
 }
 
@@ -117,8 +157,14 @@ function simular_dados(mysqli $m): array
         }
         foreach ($banco[$aula['materia']] as $idx => [$titulo, $questoes]) {
             $prazo = $prazos[$idx]->format('Y-m-d');
-            $st = $m->prepare('INSERT INTO atividades (professor_id, turma_id, materia_id, titulo, descricao, pontos_maximos, data_entrega) VALUES (?, ?, ?, ?, ?, ?, ?)');
             $desc = 'Atividade de ' . $aula['materia'] . ' (simulação).';
+            $verificar = $m->prepare('SELECT id FROM atividades WHERE professor_id = ? AND turma_id = ? AND materia_id = ? AND titulo = ? AND descricao = ? LIMIT 1');
+            $verificar->bind_param('iiiss', $aula['professor_id'], $aula['turma_id'], $aula['materia_id'], $titulo, $desc);
+            $verificar->execute();
+            if ($verificar->get_result()->num_rows > 0) {
+                continue;
+            }
+            $st = $m->prepare('INSERT INTO atividades (professor_id, turma_id, materia_id, titulo, descricao, pontos_maximos, data_entrega) VALUES (?, ?, ?, ?, ?, ?, ?)');
             $st->bind_param('iiissis', $aula['professor_id'], $aula['turma_id'], $aula['materia_id'], $titulo, $desc, $pontosMax[$idx], $prazo);
             $st->execute();
             $atividadeId = (int) $m->insert_id;
@@ -139,7 +185,8 @@ function simular_dados(mysqli $m): array
                 $chave = $alunoId . '-' . $aula['materia'];
                 $habilidade[$chave] = $habilidade[$chave] ?? (45 + mt_rand(0, 50)) / 100;
                 // Atividade aberta: so ~40% ja entregou. Vencidas: ~92% entregaram.
-                $entrega = ($idx === 2) ? (mt_rand(1, 100) <= 40) : (mt_rand(1, 100) <= 92);
+                // Garante ao menos uma pontuacao por aluno e materia nos dados de teste.
+                $entrega = $idx === 0 || (($idx === 2) ? (mt_rand(1, 100) <= 40) : (mt_rand(1, 100) <= 92));
                 if (!$entrega) {
                     continue;
                 }
@@ -170,6 +217,15 @@ function simular_dados(mysqli $m): array
             }
         }
     }
+    // Completa pontos de demonstração para os alunos cadastrados depois da
+    // primeira simulação sem substituir pontuações já calculadas.
+    $m->query("INSERT IGNORE INTO pontuacoes (usuario_id, atividade_id, pontos)
+        SELECT u.id, a.id,
+            GREATEST(1, FLOOR(a.pontos_maximos * (55 + MOD(u.id * 31 + a.id * 17, 46)) / 100))
+        FROM atividades a
+        JOIN usuarios_turmas ut ON ut.turma_id = a.turma_id
+        JOIN usuarios u ON u.id = ut.usuario_id AND u.tipo = 'aluno'
+        WHERE a.descricao LIKE 'Atividade de % (simulação).'");
     // O ranking usa o resumo simples da tabela notas (escala 0 a 10).
     $m->query("INSERT INTO notas (usuario_id, nome, ra, nota_pp, nota_tarefas, nota_simulado, nota_redacao)
         SELECT u.id, u.nome, u.ra, COALESCE(ROUND(AVG(p.pontos / NULLIF(a.pontos_maximos, 0) * 10), 2), 0),

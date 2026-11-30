@@ -13,8 +13,8 @@ require_once 'conexao.php';
 $usuarioId = (int) $_SESSION['usuario_id'];
 $materia = trim($_GET['materia'] ?? '');
 
-// Materias exibidas no filtro: as das turmas do aluno ou as que o professor leciona.
-$sqlMaterias = 'SELECT DISTINCT m.nome FROM atividades a JOIN materias m ON m.id = a.materia_id WHERE (EXISTS (SELECT 1 FROM usuarios_turmas ut WHERE ut.usuario_id = ? AND ut.turma_id = a.turma_id) OR EXISTS (SELECT 1 FROM aulas au WHERE au.professor_id = ? AND au.turma_id = a.turma_id AND au.materia_id = a.materia_id)) ORDER BY m.nome';
+// Todas as materias das turmas/aulas do usuario, mesmo sem atividades ou notas.
+$sqlMaterias = 'SELECT DISTINCT m.nome FROM aulas au JOIN materias m ON m.id = au.materia_id WHERE au.professor_id = ? OR EXISTS (SELECT 1 FROM usuarios_turmas ut WHERE ut.usuario_id = ? AND ut.turma_id = au.turma_id) ORDER BY m.nome';
 $stmtMaterias = $conexao->prepare($sqlMaterias);
 $stmtMaterias->bind_param('ii', $usuarioId, $usuarioId);
 $stmtMaterias->execute();
