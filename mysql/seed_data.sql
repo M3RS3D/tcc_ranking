@@ -275,7 +275,10 @@ SELECT
     t.id AS turma_id
 FROM usuarios AS u
 INNER JOIN turmas AS t
-    ON (u.email COLLATE utf8mb4_unicode_ci, t.nome COLLATE utf8mb4_unicode_ci) IN (
+    ON (
+        u.email COLLATE utf8mb4_unicode_ci,
+        t.nome COLLATE utf8mb4_unicode_ci
+    ) IN (
         ('alice.ribeiro@escola.local', '4º ano A'),
         ('bernardo.souza@escola.local', '4º ano A'),
         ('camila.freitas@escola.local', '4º ano B'),
@@ -304,7 +307,10 @@ SELECT
     t.id AS turma_id
 FROM usuarios AS u
 INNER JOIN turmas AS t
-    ON (u.email COLLATE utf8mb4_unicode_ci, t.nome COLLATE utf8mb4_unicode_ci) IN (
+    ON (
+        u.email COLLATE utf8mb4_unicode_ci,
+        t.nome COLLATE utf8mb4_unicode_ci
+    ) IN (
         ('ana.souza@escola.local', '1º ano A'),
         ('bruno.lima@escola.local', '1º ano A'),
         ('carla.ramos@escola.local', '1º ano A'),
@@ -346,7 +352,11 @@ INNER JOIN materias AS m
         'História'
     )
 INNER JOIN turmas AS t
-    ON (u.email COLLATE utf8mb4_unicode_ci, m.nome COLLATE utf8mb4_unicode_ci, t.nome COLLATE utf8mb4_unicode_ci) IN (
+    ON (
+        u.email COLLATE utf8mb4_unicode_ci,
+        m.nome COLLATE utf8mb4_unicode_ci,
+        t.nome COLLATE utf8mb4_unicode_ci
+    ) IN (
         ('carlos.mendes@escola.local', 'Matemática', '1º ano A'),
         ('carlos.mendes@escola.local', 'Matemática', '1º ano B'),
         ('carlos.mendes@escola.local', 'Matemática', '2º ano A'),
