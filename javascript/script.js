@@ -1,6 +1,6 @@
 const forms = ['loginForm', 'registerForm', 'recoverForm', 'resetForm'].map((id) => document.getElementById(id)).filter(Boolean);
 const feedback = document.getElementById('feedbackMessage');
-const rules = { email: /^\S+@\S+\.\S+$/, ra: /^0000[0-9]{9}[0-9x]sp$/i };
+const rules = { email: /^\S+@\S+\.\S+$/, ra: /^0000[0-9]{9}[0-9x]sp$/i, cpf: /^\d{11}$/ };
 const errors = { codigo_invalido: 'Código de professor incorreto.', professor_indisponivel: 'O cadastro de professores não está habilitado nesta escola.', campos_professor: 'Professor: informe nome, matéria e ao menos uma sala.', campos: 'Preencha todos os campos obrigatorios.', login: 'RA/e-mail ou senha incorretos.', restrito: 'Faca login para acessar esta area.', campos_cadastro: 'Preencha os dados de cadastro corretamente.', identificador_invalido: 'Use um e-mail ou RA valido.', email_invalido: 'Digite um e-mail valido.', ra_invalido: 'Digite um RA valido.', senha_fraca: 'Use no minimo 12 caracteres, maiuscula, minuscula, numero e simbolo.', senhas_diferentes: 'As senhas digitadas nao conferem.', email_existe: 'Este RA ou e-mail ja esta cadastrado.', usuario_nao_encontrado: 'Nao encontramos uma conta com esse RA ou e-mail.', token_invalido: 'O link de recuperacao expirou ou ja foi usado.', cadastro: 'Nao foi possivel concluir o cadastro.', csrf_invalido: 'Sessao expirada. Recarregue a pagina e tente novamente.' };
 const successes = { reset: 'Se existir uma conta, enviaremos as instrucoes de recuperacao por e-mail.', senha_redefinida: 'Senha redefinida com sucesso. Faca login para continuar.' };
 
@@ -21,7 +21,11 @@ function setError(input, message) {
 function validate(input) {
     if (input.disabled) { setError(input, ''); return true; }
     const value = input.value.trim(); let message = '';
-    if (input.hasAttribute('data-auth-id')) message = !value ? 'Preencha este campo.' : (rules.email.test(value) || rules.ra.test(value) ? '' : 'Use um e-mail ou RA valido.');
+    if (input.hasAttribute('data-auth-id')) {
+        const professor = input.form?.elements.namedItem('tipo')?.value === 'professor';
+        const cpf = value.replace(/\D/g, '');
+        message = !value ? 'Preencha este campo.' : (rules.email.test(value) || rules.ra.test(value) || (professor && rules.cpf.test(cpf)) ? '' : (professor ? 'Use um CPF com 11 dígitos ou e-mail.' : 'Use um e-mail ou RA valido.'));
+    }
     else if (input.hasAttribute('data-email')) message = !value ? 'Digite seu e-mail.' : (rules.email.test(value) ? '' : 'Use um e-mail valido.');
     else if (input.hasAttribute('data-ra')) message = !value ? 'Digite seu RA.' : (rules.ra.test(value) ? '' : 'Use um RA valido.');
     else if (input.hasAttribute('data-password-strength')) {
@@ -126,7 +130,7 @@ async function loadDashboard() {
     } catch (_) { window.location.replace('login.html?erro=restrito'); }
 }
 
-document.querySelector('[data-ranking-toggle]')?.addEventListener('click', () => { const panel = document.getElementById('rankingPanel'); panel.hidden = !panel.hidden; if (!panel.hidden) { if (!rankingLoaded) loadRanking(); panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
+document.querySelector('[data-ranking-toggle]')?.addEventListener('click', () => { const panel = document.getElementById('rankingPanel'); panel.hidden = !panel.hidden; if (!panel.hidden) { if (!rankingLoaded) loadRanking(); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
 document.getElementById('subjectFilter')?.addEventListener('change', (event) => loadRanking(event.target.value));
 document.getElementById('desempenhoButton')?.addEventListener('click', openPerformance);
 document.getElementById('modalCloseButton')?.addEventListener('click', closePerformance);

@@ -79,7 +79,6 @@ body::after {
 
 body.fade-out {
     opacity: 0;
-    transform: translateY(10px) scale(0.99);
 }
 
 .container {
@@ -447,24 +446,20 @@ td {
 @keyframes page-enter {
     from {
         opacity: 0;
-        transform: translateY(14px) scale(0.99);
     }
 
     to {
         opacity: 1;
-        transform: translateY(0) scale(1);
     }
 }
 
 @keyframes page-exit {
     from {
         opacity: 1;
-        transform: translateY(0) scale(1);
     }
 
     to {
         opacity: 0;
-        transform: translateY(-10px) scale(0.99);
     }
 }
 
