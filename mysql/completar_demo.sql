@@ -96,11 +96,11 @@ FROM (
 INNER JOIN usuarios AS u
     ON
         u.email COLLATE utf8mb4_unicode_ci
-            = vinculos.email COLLATE utf8mb4_unicode_ci
+        = vinculos.email COLLATE utf8mb4_unicode_ci
 INNER JOIN turmas AS t
     ON
         t.nome COLLATE utf8mb4_unicode_ci
-            = vinculos.turma COLLATE utf8mb4_unicode_ci;
+        = vinculos.turma COLLATE utf8mb4_unicode_ci;
 
 INSERT IGNORE INTO aulas (professor_id, materia_id, turma_id)
 SELECT
@@ -135,9 +135,9 @@ FROM (
 INNER JOIN materias AS materia
     ON
         materia.nome COLLATE utf8mb4_unicode_ci
-            = atribuicoes.materia COLLATE utf8mb4_unicode_ci
+        = atribuicoes.materia COLLATE utf8mb4_unicode_ci
 INNER JOIN usuarios AS professor
     ON
         professor.email COLLATE utf8mb4_unicode_ci
-            = atribuicoes.email COLLATE utf8mb4_unicode_ci
+        = atribuicoes.email COLLATE utf8mb4_unicode_ci
 CROSS JOIN turmas AS turma;
