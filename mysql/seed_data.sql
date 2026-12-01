@@ -305,7 +305,9 @@ INSERT INTO usuarios (nome, ra, email, senha, tipo) VALUES
 );
 
 INSERT INTO usuarios_turmas (usuario_id, turma_id)
-SELECT u.id, t.id
+SELECT
+    u.id AS usuario_id,
+    t.id AS turma_id
 FROM usuarios AS u
 INNER JOIN turmas AS t
     ON (
@@ -359,10 +361,12 @@ INNER JOIN usuarios AS professor
     END) COLLATE utf8mb4_unicode_ci
 CROSS JOIN turmas AS t
 LEFT JOIN aulas AS existente
-    ON existente.professor_id = professor.id
-    AND existente.materia_id = materia.id
-    AND existente.turma_id = t.id
-WHERE materia.id BETWEEN 1 AND 6
+    ON
+        professor.id = existente.professor_id
+        AND materia.id = existente.materia_id
+        AND t.id = existente.turma_id
+WHERE
+    materia.id BETWEEN 1 AND 6
     AND existente.id IS NULL;
 
 INSERT INTO usuarios_turmas (usuario_id, turma_id)
