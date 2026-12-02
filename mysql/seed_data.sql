@@ -431,8 +431,8 @@ INSERT INTO notas (
 )
 SELECT
     u.id AS usuario_id,
-    u.nome AS nome,
-    u.ra AS ra,
+    u.nome,
+    u.ra,
     COALESCE(
         ROUND(AVG(p.pontos / NULLIF(a.pontos_maximos, 0) * 10), 2),
         0
