@@ -404,3 +404,37 @@ INNER JOIN turmas AS t
         ('wesley.prado@escola.local', '3º ano B'),
         ('yasmin.duarte@escola.local', '3º ano B')
     );
+
+-- Gera pontuacoes aleatorias para os alunos do seed nas atividades ja existentes.
+-- Em uma instalacao nova, dev/setup_db.php cria as atividades depois, via simular.php.
+INSERT IGNORE INTO pontuacoes (usuario_id, atividade_id, pontos)
+SELECT
+    u.id,
+    a.id,
+    FLOOR(RAND() * (a.pontos_maximos + 1))
+FROM usuarios AS u
+INNER JOIN usuarios_turmas AS ut ON ut.usuario_id = u.id
+INNER JOIN atividades AS a ON a.turma_id = ut.turma_id
+WHERE u.tipo = 'aluno'
+  AND a.pontos_maximos >= 0;
+
+-- Atualiza o resumo usado pelo ranking geral a partir das pontuacoes geradas.
+INSERT INTO notas (usuario_id, nome, ra, nota_pp, nota_tarefas, nota_simulado, nota_redacao)
+SELECT
+    u.id,
+    u.nome,
+    u.ra,
+    COALESCE(ROUND(AVG(p.pontos / NULLIF(a.pontos_maximos, 0) * 10), 2), 0),
+    COALESCE(ROUND(AVG(p.pontos / NULLIF(a.pontos_maximos, 0) * 10), 2), 0),
+    COALESCE(ROUND(AVG(p.pontos / NULLIF(a.pontos_maximos, 0) * 10), 2), 0),
+    COALESCE(ROUND(AVG(p.pontos / NULLIF(a.pontos_maximos, 0) * 10), 2), 0)
+FROM usuarios AS u
+LEFT JOIN pontuacoes AS p ON p.usuario_id = u.id
+LEFT JOIN atividades AS a ON a.id = p.atividade_id
+WHERE u.tipo = 'aluno'
+GROUP BY u.id, u.nome, u.ra
+ON DUPLICATE KEY UPDATE
+    nota_pp = VALUES(nota_pp),
+    nota_tarefas = VALUES(nota_tarefas),
+    nota_simulado = VALUES(nota_simulado),
+    nota_redacao = VALUES(nota_redacao);

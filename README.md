@@ -22,12 +22,12 @@ PHP com MySQLi, MySQL, HTML, CSS e JavaScript sem framework. O servidor precisa 
 
 1. Instale o XAMPP e, no painel, dê **Start** em **Apache** e **MySQL**.
 2. Copie a pasta do projeto para `C:\xampp\htdocs\tcc_ranking`.
-3. Copie `php/config.example.php` para `php/config.php` (no XAMPP padrão, usuário `root` e senha vazia já servem).
-4. Crie o banco de teste, com dados fictícios, pelo terminal na pasta do projeto:
+3. Copie `php/config.example.php` para `php/config.php` (no XAMPP padrão, usuário `root` e senha vazia já servem). Se você definiu uma senha no MySQL, atualize `senha` em `php/config.php` para usar a mesma credencial.
+4. Para uma instalação nova, crie o banco de teste com dados fictícios pelo terminal, na pasta do projeto:
+   ```powershell
+   C:\xampp\php\php.exe dev\setup_db.php
    ```
-   C:\xampp\php\php.exe dev/setup_db.php
-   ```
-   (use `--vazio` para criar só a estrutura). **Isso apaga e recria o banco `tcc_ranking`.**
+   Use `--vazio` para criar só a estrutura. **Esse comando apaga e recria o banco `tcc_ranking`.** Se o banco já existe e você quer manter os dados, pule este passo.
 5. Abra `http://localhost/tcc_ranking/`.
 
 Sem XAMPP, com PHP instalado: `php -S 127.0.0.1:8080` na pasta do projeto e abra `http://127.0.0.1:8080/`.
@@ -44,11 +44,12 @@ testes locais. Não os reutilize em ambientes reais.
 
 ### Testes automáticos
 
-Com o banco de teste criado e o servidor rodando:
+Com o banco de teste criado e o servidor rodando, execute na pasta do projeto:
+```powershell
+C:\xampp\php\php.exe tests\smoke_test.php http://localhost/tcc_ranking
 ```
-php tests/smoke_test.php http://127.0.0.1:8080
-```
-Roda verificações HTTP (cadastro, login, ranking, avatar, permissões, turmas, recuperação de senha). Cria usuários `teste_*`, então use só em banco de teste; para limpar, rode `dev/setup_db.php` de novo.
+Se estiver usando `php -S 127.0.0.1:8080`, passe `http://127.0.0.1:8080` como endereço.
+Roda verificações HTTP (cadastro, login, ranking, avatar, permissões, turmas, recuperação de senha). Cria usuários `teste_*`, então use só em banco de teste. Para limpar, rode `dev/setup_db.php` de novo; isso apaga e recria todo o banco.
 
 ### Recuperação de senha
 
@@ -58,9 +59,27 @@ Com `'email_dev' => true` em `php/config.php` nenhum e-mail é enviado: o link d
 
 Professores novos se cadastram pela tela de cadastro (aba "Sou professor") com o **código de professor** definido em `'codigo_professor'` no `php/config.php`. O arquivo de exemplo deixa esse campo vazio e o cadastro desabilitado; defina um código privado para habilitá-lo. O teste ponta a ponta também usa esse valor para testar o cadastro de professores. Se o seu `config.php` é antigo, acrescente essa linha.
 
-### Simulação completa
+### Simulação de atividades e pontuações
 
-`php dev/setup_db.php` recria o banco e os dados fictícios para demonstrar ranking e desempenho. Para completar um banco existente sem apagá-lo, execute `mysql/completar_demo.sql` no MySQL Workbench e depois `php dev/simular.php`, ou rode `php dev/atualizar_demo.php` pelo terminal. O atualizador incremental preenche todas as turmas com matérias, adiciona alunos de demonstração e cria pontuações para o ranking e o desempenho.
+Em uma instalação nova, `dev/setup_db.php` importa `seed_data.sql` e executa `dev/simular.php` automaticamente. Isso cria atividades, entregas e pontuações fictícias para os alunos.
+
+Para executar ou completar a simulação em um banco existente, abra o PowerShell na pasta do projeto e rode:
+
+```powershell
+C:\xampp\php\php.exe dev\simular.php
+```
+
+O simulador não apaga o banco. Ele cria atividades demonstrativas que ainda não existem e completa pontuações ausentes para os alunos matriculados nas turmas. Os resultados são reproduzíveis; executar novamente não recria atividades que já foram simuladas.
+
+`seed_data.sql` também gera pontuações aleatórias para alunos quando já existem atividades nas turmas. No fluxo de instalação nova, as atividades ainda não existem durante a importação do seed; nesse caso, as pontuações são geradas pelo `simular.php` logo depois.
+
+Para completar um banco existente com matérias e alunos de demonstração, execute na pasta do projeto:
+
+```powershell
+C:\xampp\php\php.exe dev\atualizar_demo.php
+```
+
+Esse atualizador é incremental e não recria o banco.
 
 ### Criar professor direto no banco (sem usar o cadastro)
 
