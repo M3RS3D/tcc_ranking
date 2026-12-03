@@ -1,9 +1,9 @@
 <?php
-// Cria o banco de TESTE a partir de mysql/banco_de_dados.sql (+ seed_data.sql).
+// Prepara dados de teste sem apagar um banco existente.
 // Nao precisa do cliente "mysql": usa o PHP. Uso (na pasta do projeto):
-//   php dev/setup_db.php          -> estrutura + dados de teste
-//   php dev/setup_db.php --vazio  -> so a estrutura
-// ATENCAO: apaga e recria o banco configurado em php/config.php.
+//   php dev/setup_db.php                 -> completa o banco com dados de teste
+//   php dev/setup_db.php --vazio         -> cria somente a estrutura se necessario
+//   php dev/setup_db.php --recriar       -> apaga e recria tudo (incluindo logins)
 if (PHP_SAPI !== 'cli') { exit("Execute pelo terminal.\n"); }
 mysqli_report(MYSQLI_REPORT_OFF);
 $raiz = dirname(__DIR__);
@@ -12,8 +12,17 @@ if (!file_exists($cfgArq)) { exit("Crie php/config.php a partir de php/config.ex
 $cfg = require $cfgArq;
 $m = @new mysqli($cfg['host'], $cfg['usuario'], $cfg['senha'], '', (int) ($cfg['porta'] ?? 3306));
 if ($m->connect_error) { exit("Nao consegui conectar ao MySQL: {$m->connect_error}\nO MySQL/MariaDB esta ligado? (XAMPP: botao Start em MySQL)\n"); }
-$arquivos = ['mysql/banco_de_dados.sql'];
-if (!in_array('--vazio', $argv, true)) { $arquivos[] = 'mysql/seed_data.sql'; }
+$recriar = in_array('--recriar', $argv, true);
+$vazio = in_array('--vazio', $argv, true);
+$dbNome = $m->real_escape_string($cfg['banco']);
+$existe = $m->query("SELECT SCHEMA_NAME FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = '$dbNome'")->num_rows > 0;
+$arquivos = [];
+if ($recriar || !$existe) {
+    $arquivos[] = 'mysql/banco_de_dados.sql';
+    if (!$vazio) { $arquivos[] = 'mysql/seed_data.sql'; }
+} else {
+    echo "Banco existente detectado: preservando usuarios e dados.\n";
+}
 $erros = 0;
 foreach ($arquivos as $arq) {
     echo "Importando $arq ...\n";
@@ -26,7 +35,7 @@ foreach ($arquivos as $arq) {
 }
 $m->select_db($cfg['banco']);
 $m->set_charset('utf8mb4');
-if (!in_array('--vazio', $argv, true) && !$erros) {
+if (!$vazio && !$erros) {
     require __DIR__ . '/simular.php';
     $r = simular_dados($m);
     echo "Simulacao: {$r['atividades']} atividades, {$r['questoes']} questoes, {$r['entregas']} entregas de alunos.\n";

@@ -63,13 +63,15 @@ Professores novos se cadastram pela tela de cadastro (aba "Sou professor") com o
 
 Em uma instalação nova, `dev/setup_db.php` importa `seed_data.sql` e executa `dev/simular.php` automaticamente. Isso cria atividades, entregas e pontuações fictícias para os alunos.
 
+Em um banco já existente, `dev/setup_db.php` preserva os logins e os demais dados e apenas completa a simulação. Para apagar e recriar tudo deliberadamente, use `php dev/setup_db.php --recriar`.
+
 Para executar ou completar a simulação em um banco existente, abra o PowerShell na pasta do projeto e rode:
 
 ```powershell
 C:\xampp\php\php.exe dev\simular.php
 ```
 
-O simulador não apaga o banco. Ele cria atividades demonstrativas que ainda não existem e completa pontuações ausentes para os alunos matriculados nas turmas. Os resultados são reproduzíveis; executar novamente não recria atividades que já foram simuladas.
+O simulador não apaga o banco. Ele cria atividades demonstrativas que ainda não existem e completa pontuações ausentes para os alunos matriculados nas turmas, incluindo logins novos. Os resultados são reproduzíveis; executar novamente não recria atividades que já foram simuladas.
 
 `seed_data.sql` também gera pontuações aleatórias para alunos quando já existem atividades nas turmas. No fluxo de instalação nova, as atividades ainda não existem durante a importação do seed; nesse caso, as pontuações são geradas pelo `simular.php` logo depois.
 
@@ -96,7 +98,7 @@ JOIN turmas t ON t.nome = '1º ano A'
 WHERE u.email = 'professor@escola.edu.br';
 ```
 
-**Atenção:** `banco_de_dados.sql` recria o banco `tcc_ranking` e apaga os dados atuais. Faça backup antes. `seed_data.sql` contém só dados e senhas fictícias; não use em produção. Vincule os alunos à turma em `usuarios_turmas`.
+**Atenção:** importar `banco_de_dados.sql` diretamente recria o banco `tcc_ranking` e apaga os dados atuais. Faça backup antes. `seed_data.sql` contém só dados e senhas fictícias; não use em produção. Vincule os alunos à turma em `usuarios_turmas` para que recebam pontuações da simulação.
 
 ## Banco de dados
 
